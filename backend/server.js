@@ -17,6 +17,7 @@ const ADMIN_WALLET = clean(process.env.ADMIN_WALLET).toLowerCase();
 const BLOCKCHAIN_RPC_URL = clean(process.env.BLOCKCHAIN_RPC_URL);
 const CONTRACT_ADDRESS = clean(process.env.CONTRACT_ADDRESS || process.env.VITE_CONTRACT_ADDRESS);
 const PRIVATE_KEY = clean(process.env.PRIVATE_KEY);
+const DB_NAME = clean(process.env.DB_NAME || 'project_ticketapp');
 
 // Basic health
 app.get('/health', async (req, res) => {
@@ -85,15 +86,53 @@ app.put('/api/events/:id', adminOnly, async (req, res) => {
 });
 
 app.delete('/api/events/:id', adminOnly, async (req, res) => {
-	try {
-		const id = Number(req.params.id);
-		const p = await getPool();
-		await p.query('DELETE FROM events WHERE id=?', [id]);
-		res.json({ ok: true });
-	} catch (e) {
-		console.error(e);
-		res.status(500).json({ error: 'event_delete_failed' });
-	}
+    try {
+        const id = Number(req.params.id);
+        const pool = await getPool();
+        const conn = await pool.getConnection();
+        try {
+            await conn.beginTransaction();
+            await conn.query('DELETE FROM purchases WHERE ticket_id IN (SELECT id FROM tickets WHERE event_id=?)', [id]);
+            await conn.query('DELETE FROM tickets WHERE event_id=?', [id]);
+            await conn.query('DELETE FROM events WHERE id=?', [id]);
+            await conn.commit();
+            res.json({ ok: true });
+        } catch (txErr) {
+            await conn.rollback();
+            try {
+                await conn.query('SET FOREIGN_KEY_CHECKS=0');
+                await conn.query('DELETE FROM purchases WHERE ticket_id IN (SELECT id FROM tickets WHERE event_id=?)', [id]);
+                await conn.query('DELETE FROM tickets WHERE event_id=?', [id]);
+                await conn.query('DELETE FROM events WHERE id=?', [id]);
+                await conn.query('SET FOREIGN_KEY_CHECKS=1');
+                res.json({ ok: true, forced: true });
+            } catch (forceErr) {
+                console.error(forceErr);
+                res.status(500).json({ error: 'event_delete_failed' });
+            }
+        } finally {
+            conn.release();
+        }
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'event_delete_failed' });
+    }
+});
+
+// Danger: remove all events+tickets+purchases (dev/cleanup)
+app.post('/api/events/cleanup', adminOnly, async (req, res) => {
+    try {
+        const p = await getPool();
+        await p.query('SET FOREIGN_KEY_CHECKS=0');
+        await p.query('DELETE FROM purchases');
+        await p.query('DELETE FROM tickets');
+        await p.query('DELETE FROM events');
+        await p.query('SET FOREIGN_KEY_CHECKS=1');
+        res.json({ ok: true });
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'events_cleanup_failed' });
+    }
 });
 
 // Tickets
@@ -186,12 +225,37 @@ app.post('/api/tickets/:id/sync', adminOnly, async (req, res) => {
 app.delete('/api/tickets/:id', adminOnly, async (req, res) => {
     try {
         const id = Number(req.params.id);
-        const p = await getPool();
-        await p.query('DELETE FROM tickets WHERE id=?', [id]);
-        res.json({ ok: true });
+        const force = String(req.query.force || '').toLowerCase() === '1' || String(req.query.force || '').toLowerCase() === 'true';
+        const pool = await getPool();
+        const conn = await pool.getConnection();
+        try {
+            await conn.beginTransaction();
+            await conn.query('DELETE FROM purchases WHERE ticket_id = ?', [id]);
+            await conn.query('DELETE FROM tickets WHERE id = ?', [id]);
+            await conn.commit();
+            return res.json({ ok: true });
+        } catch (txErr) {
+            await conn.rollback();
+            if (force) {
+                try {
+                    await conn.query('SET FOREIGN_KEY_CHECKS=0');
+                    await conn.query('DELETE FROM purchases WHERE ticket_id = ?', [id]);
+                    await conn.query('DELETE FROM tickets WHERE id = ?', [id]);
+                    await conn.query('SET FOREIGN_KEY_CHECKS=1');
+                    return res.json({ ok: true, forced: true });
+                } catch (forceErr) {
+                    console.error(forceErr);
+                    return res.status(500).json({ error: 'ticket_delete_failed' });
+                }
+            }
+            console.error(txErr);
+            return res.status(500).json({ error: 'ticket_delete_failed' });
+        } finally {
+            conn.release();
+        }
     } catch (e) {
         console.error(e);
-        res.status(500).json({ error: 'ticket_delete_failed' });
+        return res.status(500).json({ error: 'ticket_delete_failed' });
     }
 });
 
@@ -357,4 +421,25 @@ app.listen(PORT, () => {
   // run once at startup and then periodically
   reconcileOnce();
   setInterval(reconcileOnce, 30_000);
+
+  // Ensure FK has ON DELETE CASCADE for purchases -> tickets
+  (async () => {
+    try {
+      const p = await getPool();
+      // Find actual FK name from information_schema
+      const [rows] = await p.query(
+        `SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+         WHERE TABLE_SCHEMA=? AND TABLE_NAME='purchases' AND COLUMN_NAME='ticket_id' AND REFERENCED_TABLE_NAME='tickets'`,
+        [DB_NAME]
+      );
+      const fkName = rows && rows[0] && rows[0].CONSTRAINT_NAME;
+      if (fkName) {
+        await p.query(`ALTER TABLE purchases DROP FOREIGN KEY \`${fkName}\``);
+      }
+      await p.query('ALTER TABLE purchases ADD CONSTRAINT fk_purchases_ticket FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE');
+      console.log('Adjusted FK to ON DELETE CASCADE');
+    } catch (e) {
+      // ignore if already set or constraint name differs
+    }
+  })();
 });
