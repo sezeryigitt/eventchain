@@ -1,0 +1,16 @@
+{
+  "name": "ticket_dapp-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
+    "setTicket": "hardhat run scripts/setTicket.js --network localhost"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.7",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5"
+  }
+}
