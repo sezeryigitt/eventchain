@@ -1,12 +1,17 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import './styles.css'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import MyTickets from './pages/MyTickets'
 import Admin from './pages/Admin'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminTickets from './pages/admin/AdminTickets'
+import AdminManage from './pages/admin/AdminManage'
+import AdminVerification from './pages/admin/AdminVerification'
+import AdminCreate from './pages/admin/AdminCreate'
 import Verify from './pages/Verify'
 import { WalletProvider } from './context/WalletContext'
 
@@ -18,7 +23,15 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/my" element={<MyTickets />} />
-          <Route path="/admin" element={<Admin />} />
+          {/* Admin wrapper for auth; child routes are separate pages */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="tickets" element={<AdminTickets />} />
+            <Route path="manage" element={<AdminManage />} />
+            <Route path="verification" element={<AdminVerification />} />
+            <Route path="create" element={<AdminCreate />} />
+          </Route>
           <Route path="/verify" element={<Verify />} />
         </Routes>
       </BrowserRouter>
@@ -28,3 +41,12 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />)
+
+function AdminLayout() {
+  // Keep outer padding/container consistent
+  return (
+    <div className="max-w-5xl mx-auto p-6">
+      <Outlet />
+    </div>
+  )
+}

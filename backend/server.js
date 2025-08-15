@@ -52,6 +52,19 @@ app.get('/api/events', async (req, res) => {
 	}
 });
 
+// List tickets of one event
+app.get('/api/events/:id/tickets', async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const p = await getPool();
+        const [rows] = await p.query('SELECT * FROM tickets WHERE event_id=? ORDER BY created_at DESC', [id]);
+        res.json(rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'event_tickets_failed' });
+    }
+});
+
 app.post('/api/events', adminOnly, async (req, res) => {
 	try {
 		const { title, description, date, venue, ticket_price, ticket_image_url } = req.body || {};
@@ -190,6 +203,26 @@ app.post('/api/tickets', adminOnly, async (req, res) => {
 		console.error(e);
 		res.status(500).json({ error: 'ticket_create_failed' });
 	}
+});
+
+// Update a ticket (admin-only)
+app.put('/api/tickets/:id', adminOnly, async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const { name, description, quantity_total, price_eth } = req.body || {};
+        if (quantity_total != null && Number(quantity_total) < 0) return res.status(400).json({ error: 'invalid_quantity' });
+        if (price_eth != null && Number(price_eth) < 0) return res.status(400).json({ error: 'invalid_price' });
+        const p = await getPool();
+        await p.query(
+            'UPDATE tickets SET name = COALESCE(?, name), description = COALESCE(?, description), quantity_total = COALESCE(?, quantity_total), price_eth = COALESCE(?, price_eth) WHERE id = ?',
+            [name ?? null, description ?? null, quantity_total ?? null, price_eth ?? null, id]
+        );
+        const [rows] = await p.query('SELECT * FROM tickets WHERE id=?', [id]);
+        res.json(rows[0] || null);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'ticket_update_failed' });
+    }
 });
 
 // Sync an existing DB ticket to on-chain mapping (admin-only)
@@ -381,11 +414,15 @@ app.listen(PORT, () => {
 	console.log(`API listening on :${PORT}`);
 
   // Background reconciler: ensure all DB tickets exist on-chain
-  const canChain = !!(BLOCKCHAIN_RPC_URL && CONTRACT_ADDRESS && PRIVATE_KEY);
-  if (!canChain) {
-    console.warn('Ticket reconciler disabled: missing chain env');
-    return;
-  }
+    const isValidPk = typeof PRIVATE_KEY === 'string' && /^0x[0-9a-fA-F]{64}$/.test(PRIVATE_KEY);
+    const isValidAddr = (() => {
+        try { return !!(CONTRACT_ADDRESS && ethers.getAddress(CONTRACT_ADDRESS)); } catch (_) { return false; }
+    })();
+    const canChain = !!(BLOCKCHAIN_RPC_URL && isValidAddr && isValidPk);
+    if (!canChain) {
+        console.warn('Ticket reconciler disabled: missing/invalid chain env (needs BLOCKCHAIN_RPC_URL, CONTRACT_ADDRESS, PRIVATE_KEY)');
+        return;
+    }
 
   async function reconcileOnce() {
     try {
