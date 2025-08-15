@@ -5,6 +5,10 @@ import { Toaster } from 'react-hot-toast'
 import './styles.css'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
+import Events from './pages/Events'
+import EventDetail from './pages/EventDetail'
+import Discounts from './pages/Discounts'
+import Calendar from './pages/Calendar'
 import MyTickets from './pages/MyTickets'
 import Admin from './pages/Admin'
 import AdminDashboard from './pages/admin/AdminDashboard'
@@ -22,6 +26,10 @@ function App() {
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/:id" element={<EventDetail />} />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/discounts" element={<Discounts />} />
           <Route path="/my" element={<MyTickets />} />
           {/* Admin wrapper for auth; child routes are separate pages */}
           <Route path="/admin" element={<AdminLayout />}>

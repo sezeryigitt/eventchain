@@ -11,6 +11,7 @@ export const WalletContext = React.createContext({
   isSepolia: false,
   connect: async () => {},
   disconnect: () => {},
+  switchToTargetChain: async () => {},
 })
 
 export function WalletProvider({ children }) {
@@ -19,6 +20,15 @@ export function WalletProvider({ children }) {
 
   const isConnected = !!address
   const isSepolia = chainId === TARGET_CHAIN_ID
+
+  // Hardhat local network params (31337)
+  const TARGET_CHAIN_PARAMS = {
+    chainId: '0x7A69', // 31337
+    chainName: 'Hardhat Local',
+    nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+    rpcUrls: ['http://127.0.0.1:8545'],
+    blockExplorerUrls: [],
+  }
 
   const getProvider = React.useCallback(() => {
     if (typeof window !== 'undefined' && window.ethereum) {
@@ -68,6 +78,32 @@ export function WalletProvider({ children }) {
     setAddress(null)
   }, [])
 
+  const switchToTargetChain = React.useCallback(async () => {
+    const provider = getProvider()
+    if (!provider) return
+    try {
+      await provider.send('wallet_switchEthereumChain', [{ chainId: TARGET_CHAIN_PARAMS.chainId }])
+      toast.success('Switched to Hardhat Local')
+      const network = await provider.getNetwork()
+      setChainId(Number(network.chainId))
+    } catch (err) {
+      // If the chain is not added to MetaMask, add it
+      if (err && (err.code === 4902 || err?.message?.includes('Unrecognized chain ID'))) {
+        try {
+          await provider.send('wallet_addEthereumChain', [TARGET_CHAIN_PARAMS])
+          toast.success('Hardhat Local added. Switching...')
+          await provider.send('wallet_switchEthereumChain', [{ chainId: TARGET_CHAIN_PARAMS.chainId }])
+          const network = await provider.getNetwork()
+          setChainId(Number(network.chainId))
+        } catch (addErr) {
+          toast.error('Failed to add/switch network')
+        }
+      } else {
+        toast.error('Failed to switch network')
+      }
+    }
+  }, [getProvider])
+
   React.useEffect(() => {
     refreshState()
     if (typeof window !== 'undefined' && window.ethereum) {
@@ -99,7 +135,8 @@ export function WalletProvider({ children }) {
     isSepolia,
     connect,
     disconnect,
-  }), [address, isConnected, chainId, isSepolia, connect, disconnect])
+    switchToTargetChain,
+  }), [address, isConnected, chainId, isSepolia, connect, disconnect, switchToTargetChain])
 
   return (
     <WalletContext.Provider value={value}>{children}</WalletContext.Provider>
