@@ -17,12 +17,6 @@ export default function AdminDashboard() {
 
   React.useEffect(() => { load() }, [])
 
-  const syncAll = async () => {
-    try {
-      const { data } = await client.post('/api/tickets/sync-all', {}, { headers: { 'x-wallet-address': address || '' } })
-      toast.success(`Synced ${data.ok}/${data.total}`)
-    } catch (e) { toast.error('Sync all failed') }
-  }
 
   const cleanup = async () => {
     try {
@@ -39,7 +33,6 @@ export default function AdminDashboard() {
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Dashboard</h2>
         <div className="flex items-center gap-2">
-          <button onClick={syncAll} className="px-3 py-1.5 rounded-md border">Sync All Tickets</button>
           <button onClick={cleanup} className="px-3 py-1.5 rounded-md border text-red-600">Cleanup All</button>
         </div>
       </div>

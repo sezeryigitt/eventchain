@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
-# Wait for DB, run migrations and seed; do not fail container if seed re-runs
-node scripts/waitForDb.js || true
-npm run migrate || true
-npm run seed || true
+# Wait a bit for MongoDB to be ready
+sleep 3
+# Run seed (MongoDB doesn't need migrations)
+node scripts/seed-mongodb.js || true
 exec npm run dev

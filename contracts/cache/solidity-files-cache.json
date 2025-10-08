@@ -1,7 +1,7 @@
 {
   "_format": "hh-sol-cache-2",
   "files": {
-    "C:\\projeler\\ticketDapp\\contracts\\contracts\\Ticket.sol": {
+    "/app/contracts/Ticket.sol": {
       "lastModificationDate": 1755083301532,
       "contentHash": "b7020c610279bd23a99ec79ac5663bbc",
       "sourceName": "contracts/Ticket.sol",
@@ -37,9 +37,9 @@
         "Ticket"
       ]
     },
-    "C:\\projeler\\ticketDapp\\contracts\\contracts\\TicketDapp.sol": {
-      "lastModificationDate": 1755087387271,
-      "contentHash": "621e62db04061f5ad339d36b87176eda",
+    "/app/contracts/TicketDapp.sol": {
+      "lastModificationDate": 1755524636263,
+      "contentHash": "62c19cac83cecf689949530ec69bddc3",
       "sourceName": "contracts/TicketDapp.sol",
       "solcConfig": {
         "version": "0.8.24",

@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom
 import { Toaster } from 'react-hot-toast'
 import './styles.css'
 import Navbar from './components/Navbar'
+import ProtectedRoute from './components/ProtectedRoute'
+import CitySelectionModal from './components/CitySelectionModal'
 import Home from './pages/Home'
 import Events from './pages/Events'
 import EventDetail from './pages/EventDetail'
@@ -17,34 +19,50 @@ import AdminManage from './pages/admin/AdminManage'
 import AdminVerification from './pages/admin/AdminVerification'
 import AdminCreate from './pages/admin/AdminCreate'
 import Verify from './pages/Verify'
+import Login from './pages/Login'
 import { WalletProvider } from './context/WalletContext'
+import { AuthProvider } from './context/AuthContext'
+import { CityProvider } from './context/CityContext'
+import { SearchProvider } from './context/SearchContext'
 
 function App() {
   return (
-    <WalletProvider>
-      <BrowserRouter>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/events" element={<Events />} />
-          <Route path="/events/:id" element={<EventDetail />} />
-          <Route path="/calendar" element={<Calendar />} />
-          <Route path="/discounts" element={<Discounts />} />
-          <Route path="/my" element={<MyTickets />} />
-          {/* Admin wrapper for auth; child routes are separate pages */}
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="tickets" element={<AdminTickets />} />
-            <Route path="manage" element={<AdminManage />} />
-            <Route path="verification" element={<AdminVerification />} />
-            <Route path="create" element={<AdminCreate />} />
-          </Route>
-          <Route path="/verify" element={<Verify />} />
-        </Routes>
-      </BrowserRouter>
-      <Toaster position="top-right" />
-    </WalletProvider>
+    <AuthProvider>
+      <WalletProvider>
+        <CityProvider>
+          <SearchProvider>
+            <BrowserRouter>
+              <CitySelectionModal />
+              <Navbar />
+              <div className="min-h-screen">
+                <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/calendar" element={<Calendar />} />
+              <Route path="/events" element={<Events />} />
+              <Route path="/events/:id" element={<EventDetail />} />
+              <Route path="/discounts" element={<Discounts />} />
+              <Route path="/mytickets" element={<MyTickets />} />
+              {/* Admin wrapper for auth; child routes are separate pages */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route path="dashboard" element={<AdminDashboard />} />
+                  <Route path="tickets" element={<AdminTickets />} />
+                  <Route path="manage" element={<AdminManage />} />
+                  <Route path="verification" element={<AdminVerification />} />
+                  <Route path="create" element={<AdminCreate />} />
+                </Route>
+              </Route>
+              <Route path="/verify" element={<Verify />} />
+              <Route path="/login" element={<Login />} />
+              </Routes>
+              </div>
+            </BrowserRouter>
+            <Toaster position="top-right" />
+          </SearchProvider>
+        </CityProvider>
+      </WalletProvider>
+    </AuthProvider>
   )
 }
 

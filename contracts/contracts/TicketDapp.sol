@@ -37,4 +37,15 @@ contract TicketDapp {
         unchecked { t.quantitySold += 1; }
         emit TicketPurchased(id, msg.sender, msg.value, block.timestamp);
     }
+
+    function buyMany(uint256 id, uint256 quantity) external payable {
+        require(quantity > 0 && quantity <= 5, "bad qty");
+        Ticket storage t = tickets[id];
+        require(t.priceWei > 0, "not set");
+        uint256 total = t.priceWei * quantity;
+        require(msg.value == total, "bad value");
+        require(t.quantitySold + quantity <= t.quantityTotal, "sold out");
+        unchecked { t.quantitySold += quantity; }
+        emit TicketPurchased(id, msg.sender, msg.value, block.timestamp);
+    }
 }
