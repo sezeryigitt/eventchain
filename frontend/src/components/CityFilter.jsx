@@ -71,10 +71,10 @@ const CityFilter = ({
         onMouseLeave={() => setIsHovered(false)}
         onKeyDown={handleKeyDown}
         disabled={loading}
-        aria-label="Şehir seçin"
+        aria-label="Select City"
         aria-describedby={error ? "city-filter-error" : undefined}
       >
-        <option value="all">Tüm Şehirler</option>
+        <option value="all">All Cities</option>
         {cities.map(city => (
           <option key={city} value={city}>{city}</option>
         ))}
@@ -117,9 +117,9 @@ const CityFilter = ({
             <button
               onClick={() => window.location.reload()}
               className="ml-auto text-red-700 hover:text-red-800 hover:bg-red-100 px-2 py-1 rounded-md transition-colors duration-200 text-xs font-medium"
-              aria-label="Sayfayı yenile"
+              aria-label="Refresh the page"
             >
-              Tekrar Dene
+              Try again
             </button>
           </div>
         </div>

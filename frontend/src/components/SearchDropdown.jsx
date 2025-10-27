@@ -164,7 +164,7 @@ export default function SearchDropdown({ searchQuery, isOpen, onClose, selectedC
                 <div>
                   <div className="flex items-center gap-2 mb-3">
                     <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 0 1111.314 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
                     </svg>
                     <h3 className="text-sm font-bold text-gray-900">Venues</h3>
                   </div>

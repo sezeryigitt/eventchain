@@ -81,9 +81,11 @@ export default function AdvancedFilters({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
             </svg>
             <div>
-              <h3 className="text-lg font-bold">Gelişmiş Filtreler</h3>
+              <h3 className="text-lg font-bold">Advanced filters</h3>
               {activeFiltersCount > 0 && (
-                <p className="text-blue-100 text-sm">{activeFiltersCount} filtre aktif</p>
+                <p className="text-blue-100 text-sm">
+                  {`${activeFiltersCount} active ${activeFiltersCount === 1 ? 'filter' : 'filters'}`}
+                </p>
               )}
             </div>
           </div>
@@ -112,13 +114,13 @@ export default function AdvancedFilters({
           {/* City and Category Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Şehir</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">City</label>
               <select 
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={filters.city || ''}
                 onChange={(e) => handleInputChange('city', e.target.value)}
               >
-                <option value="">Tüm Şehirler</option>
+                <option value="">All Cities</option>
                 {cities.map(city => (
                   <option key={city} value={city}>{city}</option>
                 ))}
@@ -126,13 +128,13 @@ export default function AdvancedFilters({
             </div>
             
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Kategori</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Category</label>
               <select 
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={filters.category || ''}
                 onChange={(e) => handleInputChange('category', e.target.value)}
               >
-                <option value="">Tüm Kategoriler</option>
+                <option value="">All categories</option>
                 {categories.map(category => (
                   <option key={category} value={category}>{category}</option>
                 ))}
@@ -142,16 +144,16 @@ export default function AdvancedFilters({
 
           {/* Date Selection */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Tarih Aralığı</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Date range</label>
             
             {/* Quick Date Presets */}
             <div className="flex flex-wrap gap-2 mb-4">
               {[
-                { key: 'today', label: 'Bugün' },
-                { key: 'tomorrow', label: 'Yarın' },
-                { key: 'thisWeek', label: 'Bu Hafta' },
-                { key: 'thisWeekend', label: 'Bu Hafta Sonu' },
-                { key: 'thisMonth', label: 'Bu Ay' }
+                { key: 'today', label: 'Today' },
+                { key: 'tomorrow', label: 'Tomorrow' },
+                { key: 'thisWeek', label: 'This week' },
+                { key: 'thisWeekend', label: 'This weekend' },
+                { key: 'thisMonth', label: 'This month' }
               ].map(preset => (
                 <button
                   key={preset.key}
@@ -166,7 +168,7 @@ export default function AdvancedFilters({
             {/* Custom Date Range */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Başlangıç Tarihi</label>
+                <label className="block text-xs text-gray-500 mb-1">Start date</label>
                 <input
                   type="date"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -175,7 +177,7 @@ export default function AdvancedFilters({
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Bitiş Tarihi</label>
+                <label className="block text-xs text-gray-500 mb-1">End date</label>
                 <input
                   type="date"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -188,10 +190,10 @@ export default function AdvancedFilters({
 
           {/* Price Range */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Fiyat Aralığı (ETH)</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Price range (ETH)</label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Minimum Fiyat</label>
+                <label className="block text-xs text-gray-500 mb-1">Minimum price</label>
                 <input
                   type="number"
                   step="0.001"
@@ -203,7 +205,7 @@ export default function AdvancedFilters({
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Maximum Fiyat</label>
+                <label className="block text-xs text-gray-500 mb-1">Maximum price</label>
                 <input
                   type="number"
                   step="0.001"
@@ -237,7 +239,7 @@ export default function AdvancedFilters({
 
           {/* Special Options */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Özel Seçenekler</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Special options</label>
             <div className="space-y-2">
               <label className="flex items-center">
                 <input 
@@ -246,7 +248,7 @@ export default function AdvancedFilters({
                   checked={filters.featuredOnly || false}
                   onChange={(e) => handleInputChange('featuredOnly', e.target.checked)}
                 />
-                <span className="text-sm">Sadece Öne Çıkan Etkinlikler</span>
+                <span className="text-sm">Featured events only</span>
               </label>
               <label className="flex items-center">
                 <input 
@@ -255,7 +257,7 @@ export default function AdvancedFilters({
                   checked={filters.availableOnly || false}
                   onChange={(e) => handleInputChange('availableOnly', e.target.checked)}
                 />
-                <span className="text-sm">Sadece Müsait Biletler</span>
+                <span className="text-sm">Only tickets still available</span>
               </label>
             </div>
           </div>
@@ -266,13 +268,13 @@ export default function AdvancedFilters({
               onClick={onApplyFilters}
               className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl"
             >
-              Filtreleri Uygula
+              Apply filters
             </button>
             <button
               onClick={onClearFilters}
               className="px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors"
             >
-              Temizle
+              Reset
             </button>
           </div>
         </div>

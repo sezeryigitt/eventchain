@@ -50,3 +50,7 @@ coverage/
 
 # Docker
 **/.dockerignore
+
+# MongoDB backups
+mongodb-backup/
+mongodb-backup-rollback/

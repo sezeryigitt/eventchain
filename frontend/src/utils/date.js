@@ -13,12 +13,17 @@ export function countdownText(date) {
     const diff = dt.getTime() - now.getTime()
     const day = 24 * 60 * 60 * 1000
     const hour = 60 * 60 * 1000
-    if (diff < -hour) return 'Geçti'
-    if (Math.abs(diff) < hour) return 'Bugün'
+    if (diff < -hour) return 'Expired'
+    if (Math.abs(diff) < hour) return 'Today'
     const days = Math.round(diff / day)
-    if (days > 0) return `${days} gün kaldı`
+    if (days > 0) {
+      const label = Math.abs(days) === 1 ? 'day' : 'days'
+      return `${days} ${label} left`
+    }
     const hours = Math.round(diff / hour)
-    return `${Math.max(1, hours)} saat kaldı`
+    const safeHours = Math.max(1, hours)
+    const hourLabel = safeHours === 1 ? 'hour' : 'hours'
+    return `${safeHours} ${hourLabel} left`
   } catch {
     return ''
   }
@@ -29,9 +34,14 @@ export function formatEventDate(d) {
   if (!d) return '-'
   try {
     const dt = new Date(d)
-    return new Intl.DateTimeFormat('tr-TR', {
-      weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
+    return new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
     }).format(dt)
   } catch { return fmtDateTime(d) }
 }

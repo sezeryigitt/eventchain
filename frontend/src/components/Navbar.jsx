@@ -36,95 +36,81 @@ export default function Navbar() {
   }, [profileMenuOpen]);
 
   const navLinkClass = ({ isActive }) =>
-    `relative px-4 py-2.5 text-sm font-medium transition-all duration-200 rounded-lg group ${
+    `relative px-3 py-2 text-sm font-semibold transition-all duration-200 ${
       isActive 
-        ? 'text-green-600 bg-green-50' 
-        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+        ? 'text-blue-600' 
+        : 'text-gray-700 hover:text-blue-600'
     }`;
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled 
-        ? 'glass shadow-lg' 
-        : 'bg-white/95 backdrop-blur-sm border-b border-gray-100'
-    }`}>
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center h-18">
+    <header className="fixed top-0 left-0 right-0 z-[1200] bg-white border-b border-gray-200 shadow-sm">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16 gap-4">
           
           {/* Left: Logo */}
-          <Link to="/" className="flex items-center group flex-shrink-0 mr-6">
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-green-600 rounded-xl blur opacity-0 group-hover:opacity-30 transition-opacity duration-300"></div>
-              <div className="relative bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2.5 rounded-xl font-bold text-base flex items-center gap-2 shadow-lg group-hover:shadow-xl transform group-hover:scale-105 transition-all duration-200">
-                <svg className="w-6 h-6 transform group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 24 24">
+          <Link to="/" className="flex items-center flex-shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
-                <span>EventChain</span>
               </div>
+              <span className="text-xl font-bold text-gray-900">EventChain</span>
             </div>
           </Link>
 
-          {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 mr-4">
+          {/* Center: Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-6 flex-1 justify-center">
+            <NavLink to="/all-events" className={navLinkClass}>
+              Events
+            </NavLink>
             <NavLink to="/calendar" className={navLinkClass}>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>Calendar</span>
-              </div>
+              Calendar
+            </NavLink>
+            <NavLink to="/map" className={navLinkClass}>
+              Map
             </NavLink>
             <NavLink to="/mytickets" className={navLinkClass}>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                </svg>
-                <span>My Tickets</span>
-              </div>
-            </NavLink>
-            <NavLink to="/discounts" className={navLinkClass}>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Deals</span>
-              </div>
+              My Tickets
             </NavLink>
           </nav>
 
-          {/* Enhanced Search Bar - Center (With Autocomplete Dropdown) */}
-          <div className="hidden lg:flex items-center flex-1 max-w-2xl mx-6" ref={searchInputRef}>
-            <div className="relative w-full">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setIsDropdownOpen(true);
-                }}
-                onFocus={() => setIsDropdownOpen(true)}
-                placeholder="Search for events, artists, venues or categories..."
-                className="w-full h-12 pl-12 pr-12 bg-white border-2 border-gray-300 rounded-2xl text-base font-medium text-gray-900 placeholder-gray-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 hover:border-gray-400 shadow-sm hover:shadow-md"
-              />
-              <svg 
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-500"
-                fill="none" 
-                stroke="currentColor" 
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-gray-900 transition-all"
+          {/* Right: Search, Location, Profile */}
+          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
+            {/* Search Bar */}
+            <div className="relative" ref={searchInputRef}>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setIsDropdownOpen(true);
+                  }}
+                  onFocus={() => setIsDropdownOpen(true)}
+                  placeholder="Search events..."
+                  className="w-64 h-10 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                />
+                <svg 
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              )}
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-all"
+                  >
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
+              </div>
               
               {/* Search Dropdown */}
               <SearchDropdown 
@@ -134,55 +120,42 @@ export default function Navbar() {
                 selectedCity={selectedCity}
               />
             </div>
-          </div>
 
-          {/* Location Selector - User Friendly */}
-          {selectedCity && (
-            <button
-              onClick={changeCity}
-              className="group relative hidden lg:flex items-center gap-3 px-5 py-3 bg-white border-2 border-gray-200 rounded-xl hover:border-blue-500 transition-all duration-200 shadow-sm hover:shadow-md mr-4"
-              aria-label={`Change city. Currently: ${selectedCity}`}
-            >
-              {/* Icon */}
-              <div className="flex-shrink-0 w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+            {/* Location Selector */}
+            {selectedCity && (
+              <button
+                onClick={changeCity}
+                className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-all"
+                aria-label={`Change city. Currently: ${selectedCity}`}
+              >
+                <svg className="w-4 h-4 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
                   <circle cx="12" cy="9" r="2.5" fill="white"/>
                 </svg>
-              </div>
-              
-              {/* Text Content */}
-              <div className="flex-1 text-left">
-                <p className="text-xs text-gray-500 font-medium">City</p>
-                <p className="text-sm font-bold text-gray-900">{selectedCity}</p>
-              </div>
-              
-              {/* Change Icon */}
-              <svg className="w-4 h-4 text-gray-400 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-              </svg>
-            </button>
-          )}
+                <span className="text-sm font-semibold text-gray-700">{selectedCity}</span>
+                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            )}
 
-          {/* Right Side: Profile Menu */}
-          <div className="hidden md:flex items-center gap-3">
             {/* Profile Menu or Connect Wallet */}
             {!isConnected ? (
               <button
                 onClick={connect}
-                className="px-5 py-2.5 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg font-semibold text-sm shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 flex items-center gap-2"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all flex items-center gap-2"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                 </svg>
-                <span>Connect Wallet</span>
+                <span>Connect</span>
               </button>
             ) : (
               <div className="relative profile-menu-container">
                 {/* Profile Button */}
                 <button
                   onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                  className="w-11 h-11 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-bold text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-bold text-sm hover:shadow-md transition-all"
                 >
                   {address?.slice(2, 4).toUpperCase()}
                 </button>
@@ -272,7 +245,7 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors ml-4"
+            className="lg:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {mobileMenuOpen ? (
@@ -289,13 +262,17 @@ export default function Navbar() {
           <div className="lg:hidden py-4 animate-slideDown border-t border-gray-100">
             <nav className="flex flex-col space-y-2">
               {/* Search Bar - Mobile */}
-              <form onSubmit={(e) => { handleSearch(e); setMobileMenuOpen(false); }} className="mb-2">
+              <div className="mb-2">
                 <div className="relative">
                   <input
                     type="text"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Etkinlikleri ara..."
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setIsDropdownOpen(true);
+                    }}
+                    onFocus={() => setIsDropdownOpen(true)}
+                    placeholder="Search for events, artists, venues..."
                     className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
                   />
                   <svg 
@@ -307,7 +284,7 @@ export default function Navbar() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
-              </form>
+              </div>
 
               {/* City Selector in Mobile */}
               {selectedCity && (
@@ -319,7 +296,8 @@ export default function Navbar() {
                   className="px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg font-semibold text-sm shadow-md flex items-center gap-2 justify-center"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 0 1 1 11.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                   <span>{selectedCity}</span>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -328,6 +306,14 @@ export default function Navbar() {
                 </button>
               )}
               
+              <NavLink to="/all-events" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  <span>All Events</span>
+                </div>
+              </NavLink>
               <NavLink to="/calendar" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
                 <div className="flex items-center gap-2">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -336,12 +322,12 @@ export default function Navbar() {
                   <span>Calendar</span>
                 </div>
               </NavLink>
-              <NavLink to="/events" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
+              <NavLink to="/map" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
                 <div className="flex items-center gap-2">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 11c1.38 0 2.5-1.122 2.5-2.5S13.38 6 12 6s-2.5 1.122-2.5 2.5S10.62 11 12 11zm0 11s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z" />
                   </svg>
-                  <span>Events</span>
+                  <span>Map</span>
                 </div>
               </NavLink>
               <NavLink to="/mytickets" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
@@ -350,14 +336,6 @@ export default function Navbar() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                   </svg>
                   <span>My Tickets</span>
-                </div>
-              </NavLink>
-              <NavLink to="/discounts" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
-                <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span>Deals</span>
                 </div>
               </NavLink>
             </nav>

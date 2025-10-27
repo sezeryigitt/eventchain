@@ -7,10 +7,9 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import CitySelectionModal from './components/CitySelectionModal'
 import Home from './pages/Home'
-import Events from './pages/Events'
+import MapPage from './pages/Map'
 import EventDetail from './pages/EventDetail'
-import Discounts from './pages/Discounts'
-import Calendar from './pages/Calendar'
+import Calendar from './pages/CalendarFixed'
 import MyTickets from './pages/MyTickets'
 import Admin from './pages/Admin'
 import AdminDashboard from './pages/admin/AdminDashboard'
@@ -38,9 +37,10 @@ function App() {
                 <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/calendar" element={<Calendar />} />
-              <Route path="/events" element={<Events />} />
+              <Route path="/map" element={<MapPage />} />
+              <Route path="/all-events" element={<Home />} />
+              <Route path="/events" element={<Navigate to="/map" replace />} />
               <Route path="/events/:id" element={<EventDetail />} />
-              <Route path="/discounts" element={<Discounts />} />
               <Route path="/mytickets" element={<MyTickets />} />
               {/* Admin wrapper for auth; child routes are separate pages */}
               <Route element={<ProtectedRoute />}>

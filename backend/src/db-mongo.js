@@ -37,7 +37,29 @@ async function connectDB() {
       console.warn(`⚠️  Bağlantı denemesi başarısız: ${uri} -> ${err.message || err}`);
     }
   }
-  console.error('❌ MongoDB connection error (all candidates failed):', lastError);
+  
+  // All connection attempts failed - provide helpful error message
+  console.error('\n' + '='.repeat(60));
+  console.error('❌ MongoDB Bağlantı Hatası - Tüm denemeler başarısız');
+  console.error('='.repeat(60));
+  console.error('\n📋 Denenen bağlantılar:');
+  CANDIDATE_URIS.forEach((uri, index) => {
+    console.error(`   ${index + 1}. ${uri}`);
+  });
+  console.error('\n💡 Çözüm önerileri:');
+  console.error('   1. MongoDB servisinin çalıştığından emin olun:');
+  console.error('      - Windows: net start MongoDB');
+  console.error('      - macOS: brew services start mongodb-community');
+  console.error('      - Linux: sudo systemctl start mongod');
+  console.error('   2. MongoDB bağlantısını test edin:');
+  console.error('      mongosh --eval "db.version()"');
+  console.error('   3. .env dosyasındaki MONGODB_URI değerini kontrol edin');
+  console.error('   4. Veritabanını geri yükleyin:');
+  console.error('      node backend/scripts/restore-to-local-mongodb.js');
+  console.error('\n📖 Detaylı kurulum talimatları için: MONGODB_SETUP.md');
+  console.error('\n🔍 Hata detayı:', lastError.message);
+  console.error('='.repeat(60) + '\n');
+  
   throw lastError;
 }
 

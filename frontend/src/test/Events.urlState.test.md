@@ -1,50 +1,50 @@
 # Events URL State Management Tests
 
-Bu test dosyası, Events.jsx bileşenindeki URL durum yönetimi işlevselliğini test eder.
+This file documents how we exercise the URL state management logic inside `Events.jsx`.
 
-## Test Kapsamı
+## Test coverage
 
-### 1. URL Parametresi Senkronizasyonu (URL Parameter Synchronization)
-- Şehir seçimi yapıldığında URL'nin güncellenmesi
-- "Tüm Şehirler" seçildiğinde şehir parametresinin URL'den kaldırılması  
-- Şehir değiştirilirken diğer URL parametrelerinin korunması
+### 1. URL parameter synchronisation
+- Updates the URL when a city is selected.
+- Removes the city parameter when "all cities" is chosen.
+- Preserves unrelated URL parameters while the city changes.
 
-### 2. URL Parametrelerinden Başlangıç Durumu (Initial State from URL Parameters)
-- URL'deki şehir parametresinden başlangıç durumunun ayarlanması
-- URL'deki kategori parametresinden başlangıç durumunun ayarlanması
-- Her iki parametrenin birlikte URL'den okunması
+### 2. Initial state from the URL
+- Hydrates state from the `city` query parameter.
+- Hydrates state from the `category` query parameter.
+- Reads both parameters together when present.
 
-### 3. Geçersiz Parametre İşleme (Invalid Parameter Handling)
-- Geçersiz şehir parametresinin "all" değerine sıfırlanması
-- Geçersiz kategori parametresinin "all" değerine sıfırlanması
-- Birden fazla geçersiz parametrenin doğru şekilde işlenmesi
-- Geçerli parametrelerin korunurken geçersiz olanların temizlenmesi
+### 3. Invalid parameter handling
+- Normalises an invalid city value back to `all`.
+- Normalises an invalid category value back to `all`.
+- Handles multiple invalid parameters gracefully.
+- Keeps valid parameters intact while clearing invalid ones.
 
-### 4. Filtre Temizleme İşlevselliği (Clear Filters Functionality)
-- Tüm filtrelerin temizlenmesi durumunda URL parametrelerinin silinmesi
-- Tekil filtrelerin temizlenmesi durumunda ilgili URL parametresinin silinmesi
+### 4. Clearing filters
+- Removes URL parameters when all filters are cleared.
+- Removes the specific parameter when a single filter is cleared.
 
-### 5. Tarayıcı Navigasyon Desteği (Browser Navigation Support)
-- Tarayıcı geri/ileri navigasyonuna yanıt verme
-- Navigasyon sırasında URL durumu tutarlılığının korunması
+### 5. Browser navigation support
+- Responds to back/forward navigation events.
+- Keeps URL state and internal state aligned while navigating.
 
-## Test Yaklaşımı
+## Test approach
 
-Testler, Events.jsx bileşenindeki URL durum yönetimi mantığını izole eden özel bir hook (`useEventsUrlState`) kullanır. Bu yaklaşım:
+We isolate the behaviour behind a dedicated hook, `useEventsUrlState`, so the tests:
 
-1. **Odaklanmış Test**: Sadece URL durum yönetimi mantığını test eder
-2. **Hızlı Çalışma**: Tam bileşen render'ı gerektirmez
-3. **Güvenilir**: Router context sorunlarından kaçınır
-4. **Bakım Kolaylığı**: Test mantığı açık ve anlaşılır
+1. **Stay focused** – only the URL state logic is under test.
+2. **Run fast** – no need to render the full component tree.
+3. **Remain reliable** – avoids router context coupling.
+4. **Are maintainable** – the expectations stay concise and readable.
 
-## Gereksinimler Karşılama
+## Requirements coverage
 
-Bu testler, task 3.3'teki gereksinimleri karşılar:
-- ✅ Şehir seçimi ile URL parametresi senkronizasyonunu test et
-- ✅ URL parametrelerinden başlangıç durumunu test et  
-- ✅ Geçersiz parametre işlemesini test et
+These tests satisfy the task 3.3 acceptance criteria:
+- ✅ Syncs URL parameters with the selected city.
+- ✅ Builds initial state from URL parameters.
+- ✅ Validates and normalises invalid parameters.
 
-## Çalıştırma
+## How to run
 
 ```bash
 npm test -- Events.urlState.test.jsx

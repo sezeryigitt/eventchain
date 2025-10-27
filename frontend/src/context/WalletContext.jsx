@@ -1,6 +1,7 @@
 import React from 'react'
 import { toast } from 'react-hot-toast'
 import { ethers } from 'ethers'
+import client from '../api/client'
 
 const TARGET_CHAIN_ID = 31337 // Hardhat local
 
@@ -64,6 +65,14 @@ export function WalletProvider({ children }) {
       setChainId(Number(network.chainId))
       const addr = ethers.getAddress(accounts[0])
       setAddress(addr)
+      
+      // Save user to database
+      try {
+        await client.post('/api/users/connect', { wallet_address: addr });
+      } catch (err) {
+        console.error('Failed to save user:', err);
+      }
+      
       if (Number(network.chainId) !== TARGET_CHAIN_ID) {
         toast.error('Wrong network. Please switch to Hardhat Local Network.')
       } else {

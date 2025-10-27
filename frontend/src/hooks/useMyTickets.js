@@ -24,7 +24,13 @@ export function useMyTickets(address) {
     return () => { mounted = false; };
   }, [address]);
 
-  const cleanItems = useMemo(() => (items || []).filter(p => p.ticket_name !== null), [items]);
+  const cleanItems = useMemo(() => (items || []).filter(p => {
+    // Filter out purchases with missing critical event data
+    // Allow tickets even if ticket_name is null (will show as "Unknown Ticket")
+    return p.event_title && 
+           p.event_date && 
+           p.event_id;
+  }), [items]);
 
   // Derived groups
   const now = Date.now();

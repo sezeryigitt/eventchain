@@ -56,6 +56,30 @@ const eventSchema = new mongoose.Schema({
     default: false,
     index: true
   },
+  location: {
+    lat: {
+      type: Number,
+      min: -90,
+      max: 90,
+      validate: {
+        validator: function(v) {
+          return v >= -90 && v <= 90;
+        },
+        message: props => `${props.value} is not a valid latitude! Must be between -90 and 90.`
+      }
+    },
+    lng: {
+      type: Number,
+      min: -180,
+      max: 180,
+      validate: {
+        validator: function(v) {
+          return v >= -180 && v <= 180;
+        },
+        message: props => `${props.value} is not a valid longitude! Must be between -180 and 180.`
+      }
+    }
+  },
   created_at: {
     type: Date,
     default: Date.now

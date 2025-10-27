@@ -8,19 +8,19 @@ const CATEGORIES = {
     color: 'gray',
     subcategories: []
   },
-  'Konser': {
+  'Concerts': {
     name: 'Concerts',
     icon: '🎵',
     color: 'purple',
     subcategories: ['Pop', 'Rock', 'Jazz', 'Classical', 'Folk', 'Traditional', 'World Music', 'Electronic', 'Hip Hop', 'R&B']
   },
-  'Tiyatro': {
+  'Theater': {
     name: 'Theater',
     icon: '🎭',
     color: 'pink',
     subcategories: ['Drama', 'Comedy', 'Musical', 'Opera', 'Ballet']
   },
-  'Spor': {
+  'Sports': {
     name: 'Sports',
     icon: '⚽',
     color: 'green',
@@ -38,7 +38,7 @@ const CATEGORIES = {
     color: 'yellow',
     subcategories: ['Comedy', 'Improv']
   },
-  'Sinema': {
+  'Cinema': {
     name: 'Cinema',
     icon: '🎬',
     color: 'blue',

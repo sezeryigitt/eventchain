@@ -8,9 +8,9 @@ const User = require('../src/models/User');
 
 async function verifyData() {
   try {
-    console.log('🔍 MongoDB Bağlantısı ve Veri Doğrulama\n');
+    console.log('🔍 MongoDB Connection and Data Verification\n');
     console.log('📍 MongoDB URI:', process.env.MONGODB_URI || 'mongodb://localhost:27017/ticketDapp');
-    console.log('🔌 Bağlanıyor...\n');
+    console.log('🔌 Connecting...\n');
     
     await connectDB();
     
@@ -20,21 +20,21 @@ async function verifyData() {
     const purchaseCount = await Purchase.countDocuments();
     const userCount = await User.countDocuments();
     
-    console.log('📊 Veritabanı İstatistikleri:');
-    console.log(`  📅 Etkinlikler: ${eventCount}`);
-    console.log(`  🎫 Biletler: ${ticketCount}`);
-    console.log(`  🛒 Satın Alımlar: ${purchaseCount}`);
-    console.log(`  👤 Kullanıcılar: ${userCount}\n`);
+    console.log('📊 Database Statistics:');
+    console.log(`  📅 Events: ${eventCount}`);
+    console.log(`  🎫 Tickets: ${ticketCount}`);
+    console.log(`  🛒 Purchases: ${purchaseCount}`);
+    console.log(`  👤 Users: ${userCount}\n`);
     
-    // Şehir ve kategori bilgileri
+    // City and category information
     const cities = await Event.distinct('city');
     const categories = await Event.distinct('category');
     
-    console.log('🏙️  Şehirler:', cities.sort().join(', '));
-    console.log('🎭 Kategoriler:', categories.sort().join(', '), '\n');
+    console.log('🏙️  Cities:', cities.sort().join(', '));
+    console.log('🎭 Categories:', categories.sort().join(', '), '\n');
     
-    // Örnek etkinlikler
-    console.log('📋 Örnek Etkinlikler (İlk 5):');
+    // Sample events
+    console.log('📋 Sample Events (First 5):');
     const sampleEvents = await Event.find()
       .sort({ created_at: -1 })
       .limit(5)
@@ -43,36 +43,36 @@ async function verifyData() {
     for (const event of sampleEvents) {
       console.log(`  • ${event.title}`);
       console.log(`    📍 ${event.venue}, ${event.city}`);
-      console.log(`    📅 ${new Date(event.date).toLocaleDateString('tr-TR')}`);
+      console.log(`    📅 ${new Date(event.date).toLocaleDateString('en-US')}`);
       console.log(`    💰 ${event.ticket_price} ETH`);
       
-      // Bu etkinliğin biletlerini say
+      // Count tickets for this event
       const eventTickets = await Ticket.countDocuments({ event_id: event._id });
-      console.log(`    🎫 ${eventTickets} bilet türü\n`);
+      console.log(`    🎫 ${eventTickets} ticket types\n`);
     }
     
-    // Admin kullanıcı kontrolü
+    // Admin user check
     const adminWallet = (process.env.ADMIN_WALLET || '').trim().toLowerCase();
     if (adminWallet) {
       const admin = await User.findOne({ wallet_address: adminWallet });
       if (admin) {
-        console.log('✅ Admin kullanıcı bulundu:', adminWallet);
+        console.log('✅ Admin user found:', adminWallet);
       } else {
-        console.log('⚠️  Admin kullanıcı bulunamadı:', adminWallet);
+        console.log('⚠️  Admin user not found:', adminWallet);
       }
     }
     
-    console.log('\n✅ Doğrulama tamamlandı!');
-    console.log('🚀 Backend server\'ı başlatmak için: npm start');
+    console.log('\n✅ Verification completed!');
+    console.log('🚀 To start backend server: npm start');
     console.log('🌐 API endpoint: http://localhost:4000');
     
     process.exit(0);
   } catch (error) {
-    console.error('\n❌ Hata:', error.message);
-    console.error('\n🔧 Çözüm önerileri:');
-    console.error('1. MongoDB\'nin çalıştığından emin olun');
-    console.error('2. .env dosyasında MONGODB_URI değişkenini kontrol edin');
-    console.error('3. Seed scriptini çalıştırın: node backend/scripts/seed-mongodb.js');
+    console.error('\n❌ Error:', error.message);
+    console.error('\n🔧 Troubleshooting:');
+    console.error('1. Make sure MongoDB is running');
+    console.error('2. Check MONGODB_URI in .env file');
+    console.error('3. Run seed script: node backend/scripts/seed-mongodb.js');
     process.exit(1);
   }
 }
