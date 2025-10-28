@@ -1,0 +1,408 @@
+[{
+  "_id": {
+    "$oid": "68f66b39b075706c26eab9fc"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb9622"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x98e3c63106942d9051ce9d70e458c8e87a35721f30d944001a6b693cc63e37f1",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb9622\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x98e3c63106942d9051ce9d70e458c8e87a35721f30d944001a6b693cc63e37f1\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:02:49.471Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f66b3db075706c26eaba02"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb9621"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xe8a889b563a3c7462954b8722e66275e523a88d1b752303141e6d12d411d470b",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb9621\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xe8a889b563a3c7462954b8722e66275e523a88d1b752303141e6d12d411d470b\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:02:53.183Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f66b47b075706c26eaba0b"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb960e"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x0d196be86220cef8cd7d9f28ab6eab69caa8ba82f0d5ad0b95e596d8458072fa",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb960e\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x0d196be86220cef8cd7d9f28ab6eab69caa8ba82f0d5ad0b95e596d8458072fa\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:03:03.018Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f66b4ab075706c26eaba10"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb960f"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x41ce0d249d74ac48ef206fc0060e28f306811acc71f753328faea1375e36ab00",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb960f\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x41ce0d249d74ac48ef206fc0060e28f306811acc71f753328faea1375e36ab00\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:03:06.149Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f66b5ab075706c26eaba1f"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb945e"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xc0e059961783c5f79b63b7751492da06a242e6a37544a3f0525aeb137d2ccc77",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb945e\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xc0e059961783c5f79b63b7751492da06a242e6a37544a3f0525aeb137d2ccc77\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:03:22.016Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f66b5db075706c26eaba24"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb945d"
+  },
+  "buyer_address": "0xdd2fd4581271e230360230f9337d5c0430bf44c0",
+  "transaction_hash": "0x5759093e00a56d3018558c069ea49b76b4e126843b513ee69ffb1707c2334087",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb945d\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x5759093e00a56d3018558c069ea49b76b4e126843b513ee69ffb1707c2334087\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:03:25.378Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f66b6eb075706c26eaba2d"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb948e"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xde286cd741259d637a1e13b4908d58dd6c4e9f1bd37e37f61c9875b2bd90db1b",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb948e\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xde286cd741259d637a1e13b4908d58dd6c4e9f1bd37e37f61c9875b2bd90db1b\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:03:42.568Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f66b71b075706c26eaba32"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb948d"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x049a30d3a148ef9cd2c88c2d5818c65a287b9e5269f20a1193525548c2f55402",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb948d\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x049a30d3a148ef9cd2c88c2d5818c65a287b9e5269f20a1193525548c2f55402\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-20T17:03:45.900Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68fa39ae22574aabffbd2c11"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb945d"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xf73b7d25533ca71284d3d4d341e6d431eaa869e140cffb6bb718aa854555c3c5",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb945d\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xf73b7d25533ca71284d3d4d341e6d431eaa869e140cffb6bb718aa854555c3c5\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-23T14:20:30.683Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68fb1fb22d414b52032c6daf"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb9505"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xf196a942f30f2fe4e45b58354028e656d1bedb630bb2c9af0792b7c1113066b8",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb9505\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xf196a942f30f2fe4e45b58354028e656d1bedb630bb2c9af0792b7c1113066b8\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-24T06:41:54.151Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68fb1fc32d414b52032c6db5"
+  },
+  "ticket_id": {
+    "$oid": "68f6686afffc09ec4bbb9505"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xf83436186e0d69332edee38b5959e49031c98c678d61d637bbb1406d1fdb5e70",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f6686afffc09ec4bbb9505\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xf83436186e0d69332edee38b5959e49031c98c678d61d637bbb1406d1fdb5e70\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-24T06:42:11.419Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68fccbf60f39f357a7c4e366"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb9401"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xc2419140a60bd0c5875b865961367042f619a6b970597e798282eb026ea73965",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb9401\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xc2419140a60bd0c5875b865961367042f619a6b970597e798282eb026ea73965\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-25T13:09:10.035Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68fccc020f39f357a7c4e36b"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb9402"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xc1b7d9637aca9a5f3adff370b882dd9b0724db66d3fda55bd3ef1329baa12722",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb9402\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xc1b7d9637aca9a5f3adff370b882dd9b0724db66d3fda55bd3ef1329baa12722\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-25T13:09:22.478Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68fccc070f39f357a7c4e370"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb9402"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x9982bd4bf2efe919aab25a64f252baa966366477e51c21533393e991e4d5ee70",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb9402\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x9982bd4bf2efe919aab25a64f252baa966366477e51c21533393e991e4d5ee70\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-25T13:09:27.294Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68feaa365811220be9eb4ede"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb940d"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x3c9301f52ae8a6f0e3acc10c029f4c12983651a76791b539b27cb85450143db3",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb940d\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x3c9301f52ae8a6f0e3acc10c029f4c12983651a76791b539b27cb85450143db3\",\"quantity\":2}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-26T23:09:42.881Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68feaa365811220be9eb4ee0"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb940d"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x3c9301f52ae8a6f0e3acc10c029f4c12983651a76791b539b27cb85450143db3",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb940d\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x3c9301f52ae8a6f0e3acc10c029f4c12983651a76791b539b27cb85450143db3\",\"quantity\":2}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-26T23:09:42.923Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68feaa385811220be9eb4ee4"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb940f"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x4fdfb2fafa632786bf38a7ddff53dd8bea84722a27413dd12389c85e959f25b6",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb940f\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x4fdfb2fafa632786bf38a7ddff53dd8bea84722a27413dd12389c85e959f25b6\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-26T23:09:44.911Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68ffaf5f68d970b69a13fffe"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb9405"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x31a8c1d7b5f0ce456d549b45090a66c57b3a614fb185d2a81f35bef822bce20b",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb9405\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x31a8c1d7b5f0ce456d549b45090a66c57b3a614fb185d2a81f35bef822bce20b\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-27T17:43:59.526Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6900954168d970b69a140081"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb93f1"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xbc22b9eb86e9c4c3fea37a0720e2a9c1bb7d6f2ffcef3bead1048f1529e537bd",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb93f1\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xbc22b9eb86e9c4c3fea37a0720e2a9c1bb7d6f2ffcef3bead1048f1529e537bd\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-28T10:04:49.617Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6900ef3568d970b69a14012a"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb940d"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xb7711522dd4cb884391cdb6a78a2b42b53ac3572de298debd6769e79e53d412f",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb940d\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xb7711522dd4cb884391cdb6a78a2b42b53ac3572de298debd6769e79e53d412f\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-28T16:28:37.436Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6900ef3768d970b69a14012e"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb940f"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x2c1b19bdb5ab48e30371bccbf78d391969e7fa9612d887da40ba3a565297aa5a",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb940f\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x2c1b19bdb5ab48e30371bccbf78d391969e7fa9612d887da40ba3a565297aa5a\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-28T16:28:39.425Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6900f6d068d970b69a140154"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb93f5"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x40267b2702f5e194a286cb7c648a603d7dda681da209c74ff83a59ac5a29ccbc",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb93f5\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x40267b2702f5e194a286cb7c648a603d7dda681da209c74ff83a59ac5a29ccbc\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-28T17:01:04.450Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6900f6d468d970b69a140158"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb93f6"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0x71d935ff4df472c26e0143cbbbdfd4f1b48cb69eec1c7bb54e73b361ff9ea785",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb93f6\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0x71d935ff4df472c26e0143cbbbdfd4f1b48cb69eec1c7bb54e73b361ff9ea785\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-28T17:01:08.914Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6900f70468d970b69a140169"
+  },
+  "ticket_id": {
+    "$oid": "68f66869fffc09ec4bbb93ef"
+  },
+  "buyer_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "transaction_hash": "0xec32750b6c6650b83e9fc8aee091aa41aa5bf529f0f0ac51a044ba2b9ead42ff",
+  "verified": false,
+  "qr_code_data": "{\"ticket_id\":\"68f66869fffc09ec4bbb93ef\",\"buyer_address\":\"0xbDA5747bFD65F08deb54cb465eB87D40e51B197E\",\"transaction_hash\":\"0xec32750b6c6650b83e9fc8aee091aa41aa5bf529f0f0ac51a044ba2b9ead42ff\",\"quantity\":1}",
+  "is_active": true,
+  "purchase_date": {
+    "$date": "2025-10-28T17:01:56.813Z"
+  },
+  "__v": 0
+}]

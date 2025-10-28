@@ -1,0 +1,42 @@
+[{
+  "_id": {
+    "$oid": "68e860bc780cd097c9bccdca"
+  },
+  "wallet_address": "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+  "is_admin": true,
+  "created_at": {
+    "$date": "2025-10-10T01:26:20.729Z"
+  },
+  "__v": 0,
+  "last_seen": {
+    "$date": "2025-10-28T17:07:14.765Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68f3bdf2d5c4e89d4a62269b"
+  },
+  "wallet_address": "0x8626f6940e2eb28930efb4cef49b2d1f2c9c1199",
+  "is_admin": false,
+  "created_at": {
+    "$date": "2025-10-18T16:18:58.960Z"
+  },
+  "last_seen": {
+    "$date": "2025-10-18T16:31:01.961Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f3bdf2d5c4e89d4a62269f"
+  },
+  "wallet_address": "0xdd2fd4581271e230360230f9337d5c0430bf44c0",
+  "is_admin": false,
+  "created_at": {
+    "$date": "2025-10-18T16:18:58.979Z"
+  },
+  "last_seen": {
+    "$date": "2025-10-26T15:51:12.120Z"
+  },
+  "__v": 0
+}]
