@@ -8,9 +8,10 @@ services:
     environment:
       MONGO_INITDB_DATABASE: ticketDapp
     volumes:
-      - mongodb_data:/data/db
+      # Persist MongoDB data on the host so changes from Compass survive container recreations
+      - ./data/mongodb:/data/db
     ports:
-      - '27017:27017'
+      - '27018:27017'
     restart: unless-stopped
     networks:
       - ticketapp-network
@@ -84,8 +85,6 @@ networks:
     driver: bridge
 
 volumes:
-  mongodb_data:
-    driver: local
   hh_node_modules:
     driver: local
   frontend_node_modules:
