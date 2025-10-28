@@ -5,13 +5,35 @@ import Modal from "../../components/Modal";
 import QrIcon from "../../components/icons/QrIcon";
 import TransferIcon from "../../components/icons/TransferIcon";
 import CalendarIcon from "../../components/icons/CalendarIcon";
+import ClockIcon from "../../components/icons/ClockIcon";
+import MapPinIcon from "../../components/icons/MapPinIcon";
 import { addToCalendar } from "../../utils/calendar";
+import { useEthPrice } from "../../hooks/useEthPrice";
 import client from "../../api/client";
 
+// Gift Icon Component
+const GiftIcon = ({ className = "w-5 h-5" }) => (
+  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+  </svg>
+);
+
+// Three Dots Menu Icon
+const ThreeDotsIcon = ({ className = "w-5 h-5" }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+    <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
+  </svg>
+);
+
 function TicketTypeRow({ type, event, apiBase, ordinals }) {
-  const [open, setOpen] = React.useState(false);
+  const { ethToUsd } = useEthPrice();
   const [qrModalOpen, setQrModalOpen] = React.useState(false);
-  const [transferModalOpen, setTransferModalOpen] = React.useState(false);
+  const [fullScreenQR, setFullScreenQR] = React.useState(false);
+  const [selectedQRPurchase, setSelectedQRPurchase] = React.useState(null);
+  const [giftModalOpen, setGiftModalOpen] = React.useState(false);
+  const [eventDetailsOpen, setEventDetailsOpen] = React.useState(false);
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const menuRef = React.useRef(null);
   const [selectedWallet, setSelectedWallet] = React.useState("");
   const [recipient, setRecipient] = React.useState("");
   const [transferLoading, setTransferLoading] = React.useState(false);
@@ -19,11 +41,9 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
   const [savedWallets, setSavedWallets] = React.useState([]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [showConfirmation, setShowConfirmation] = React.useState(false);
-  const [pendingTransfer, setPendingTransfer] = React.useState(null);
+  const [pendingGift, setPendingGift] = React.useState(null);
   const [calendarOpen, setCalendarOpen] = React.useState(false);
   const calendarTimeoutRef = React.useRef(null);
-  // Track which purchase IDs have tx info expanded
-  const [techOpen, setTechOpen] = React.useState(() => new Set());
   const count = type.purchases.length;
   // Stable ascending order for user-facing numbering starting from 1
   const purchasesSorted = React.useMemo(() => {
@@ -42,10 +62,24 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
       }
     };
 
-    if (transferModalOpen) {
+    if (giftModalOpen) {
       fetchUsers();
     }
-  }, [transferModalOpen]);
+  }, [giftModalOpen]);
+
+  // Close menu when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+
+    if (menuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [menuOpen]);
 
   // Cleanup calendar timeout on unmount
   React.useEffect(() => {
@@ -84,17 +118,22 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
     } catch {}
   };
 
-  const toggleTech = (id) => {
-    setTechOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const openFullScreenQR = (purchase) => {
+    // Open QR code in a new tab/window
+    const qrUrl = `${apiBase}/api/purchases/${purchase.id}/qr`;
+    window.open(qrUrl, '_blank', 'noopener,noreferrer');
   };
 
-  // Show confirmation dialog before transfer
-  const handleTransferClick = (purchaseId) => {
+  const closeFullScreenQR = () => {
+    setFullScreenQR(false);
+    setSelectedQRPurchase(null);
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  // Show confirmation dialog before gifting
+  const handleGiftClick = (purchaseId) => {
     // Validate address before showing confirmation
     if (!recipient || !recipient.trim()) {
       setTransferError("Please enter a recipient address");
@@ -110,13 +149,13 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
     }
 
     // Show confirmation dialog
-    setPendingTransfer(purchaseId);
+    setPendingGift(purchaseId);
     setShowConfirmation(true);
   };
 
-  // Actual transfer logic after confirmation
-  const confirmTransfer = async () => {
-    if (!pendingTransfer) return;
+  // Actual gift logic after confirmation
+  const confirmGift = async () => {
+    if (!pendingGift) return;
 
     setTransferLoading(true);
     setTransferError("");
@@ -125,20 +164,20 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
     try {
       // Backend API call
       await client.post(`/api/transfer`, {
-        purchaseId: pendingTransfer,
+        purchaseId: pendingGift,
         recipient: recipient.trim(),
       });
-      toast.success("Transfer completed successfully!");
-      setTransferModalOpen(false);
+      toast.success("Ticket gifted successfully!");
+      setGiftModalOpen(false);
       setRecipient("");
       setSelectedWallet("");
       setSearchQuery("");
-      setPendingTransfer(null);
+      setPendingGift(null);
       // Refresh the page or refetch data
       window.location.reload();
     } catch (err) {
       setTransferError(
-        "Transfer failed: " + (err?.response?.data?.error || err.message)
+        "Gift failed: " + (err?.response?.data?.error || err.message)
       );
     } finally {
       setTransferLoading(false);
@@ -146,9 +185,9 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
   };
 
   // Cancel confirmation
-  const cancelTransfer = () => {
+  const cancelGift = () => {
     setShowConfirmation(false);
-    setPendingTransfer(null);
+    setPendingGift(null);
   };
 
   // Calendar hover handlers with delay
@@ -165,203 +204,315 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
     }, 200); // 200ms delay before closing
   };
 
+  // Check if this is a VIP ticket
+  const isVIP = type.name?.toLowerCase().includes('vip');
+  
   return (
-    <div className="rounded-xl border border-gray-100 p-4 bg-gradient-to-r from-gray-50 to-white hover:shadow-sm transition-shadow overflow-visible">
-      <div className="flex items-center justify-between gap-3 mb-3">
+    <div className="rounded-xl border p-4 hover:shadow-md transition-all duration-200 relative bg-white border-slate-200">
+      {/* VIP Badge */}
+      {isVIP && (
+        <div className="absolute -top-2.5 -right-2.5 bg-purple-100 text-purple-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 border border-purple-300">
+          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          VIP
+        </div>
+      )}
+      
+      <div className="flex items-center justify-between gap-3">
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <div className="text-lg font-semibold text-gray-900">
+            <div className="text-lg font-semibold text-slate-900">
               {type.name || "Ticket"}
             </div>
-            <span className="text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
-              {type.price} ETH
-            </span>
+            <div className="flex flex-col items-end gap-0.5">
+              <span className="text-sm font-medium px-3 py-1 rounded-full text-slate-700 bg-slate-100 border border-slate-200">
+                <span className="font-bold">{type.price}</span> <span className="text-xs">ETH</span>
+              </span>
+              <span className="text-xs text-blue-600 font-medium px-2">
+                {ethToUsd(type.price)}
+              </span>
+            </div>
           </div>
-          <div className="text-sm text-gray-600 mt-1">
-            You own <span className="font-semibold text-gray-800">{count}</span>{" "}
+          <div className={`text-sm mt-1 ${
+            isVIP ? 'text-slate-600' : 'text-slate-600'
+          }`}>
+            You own <span className="font-semibold">{count}</span>{" "}
             {count > 1 ? "tickets" : "ticket"} for this type.
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {/* Primary Action: Show QR Code */}
           <button
-            className={`text-sm px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-              open
-                ? "bg-gray-800 text-white hover:bg-black shadow-md"
-                : "bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg"
-            }`}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? "Hide Details" : "Show Details"}
-          </button>
-          <button
-            className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 transition-colors"
-            onClick={() => setQrModalOpen(true)}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 hover:from-amber-500 hover:to-yellow-600"
+            onClick={() => count === 1 ? openFullScreenQR(purchasesSorted[0]) : setQrModalOpen(true)}
           >
             <QrIcon />
-            <span className="hidden sm:inline">QR Code</span>
+            <span>Show QR Code</span>
           </button>
-          <button
-            className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors"
-            onClick={() => setTransferModalOpen(true)}
-          >
-            <TransferIcon />
-            <span className="hidden sm:inline">Transfer</span>
-          </button>
-          {event && (
-            <div
-              className="relative"
-              onMouseEnter={handleCalendarMouseEnter}
-              onMouseLeave={handleCalendarMouseLeave}
+          
+          {/* Secondary Actions: Three Dots Menu */}
+          <div className="relative" ref={menuRef}>
+            <button
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors z-10"
+              onClick={() => setMenuOpen(!menuOpen)}
             >
-              <button className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors">
-                <CalendarIcon />
-                <span className="hidden sm:inline">Add to Calendar</span>
-              </button>
-              {calendarOpen && (
-                <div
-                  className="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-50"
-                  onMouseEnter={handleCalendarMouseEnter}
-                  onMouseLeave={handleCalendarMouseLeave}
+              <ThreeDotsIcon />
+            </button>
+            
+            {menuOpen && (
+              <div 
+                className="absolute mt-2 w-56 bg-white rounded-lg shadow-2xl border border-slate-200 py-2 z-[9999]"
+                style={{
+                  top: '100%',
+                  right: '0'
+                }}
+              >
+                <button
+                  onClick={() => {
+                    setEventDetailsOpen(true);
+                    setMenuOpen(false);
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 flex items-center gap-3 text-gray-700"
                 >
-                  <button
-                    onClick={() => {
-                      addToCalendar(
-                        {
-                          title: event.title,
-                          description: "",
-                          date: event.date,
-                          venue: event.venue,
-                        },
-                        "google"
-                      );
-                      setCalendarOpen(false);
-                    }}
-                    className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
+                  <svg className="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="font-medium">View Event Details</span>
+                </button>
+                
+                <div className="border-t border-gray-100 my-1"></div>
+                
+                <button
+                  onClick={() => {
+                    setGiftModalOpen(true);
+                    setMenuOpen(false);
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 flex items-center gap-3 text-gray-700"
+                >
+                  <GiftIcon className="w-5 h-5 text-purple-600" />
+                  <span className="font-medium">Gift Ticket</span>
+                </button>
+                
+                {type.purchases && type.purchases.length > 0 && type.purchases[0].transaction_hash && (
+                  <a
+                    href={`https://etherscan.io/tx/${type.purchases[0].transaction_hash}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setMenuOpen(false)}
+                    className="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 flex items-center gap-3 text-gray-700"
                   >
-                    <CalendarIcon className="text-blue-500" />
-                    Google Calendar
-                  </button>
-                  <button
-                    onClick={() => {
-                      addToCalendar(
-                        {
-                          title: event.title,
-                          description: "",
-                          date: event.date,
-                          venue: event.venue,
-                        },
-                        "outlook"
-                      );
-                      setCalendarOpen(false);
-                    }}
-                    className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
-                  >
-                    <svg
-                      className="w-4 h-4 text-blue-500"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M24 7.875v8.25A3.375 3.375 0 0120.625 19.5h-8.25v-4.125h4.125v-1.5h-4.125V10.5h4.125v-1.5h-4.125V5.625A3.375 3.375 0 0115.75 2.25h4.875A3.375 3.375 0 0124 5.625v2.25zM9 2.25H4.875A3.375 3.375 0 001.5 5.625v12.75A3.375 3.375 0 004.875 21.75H9V2.25z" />
+                    <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
-                    Outlook
-                  </button>
-                  <button
-                    onClick={() => {
-                      addToCalendar(
-                        {
-                          title: event.title,
-                          description: "",
-                          date: event.date,
-                          venue: event.venue,
-                        },
-                        "apple"
-                      );
-                      setCalendarOpen(false);
-                    }}
-                    className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
-                  >
-                    <svg
-                      className="w-4 h-4 text-gray-700"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-                    </svg>
-                    Apple Calendar
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+                    <span className="font-medium">View on Etherscan</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Ticket Details */}
-      {open && (
-        <div className="mt-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {purchasesSorted.map((p, idx) => (
-              <div
-                key={p.id}
-                className="rounded-lg border border-gray-200 bg-white p-3 hover:shadow-sm transition-shadow"
-              >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2">
-                    <div className="text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-1 rounded">
-                      #
-                      {ordinals && ordinals.get(p.id)
-                        ? ordinals.get(p.id)
-                        : idx + 1}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      className={`text-xs px-2 py-1 rounded-md border transition-colors ${
-                        techOpen.has(p.id)
-                          ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
-                          : "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-                      }`}
-                      onClick={() => toggleTech(p.id)}
-                    >
-                      {techOpen.has(p.id) ? "Hide TX" : "Show TX"}
-                    </button>
-                    <span
-                      className={`text-xs px-2 py-1 rounded ${
-                        p.verified
-                          ? "bg-green-100 text-green-700 border border-green-200"
-                          : "bg-gray-100 text-gray-700 border border-gray-200"
-                      }`}
-                    >
-                      {p.verified ? "✓ Verified" : "⏳ Pending"}
-                    </span>
-                  </div>
-                </div>
-
-                {techOpen.has(p.id) && (
-                  <div className="mt-2 p-2 bg-gray-50 rounded border">
-                    <div className="text-xs text-gray-600 mb-1 font-medium">
-                      Transaction Hash
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <code className="font-mono text-xs break-all bg-white border rounded px-2 py-1 flex-1">
-                        {p.transaction_hash || "No hash available"}
-                      </code>
-                      <button
-                        className="text-xs px-2 py-1 rounded border hover:bg-white whitespace-nowrap transition-colors"
-                        onClick={() => copyTx(p.transaction_hash)}
-                      >
-                        Copy
-                      </button>
-                    </div>
-                  </div>
-                )}
+      {/* Event Details Modal */}
+      <Modal
+        open={eventDetailsOpen}
+        onClose={() => setEventDetailsOpen(false)}
+        title={event?.title || "Event Details"}
+      >
+        <div className="space-y-4">
+          {/* Event Info */}
+          <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+            <h3 className="font-semibold text-gray-900 mb-2">Event Information</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center gap-2">
+                <ClockIcon className="text-blue-600" />
+                <span className="text-gray-700">{event?.date ? new Date(event.date).toLocaleString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'TBA'}</span>
               </div>
-            ))}
+              <div className="flex items-center gap-2">
+                <MapPinIcon className="text-green-600" />
+                <span className="text-gray-700">{event?.venue || 'Venue TBA'}</span>
+              </div>
+              {event?.description && (
+                <div className="mt-3 pt-3 border-t border-blue-200">
+                  <p className="text-gray-600 leading-relaxed">{event.description}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Ticket Type Details */}
+          <div className={`rounded-lg p-4 border ${
+            isVIP 
+              ? 'bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-300' 
+              : 'bg-white border-gray-200'
+          }`}>
+            <div className="flex items-center gap-2 mb-3">
+              {isVIP && (
+                <svg className="w-6 h-6 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+              )}
+              <h3 className={`font-semibold ${
+                isVIP ? 'text-amber-900' : 'text-gray-900'
+              }`}>Your Ticket: {type.name}</h3>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Ticket Price</span>
+                <div className="flex flex-col items-end gap-0.5">
+                  <span className="font-semibold text-gray-900">
+                    <span className="text-base">{type.price}</span> <span className="text-xs">ETH</span>
+                  </span>
+                  <span className="text-xs text-blue-600 font-medium">
+                    {ethToUsd(type.price)}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Tickets Owned</span>
+                <span className="font-semibold text-gray-900">{count}</span>
+              </div>
+              
+              {/* Ticket Benefits/Description */}
+              {type.description && (
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Ticket Benefits</h4>
+                  <p className="text-sm text-gray-600 leading-relaxed">{type.description}</p>
+                </div>
+              )}
+              
+              {/* Default benefits based on ticket name if no description */}
+              {!type.description && (
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Includes</h4>
+                  <ul className="space-y-1.5">
+                    {type.name?.toLowerCase().includes('vip') && (
+                      <>
+                        <li className="text-sm text-amber-800 flex items-start gap-2 font-medium">
+                          <span className="text-amber-500 mt-0.5">★</span>
+                          <span>Priority entrance and VIP seating</span>
+                        </li>
+                        <li className="text-sm text-amber-800 flex items-start gap-2 font-medium">
+                          <span className="text-amber-500 mt-0.5">★</span>
+                          <span>Exclusive meet & greet opportunity</span>
+                        </li>
+                        <li className="text-sm text-amber-800 flex items-start gap-2 font-medium">
+                          <span className="text-amber-500 mt-0.5">★</span>
+                          <span>Complimentary refreshments & premium catering</span>
+                        </li>
+                        <li className="text-sm text-amber-800 flex items-start gap-2 font-medium">
+                          <span className="text-amber-500 mt-0.5">★</span>
+                          <span>Limited edition merchandise & gift bag</span>
+                        </li>
+                        <li className="text-sm text-amber-800 flex items-start gap-2 font-medium">
+                          <span className="text-amber-500 mt-0.5">★</span>
+                          <span>Private VIP lounge access</span>
+                        </li>
+                        <li className="text-sm text-amber-800 flex items-start gap-2 font-medium">
+                          <span className="text-amber-500 mt-0.5">★</span>
+                          <span>Dedicated concierge service</span>
+                        </li>
+                      </>
+                    )}
+                    {type.name?.toLowerCase().includes('general') && (
+                      <>
+                        <li className="text-sm text-gray-600 flex items-start gap-2">
+                          <span className="text-green-500 mt-0.5">✓</span>
+                          <span>General admission to the event</span>
+                        </li>
+                        <li className="text-sm text-gray-600 flex items-start gap-2">
+                          <span className="text-green-500 mt-0.5">✓</span>
+                          <span>Access to main event area</span>
+                        </li>
+                        <li className="text-sm text-gray-600 flex items-start gap-2">
+                          <span className="text-green-500 mt-0.5">✓</span>
+                          <span>Standard seating or standing area</span>
+                        </li>
+                      </>
+                    )}
+                    {!type.name?.toLowerCase().includes('vip') && !type.name?.toLowerCase().includes('general') && (
+                      <li className="text-sm text-gray-600 flex items-start gap-2">
+                        <span className="text-green-500 mt-0.5">✓</span>
+                        <span>Admission to the event</span>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Important Notes */}
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+            <div className="flex items-start gap-2">
+              <svg className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+              <div className="text-xs text-amber-800">
+                <p className="font-semibold mb-1">Important Information:</p>
+                <ul className="space-y-1">
+                  <li>• Please arrive 30 minutes before the event starts</li>
+                  <li>• Have your QR code ready for scanning at the entrance</li>
+                  <li>• Tickets are non-refundable after purchase</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Full Screen QR Modal */}
+      {fullScreenQR && selectedQRPurchase && (
+        <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-4">
+          {/* Close Button - Top Right */}
+          <button
+            onClick={closeFullScreenQR}
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-14 h-14 rounded-full bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center shadow-xl z-10 transition-all duration-200 hover:scale-110"
+            aria-label="Close QR Code"
+          >
+            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          
+          {/* Content - Clickable to close */}
+          <div className="flex flex-col items-center" onClick={closeFullScreenQR}>
+            <div className="text-center mb-6">
+              <h2 className="text-3xl font-bold text-slate-900 mb-2">{type.name || "Ticket"}</h2>
+              <p className="text-lg text-slate-600">
+                Ticket #{ordinals && ordinals.get(selectedQRPurchase.id) ? ordinals.get(selectedQRPurchase.id) : selectedQRPurchase.id}
+              </p>
+            </div>
+            
+            {/* QR Code - Stop propagation to prevent closing when clicking QR */}
+            <div className="bg-white p-8 rounded-2xl shadow-2xl border-2 border-slate-200" onClick={(e) => e.stopPropagation()}>
+              <img 
+                src={`${apiBase}/api/purchases/${selectedQRPurchase.id}/qr`}
+                alt="QR Code"
+                className="w-[350px] h-[350px] sm:w-[450px] sm:h-[450px]"
+              />
+            </div>
+            
+            <p className="mt-6 text-slate-600 text-center max-w-md">
+              Present this QR code at the venue entrance for verification
+            </p>
+            
+            {/* Close Button - Bottom */}
+            <button
+              onClick={closeFullScreenQR}
+              className="mt-8 inline-flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-xl hover:bg-slate-800 shadow-lg hover:shadow-xl transition-all duration-200 font-semibold text-lg"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              Close
+            </button>
           </div>
         </div>
       )}
 
-      {/* QR Modal */}
+      {/* QR Modal (for multiple tickets) */}
       <Modal
         open={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
@@ -369,8 +520,8 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {purchasesSorted.map((p, idx) => (
-            <div key={p.id} className="rounded-lg border border-gray-200 p-3">
-              <div className="flex items-center justify-between mb-2">
+            <div key={p.id} className="rounded-lg border border-gray-200 p-3 hover:border-blue-300 transition-colors">
+              <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <div className="text-sm font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded">
                     #
@@ -379,37 +530,34 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
                       : idx + 1}
                   </div>
                 </div>
-                <a
-                  className="text-sm px-3 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                  href={`${apiBase}/api/purchases/${p.id}/qr`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  View QR
-                </a>
               </div>
-              <div className="text-sm text-gray-700">Ticket QR Code</div>
+              <button
+                onClick={() => openFullScreenQR(p)}
+                className="w-full text-sm px-3 py-2 rounded bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 font-semibold transition-colors shadow-md hover:shadow-lg"
+              >
+                Show QR Code
+              </button>
             </div>
           ))}
         </div>
       </Modal>
 
-      {/* Transfer Modal */}
+      {/* Gift Modal */}
       <Modal
-        open={transferModalOpen}
+        open={giftModalOpen}
         onClose={() => {
-          setTransferModalOpen(false);
+          setGiftModalOpen(false);
           setTransferError("");
           setSelectedWallet("");
           setRecipient("");
           setSearchQuery("");
           setShowConfirmation(false);
-          setPendingTransfer(null);
+          setPendingGift(null);
         }}
-        title={`Transfer • ${type.name || "Ticket"}`}
+        title={`Gift Ticket • ${type.name || "Ticket"}`}
       >
         <p className="text-sm text-gray-600 mb-4">
-          Transfer this ticket to another wallet address. Select a recipient
+          Gift this ticket to another wallet address. Select a recipient
           from registered users.
         </p>
 
@@ -524,15 +672,15 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
         {/* Ticket List */}
         <div className="space-y-2 mb-4">
           <div className="text-sm font-semibold text-gray-700 mb-2">
-            Select Ticket to Transfer:
+            Select Ticket to Gift:
           </div>
           {type.purchases.map((p) => (
             <div
               key={p.id}
-              className="flex items-center justify-between rounded-lg border-2 border-gray-200 px-4 py-3 hover:border-blue-300 transition-colors bg-white"
+              className="flex items-center justify-between rounded-lg border-2 border-gray-200 px-4 py-3 hover:border-purple-300 transition-colors bg-white"
             >
               <div className="flex items-center gap-3">
-                <div className="text-sm font-semibold bg-blue-100 text-blue-700 px-2.5 py-1 rounded">
+                <div className="text-sm font-semibold bg-purple-100 text-purple-700 px-2.5 py-1 rounded">
                   #{ordinals && ordinals.get(p.id) ? ordinals.get(p.id) : p.id}
                 </div>
                 <div className="text-sm text-gray-700">
@@ -540,9 +688,9 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
                 </div>
               </div>
               <button
-                className="text-sm px-4 py-2 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 text-white hover:bg-blue-700 disabled:hover:bg-blue-600 shadow-sm hover:shadow-md"
+                className="text-sm px-4 py-2 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-purple-600 text-white hover:bg-purple-700 disabled:hover:bg-purple-600 shadow-sm hover:shadow-md flex items-center gap-2"
                 disabled={transferLoading || !recipient || !recipient.trim()}
-                onClick={() => handleTransferClick(p.id)}
+                onClick={() => handleGiftClick(p.id)}
               >
                 {transferLoading ? (
                   <span className="flex items-center gap-2">
@@ -565,10 +713,13 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    Transferring...
+                    Gifting...
                   </span>
                 ) : (
-                  "Transfer"
+                  <>
+                    <GiftIcon className="w-4 h-4" />
+                    Gift
+                  </>
                 )}
               </button>
             </div>
@@ -576,21 +727,11 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
         </div>
 
         {/* Info Box */}
-        <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+        <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
           <div className="flex items-start gap-2">
-            <svg
-              className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fillRule="evenodd"
-                d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <div className="text-xs text-yellow-800">
-              <strong>Important:</strong> This action will transfer all rights
+            <GiftIcon className="text-purple-600 flex-shrink-0 mt-0.5" />
+            <div className="text-xs text-purple-800">
+              <strong>Gift Your Ticket:</strong> This will transfer all rights
               of the ticket to the recipient address. This action cannot be
               undone.
             </div>
@@ -621,12 +762,12 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
 
             {/* Title */}
             <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
-              Confirm Transfer
+              Confirm Gift
             </h3>
 
             {/* Message */}
             <p className="text-sm text-gray-600 text-center mb-4">
-              Are you sure you want to transfer this ticket?
+              Are you sure you want to gift this ticket?
             </p>
 
             {/* Recipient Info */}
@@ -664,16 +805,16 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
             {/* Action Buttons */}
             <div className="flex gap-3">
               <button
-                onClick={cancelTransfer}
+                onClick={cancelGift}
                 disabled={transferLoading}
                 className="flex-1 px-4 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
-                onClick={confirmTransfer}
+                onClick={confirmGift}
                 disabled={transferLoading}
-                className="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+                className="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md flex items-center justify-center gap-2"
               >
                 {transferLoading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -696,10 +837,13 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    Transferring...
+                    Gifting...
                   </span>
                 ) : (
-                  "Confirm Transfer"
+                  <>
+                    <GiftIcon className="w-5 h-5" />
+                    Confirm Gift
+                  </>
                 )}
               </button>
             </div>

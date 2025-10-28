@@ -77,6 +77,9 @@ export default function MapPage() {
       return (hash % divisor) / divisor
     }
 
+    let realLocationCount = 0
+    let derivedLocationCount = 0
+
     events.forEach(event => {
       const normalizedEvent = {
         ...event,
@@ -84,16 +87,29 @@ export default function MapPage() {
         id: event?.id || event?._id || null
       }
 
-      const hasLocation = normalizedEvent?.location &&
+      // Prioritize real location data from MongoDB
+      const hasRealLocation = normalizedEvent?.location &&
         typeof normalizedEvent.location.lat === 'number' &&
-        typeof normalizedEvent.location.lng === 'number'
+        typeof normalizedEvent.location.lng === 'number' &&
+        !isNaN(normalizedEvent.location.lat) &&
+        !isNaN(normalizedEvent.location.lng) &&
+        normalizedEvent.location.lat >= -90 &&
+        normalizedEvent.location.lat <= 90 &&
+        normalizedEvent.location.lng >= -180 &&
+        normalizedEvent.location.lng <= 180
 
-      if (hasLocation) {
-        withFallback.push(normalizedEvent)
+      if (hasRealLocation) {
+        withFallback.push({
+          ...normalizedEvent,
+          locationDerived: false
+        })
+        realLocationCount++
         return
       }
 
+      // Fallback to derived location only if no real location exists
       if (!baseCoords) {
+        console.warn('Map.jsx - Skipping event without location:', normalizedEvent.title)
         return
       }
 
@@ -110,9 +126,11 @@ export default function MapPage() {
       }
 
       withFallback.push(fallbackEvent)
+      derivedLocationCount++
     })
 
     console.log('Map.jsx - Events with location created:', withFallback.length);
+    console.log('Map.jsx - Real locations:', realLocationCount, '| Derived locations:', derivedLocationCount);
     console.log('Map.jsx - Sample event:', withFallback[0]);
 
     return {

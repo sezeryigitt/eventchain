@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import CalendarHeader from '../calendar/CalendarHeader';
 import CalendarGrid from '../calendar/CalendarGrid';
-import EventDetailsPanel from '../calendar/EventDetailsPanel';
+import MyTicketEventCard from './MyTicketEventCard';
 import { groupEventsByDate } from '../../utils/calendar';
 
 /**
  * MyTicketsCalendar Component
  * Displays user's purchased tickets in calendar view
  */
-export default function MyTicketsCalendar({ tickets }) {
+export default function MyTicketsCalendar({ tickets, apiBase }) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
 
@@ -79,6 +79,33 @@ export default function MyTicketsCalendar({ tickets }) {
     return eventsByDate[dateKey] || [];
   }, [selectedDate, eventsByDate]);
 
+  // Get tickets for selected date
+  const selectedDateTickets = useMemo(() => {
+    if (!selectedDate) return {};
+    const ticketsMap = {};
+    tickets.forEach(ticket => {
+      const ticketDate = new Date(ticket.event_date).toISOString().split('T')[0];
+      const selectedDateKey = selectedDate.toISOString().split('T')[0];
+      if (ticketDate === selectedDateKey) {
+        if (!ticketsMap[ticket.event_id]) {
+          ticketsMap[ticket.event_id] = [];
+        }
+        ticketsMap[ticket.event_id].push(ticket);
+      }
+    });
+    return ticketsMap;
+  }, [selectedDate, tickets]);
+
+  const formattedSelectedDate = useMemo(
+    () => selectedDate ? selectedDate.toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }) : '',
+    [selectedDate],
+  );
+
   return (
     <div className="space-y-4">
       {/* Stats Bar */}
@@ -140,11 +167,69 @@ export default function MyTicketsCalendar({ tickets }) {
 
         {/* Event Details Panel */}
         {selectedDate && selectedDateEvents.length > 0 && (
-          <EventDetailsPanel
-            selectedDate={selectedDate}
-            events={selectedDateEvents}
-            onClose={handleClosePanel}
-          />
+          <>
+            {/* Overlay for mobile */}
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+              onClick={handleClosePanel}
+              aria-hidden="true"
+            />
+
+            {/* Panel */}
+            <aside
+              className="fixed inset-y-0 right-0 z-50 w-full max-w-md transform bg-white shadow-2xl lg:relative lg:max-w-sm lg:rounded-2xl lg:border lg:border-gray-200 flex flex-col"
+              role="dialog"
+              aria-modal="true"
+            >
+              {/* Header */}
+              <div className="flex-shrink-0 px-5 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+                <div className="flex items-center justify-between">
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-lg font-bold text-gray-900 mb-1 truncate">
+                      {selectedDateEvents.length} {selectedDateEvents.length === 1 ? 'Event' : 'Events'}
+                    </h2>
+                    <p className="text-sm text-gray-600 font-medium truncate">
+                      {formattedSelectedDate}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={handleClosePanel}
+                    className="flex-shrink-0 p-2 rounded-full hover:bg-white/50 transition-colors flex items-center justify-center"
+                    aria-label="Close panel"
+                  >
+                    <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="flex-1 overflow-y-auto px-5 py-4">
+                <div className="space-y-4">
+                  {selectedDateEvents.map((event) => {
+                    const eventTickets = selectedDateTickets[event.id] || [];
+                    return (
+                      <MyTicketEventCard
+                        key={event.id}
+                        event={event}
+                        tickets={eventTickets}
+                        apiBase={apiBase}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="flex-shrink-0 px-5 py-3 border-t border-gray-200 bg-gray-50">
+                <p className="text-sm text-gray-600 text-center">
+                  {Object.values(selectedDateTickets).flat().length} {Object.values(selectedDateTickets).flat().length === 1 ? 'ticket' : 'tickets'} in focus
+                </p>
+              </div>
+            </aside>
+          </>
         )}
       </div>
     </div>

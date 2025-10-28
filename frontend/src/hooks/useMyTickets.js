@@ -7,7 +7,7 @@ export function useMyTickets(address) {
   const [items, setItems] = useState([]);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('all'); // all | upcoming | past | refunded
-  const [sort, setSort] = useState('date_desc'); // date_asc | date_desc | title_asc | title_desc
+  const [sort, setSort] = useState('date_asc'); // date_asc | date_desc | title_asc | title_desc
   const [viewMode, setViewMode] = useState('cards'); // cards | list | calendar
 
   useEffect(() => {
@@ -71,13 +71,14 @@ export function useMyTickets(address) {
   }, [filtered, sort]);
 
   // Group by status for sections
+  // Sections use sorted data which already includes status filter and search
   const sections = useMemo(() => ({
     upcoming: sorted.filter(p => p._status === 'upcoming'),
     past: sorted.filter(p => p._status === 'past'),
     refunded: sorted.filter(p => p._status === 'refunded'),
   }), [sorted]);
   
-  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4001';
 
   return {
     q,
@@ -88,7 +89,7 @@ export function useMyTickets(address) {
     setSort,
     viewMode,
     setViewMode,
-    cleanItems,
+    cleanItems: sorted,  // Return sorted and filtered items
     sections,
     now,
     apiBase,

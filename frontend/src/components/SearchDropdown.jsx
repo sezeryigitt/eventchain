@@ -98,12 +98,12 @@ export default function SearchDropdown({ searchQuery, isOpen, onClose, selectedC
                           searchResults.artists.length > 0;
 
   const categoryTags = [
-    { name: 'Concerts', icon: '🎸', category: 'Konser' },
-    { name: 'Theater', icon: '🎭', category: 'Tiyatro' },
-    { name: 'Cinema', icon: '🎬', category: 'Sinema' },
+    { name: 'Concerts', icon: '🎸', category: 'Concert' },
+    { name: 'Theater', icon: '🎭', category: 'Theater' },
+    { name: 'Cinema', icon: '🎬', category: 'Cinema' },
     { name: 'Festival', icon: '🎪', category: 'Festival' },
     { name: 'Stand-up', icon: '🎤', category: 'Stand-up' },
-    { name: 'Sports', icon: '⚽', category: 'Spor' }
+    { name: 'Sports', icon: '⚽', category: 'Sports' }
   ];
 
   return (
@@ -217,7 +217,7 @@ export default function SearchDropdown({ searchQuery, isOpen, onClose, selectedC
               {categoryTags.map((tag) => (
                 <Link
                   key={tag.category}
-                  to={`/?category=${tag.category}`}
+                  to={`/all-events?category=${tag.category}`}
                   onClick={onClose}
                   className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-gray-50 to-gray-100 hover:from-green-50 hover:to-green-100 border border-gray-200 hover:border-green-300 rounded-xl transition-all duration-200 group"
                 >

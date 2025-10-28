@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
 
+const DOCKER_URI = 'mongodb://mongodb:27017/ticketDapp';
 const DEFAULT_URI = 'mongodb://localhost:27017/ticketDapp';
 const ENV_URI = (process.env.MONGODB_URI || '').trim();
 const CANDIDATE_URIS = Array.from(new Set([
-  ENV_URI || DEFAULT_URI,
+  ENV_URI || DOCKER_URI,
+  DOCKER_URI,
   DEFAULT_URI,
   'mongodb://127.0.0.1:27017/ticketDapp'
 ]));
@@ -47,15 +49,17 @@ async function connectDB() {
     console.error(`   ${index + 1}. ${uri}`);
   });
   console.error('\n💡 Çözüm önerileri:');
-  console.error('   1. MongoDB servisinin çalıştığından emin olun:');
+  console.error('   1. Docker kullanıyorsanız container durumunu kontrol edin:');
+  console.error('      docker compose ps mongodb');
+  console.error('   2. Container loglarını inceleyin:');
+  console.error('      docker compose logs mongodb');
+  console.error('   3. Yerelde çalışıyorsanız MongoDB servisinin aktif olduğundan emin olun:');
   console.error('      - Windows: net start MongoDB');
   console.error('      - macOS: brew services start mongodb-community');
   console.error('      - Linux: sudo systemctl start mongod');
-  console.error('   2. MongoDB bağlantısını test edin:');
+  console.error('   4. MongoDB bağlantısını test edin:');
   console.error('      mongosh --eval "db.version()"');
-  console.error('   3. .env dosyasındaki MONGODB_URI değerini kontrol edin');
-  console.error('   4. Veritabanını geri yükleyin:');
-  console.error('      node backend/scripts/restore-to-local-mongodb.js');
+  console.error('   5. .env dosyasındaki MONGODB_URI değerini kontrol edin');
   console.error('\n📖 Detaylı kurulum talimatları için: MONGODB_SETUP.md');
   console.error('\n🔍 Hata detayı:', lastError.message);
   console.error('='.repeat(60) + '\n');

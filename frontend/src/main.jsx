@@ -35,7 +35,7 @@ function App() {
               <Navbar />
               <div className="min-h-screen">
                 <Routes>
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<Navigate to="/all-events" replace />} />
               <Route path="/calendar" element={<Calendar />} />
               <Route path="/map" element={<MapPage />} />
               <Route path="/all-events" element={<Home />} />

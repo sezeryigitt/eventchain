@@ -91,6 +91,13 @@ export function addToCalendar(
     const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
     const pad = (n) => String(n).padStart(2, "0");
 
+    // Escape text for ICS (commas, semicolons, newlines)
+    const esc = (v = "") => String(v)
+      .replace(/\\/g, "\\\\")
+      .replace(/\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
+
     let url;
     switch (calendarType) {
       case "google":
@@ -121,30 +128,34 @@ export function addToCalendar(
         break;
       case "apple":
         // Apple Calendar uses .ics file format
+        const toIcs = (t) => t.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+        const uid = `${Date.now()}-${Math.random().toString(36).slice(2)}@ticketdapp.local`;
+        const dtstamp = toIcs(new Date());
+
         const icsContent = [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
           "PRODID:-//TicketDapp//Calendar//EN",
           "BEGIN:VEVENT",
-          `DTSTART:${start.toISOString().replace(/[-:]/g, "").split(".")[0]}Z`,
-          `DTEND:${end.toISOString().replace(/[-:]/g, "").split(".")[0]}Z`,
-          `SUMMARY:${title || "Event"}`,
-          `DESCRIPTION:${description || ""}`,
-          `LOCATION:${venue || ""}`,
+          `UID:${uid}`,
+          `DTSTAMP:${dtstamp}`,
+          `DTSTART:${toIcs(start)}`,
+          `DTEND:${toIcs(end)}`,
+          `SUMMARY:${esc(title || "Event")}`,
+          `DESCRIPTION:${esc(description || "")}`,
+          `LOCATION:${esc(venue || "")}`,
           "END:VEVENT",
           "END:VCALENDAR",
         ].join("\r\n");
 
-        const blob = new Blob([icsContent], { type: "text/calendar" });
-        const downloadUrl = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = downloadUrl;
-        link.download = `${title || "event"}.ics`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(downloadUrl);
-        toast.success("Apple Calendar file downloaded");
+        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+        const previewUrl = URL.createObjectURL(blob);
+        // Open in a new tab to allow Safari/macOS/iOS to hand off to Calendar app
+        window.open(previewUrl, "_blank");
+        setTimeout(() => URL.revokeObjectURL(previewUrl), 5000);
+        toast.success("Opening in Apple Calendar");
         return;
       default:
         throw new Error("Unknown calendar type");

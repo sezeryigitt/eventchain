@@ -1,11 +1,8 @@
 import React from 'react';
 
 const AppleIcon = (props) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M18 2a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3h12z"></path>
-    <path d="M9 6h6"></path>
-    <path d="M9 10h6"></path>
-    <path d="M9 14h6"></path>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+    <path d="M16.365 1.43c0 1.14-.47 2.26-1.26 3.07-.81.82-2.13 1.46-3.24 1.43-.14-1.12.47-2.26 1.26-3.07.81-.82 2.14-1.46 3.24-1.43zM20.49 17.63c-.45 1.04-.98 2.05-1.73 2.95-1 1.22-2.09 2.53-3.54 2.55-1.3.02-1.7-.8-3.26-.8s-2 .78-3.27.82c-1.34.05-2.36-1.17-3.24-2.22-1.78-2.09-3.12-5.9-1.31-8.5.9-1.29 2.41-2.12 4.01-2.15 1.32-.03 2.59.88 3.28.88.69 0 2.28-1.09 3.85-.93 1.47.13 2.83.86 3.66 1.99-.13.08-2.19 1.3-2.17 3.85.02 3.04 2.62 4.06 2.72 4.06z"/>
   </svg>
 );
 

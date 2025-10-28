@@ -15,21 +15,27 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
       case "past":
         return {
           border: "border-slate-200",
-          chip: "bg-slate-100 text-slate-700 border-slate-200",
+          chip: "bg-slate-100 text-slate-600 border-slate-200",
           dot: "bg-slate-400",
+          cardBg: "bg-white/60",
+          opacity: "opacity-60",
         };
       case "refunded":
         return {
           border: "border-rose-200",
           chip: "bg-rose-50 text-rose-700 border-rose-200",
           dot: "bg-rose-400",
+          cardBg: "bg-rose-50/20",
+          opacity: "opacity-50",
         };
       case "upcoming":
       default:
         return {
-          border: "border-blue-200",
-          chip: "bg-blue-50 text-blue-700 border-blue-200",
-          dot: "bg-blue-400",
+          border: "border-slate-200",
+          chip: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          dot: "bg-emerald-500",
+          cardBg: "bg-white",
+          opacity: "opacity-100",
         };
     }
   }, [status]);
@@ -48,17 +54,22 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
         </div>
       ) : (
         <div className="space-y-5">
-          {groups.map((ev) => {
+          {groups.map((ev, index) => {
             // Build per-event ordinal map: purchase.id -> 1..N across all ticket types of this event
             const allPurchases = ev.tickets.flatMap((t) => t.purchases || []);
             const ordinals = new Map();
             [...allPurchases]
               .sort((a, b) => (a.id || 0) - (b.id || 0))
               .forEach((p, i) => ordinals.set(p.id, i + 1));
+            
+            // Highlight the first upcoming event
+            const isFirstUpcoming = status === "upcoming" && index === 0;
+            const highlightClass = isFirstUpcoming ? "ring-2 ring-emerald-500/50 shadow-md" : "";
+            
             return (
               <div
                 key={ev.event_id || ev.title}
-                className={`rounded-2xl border shadow-sm overflow-hidden bg-white ${styles.border} hover:shadow-md transition-shadow`}
+                className={`rounded-2xl border ${styles.cardBg} ${styles.border} ${styles.opacity} ${highlightClass} hover:shadow-md transition-all duration-200`}
               >
                 {/* Content only; page-level background is applied outside */}
                 <div className="p-4">
@@ -88,9 +99,14 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
                           >
                             {countdownText(ev.date)}
                           </span>
+                          {isFirstUpcoming && (
+                            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                              Next Event
+                            </span>
+                          )}
                           {/* Enhanced Calendar Button */}
                           <div className="relative group">
-                            <button className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+                            <button className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white text-slate-700 border-2 border-slate-300 hover:border-slate-400 hover:bg-slate-50 transition-all duration-200">
                               <CalendarIcon />
                               <span>Add to Calendar</span>
                             </button>
@@ -162,11 +178,12 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
                     </div>
                   </div>
                   {/* Ticket type list */}
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-4 space-y-3 relative">
                     {ev.tickets.map((t) => (
                       <TicketTypeRow
                         key={t.ticket_id}
                         type={t}
+                        event={ev}
                         apiBase={apiBase}
                         ordinals={ordinals}
                       />

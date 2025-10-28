@@ -75,9 +75,9 @@ export default function Navbar() {
             </NavLink>
           </nav>
 
-          {/* Right: Search, Location, Profile */}
+          {/* Right: Search, Location, Wallet (Reordered for better UX) */}
           <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
-            {/* Search Bar */}
+            {/* Search Bar - Priority 2 */}
             <div className="relative" ref={searchInputRef}>
               <div className="relative">
                 <input
@@ -89,7 +89,7 @@ export default function Navbar() {
                   }}
                   onFocus={() => setIsDropdownOpen(true)}
                   placeholder="Search events..."
-                  className="w-64 h-10 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                  className="w-80 h-10 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 />
                 <svg 
                   className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
@@ -121,7 +121,7 @@ export default function Navbar() {
               />
             </div>
 
-            {/* Location Selector */}
+            {/* Location Selector - Priority 3 */}
             {selectedCity && (
               <button
                 onClick={changeCity}
@@ -139,42 +139,60 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* Profile Menu or Connect Wallet */}
+            {/* Wallet Section - Priority 1 (Primary CTA) */}
             {!isConnected ? (
               <button
                 onClick={connect}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all flex items-center gap-2"
+                className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg font-semibold text-sm transition-all flex items-center gap-2 shadow-md hover:shadow-lg"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                 </svg>
-                <span>Connect</span>
+                <span>Connect Wallet</span>
               </button>
             ) : (
               <div className="relative profile-menu-container">
-                {/* Profile Button */}
+                {/* Connected Wallet Display */}
                 <button
                   onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                  className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-bold text-sm hover:shadow-md transition-all"
+                  className="flex items-center gap-3 px-3 py-2 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border border-blue-200 rounded-lg transition-all group"
                 >
-                  {address?.slice(2, 4).toUpperCase()}
+                  {/* Wallet Icon */}
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-bold text-xs">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                  </div>
+                  {/* Wallet Info */}
+                  <div className="flex flex-col items-start">
+                    <span className="text-xs text-gray-500 font-medium">Connected</span>
+                    <span className="text-sm font-semibold text-gray-900">{address?.slice(0, 6)}...{address?.slice(-4)}</span>
+                  </div>
+                  {/* Network Badge */}
+                  <div className="flex items-center gap-1 px-2 py-1 bg-white rounded-md border border-gray-200">
+                    <div className={`w-2 h-2 rounded-full ${isSepolia ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+                    <span className="text-xs font-medium text-gray-700">{isSepolia ? 'Hardhat' : 'Wrong Network'}</span>
+                  </div>
+                  {/* Dropdown Arrow */}
+                  <svg className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </button>
 
                 {/* Dropdown Menu */}
                 {profileMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 animate-slideDown">
+                  <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 animate-slideDown">
                     {/* Wallet Address */}
                     <div className="px-4 py-3 border-b border-gray-100">
-                      <p className="text-xs text-gray-500 mb-1">Wallet Address</p>
+                      <p className="text-xs text-gray-500 mb-2">Wallet Address</p>
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(address);
-                          // You could add a toast notification here
                         }}
-                        className="text-sm font-mono text-gray-900 hover:text-green-600 transition-colors flex items-center gap-2 group"
+                        className="w-full text-sm font-mono text-gray-900 hover:text-blue-600 transition-colors flex items-center justify-between p-2 rounded-lg hover:bg-blue-50 group"
                       >
-                        <span>{address?.slice(0, 6)}...{address?.slice(-4)}</span>
-                        <svg className="w-4 h-4 text-gray-400 group-hover:text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <span>{address?.slice(0, 10)}...{address?.slice(-8)}</span>
+                        <svg className="w-4 h-4 text-gray-400 group-hover:text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                         </svg>
                       </button>
@@ -191,21 +209,24 @@ export default function Navbar() {
                         </svg>
                         <div>
                           <p className="text-sm font-medium text-gray-900">Switch Network</p>
-                          <p className="text-xs text-gray-500">Change to Sepolia</p>
+                          <p className="text-xs text-gray-500">Change to Hardhat Local</p>
                         </div>
                       </button>
                     )}
 
-                    {/* My Tickets */}
+                    {/* My Tickets - Primary Action */}
                     <Link
                       to="/mytickets"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors flex items-center gap-3"
+                      className="w-full px-4 py-3 text-left bg-blue-50 hover:bg-blue-100 transition-colors flex items-center gap-3 border-b border-gray-100"
                     >
-                      <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                       </svg>
-                      <span className="text-sm font-medium text-gray-900">My Tickets</span>
+                      <div className="flex-1">
+                        <span className="text-sm font-semibold text-blue-600">My Tickets</span>
+                        <p className="text-xs text-gray-500 mt-0.5">View your purchased tickets</p>
+                      </div>
                     </Link>
 
                     {/* Admin Panel (if admin) */}

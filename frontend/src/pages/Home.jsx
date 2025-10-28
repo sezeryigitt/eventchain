@@ -184,7 +184,9 @@ export default function Home() {
   // Handle URL category parameter
   useEffect(() => {
     const categoryParam = searchParams.get('category')
+    console.log('URL Category Parameter:', categoryParam)
     if (categoryParam && MAIN_CATEGORIES[categoryParam]) {
+      console.log('Setting main category to:', categoryParam)
       setMainCategory(categoryParam)
       setSelectedCategory('all')
       // Clear the URL parameter after setting
@@ -436,7 +438,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 pt-20 sm:pt-24">
+    <div className="min-h-screen bg-gray-200 pt-20 sm:pt-24">
       {/* Sticky Wrapper */}
       <div className="relative">
       {/* City Hero Section with Background Image */}
@@ -847,9 +849,10 @@ export default function Home() {
               <Link
                 key={event.id || event._id}
                 to={`/events/${event.id || event._id}`}
-                className={`group bg-white/80 backdrop-blur border border-white/60 rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden ${viewMode === 'list' ? 'md:flex md:items-stretch' : ''}`}
+                className={`group bg-white/80 backdrop-blur border border-white/60 rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 ${viewMode === 'list' ? 'md:flex md:items-stretch' : ''}`}
+                style={{ overflow: 'visible' }}
               >
-                <div className={`relative overflow-hidden ${viewMode === 'list' ? 'md:w-72 md:h-56 md:flex-shrink-0' : 'h-56'}`}>
+                <div className={`relative overflow-hidden rounded-t-3xl ${viewMode === 'list' ? 'md:w-72 md:h-56 md:flex-shrink-0 md:rounded-l-3xl md:rounded-tr-none' : 'h-56'}`}>
                   <img
                     src={event.ticket_image_url || 'https://placehold.co/600x400/2563EB/FFFFFF?text=Event'}
                     alt={event.title}
@@ -889,9 +892,39 @@ export default function Home() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                       </svg>
                       <div className="flex flex-col">
-                        <span className={`font-bold text-sm ${
-                          minPrice ? 'bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent' : 'text-gray-500'
-                        }`}>{priceDisplay}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className={`font-bold text-sm ${
+                            minPrice ? 'bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent' : 'text-gray-500'
+                          }`}>{priceDisplay}</span>
+                          {/* ETH Pricing Tooltip */}
+                          <div className="relative group/tooltip">
+                            <button
+                              type="button"
+                              className="inline-flex items-center justify-center w-4 h-4 rounded-full text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                              aria-label="Why ETH?"
+                            >
+                              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <circle cx="12" cy="8" r="0.5" fill="currentColor"></circle>
+                              </svg>
+                            </button>
+                            <div
+                              role="tooltip"
+                              className="fixed z-[9999] w-64 p-3 rounded-lg bg-gray-900 text-white text-xs leading-relaxed shadow-2xl opacity-0 invisible transition-opacity duration-200 group-hover/tooltip:opacity-100 group-hover/tooltip:visible pointer-events-none"
+                              style={{
+                                left: '50%',
+                                top: '50%',
+                                transform: 'translate(-50%, -50%)',
+                                maxWidth: 'calc(100vw - 2rem)'
+                              }}
+                            >
+                              <p className="text-left">
+                                EventChain secures your tickets on the blockchain. Payments are made in Ethereum (ETH) via your MetaMask wallet. The displayed $ price is an estimate based on the current exchange rate.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
                         {priceUsd && (
                           <span className="text-xs text-gray-500">≈ {priceUsd}</span>
                         )}

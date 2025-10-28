@@ -254,24 +254,6 @@ export default function MapEventSidebar({
                     {event.city && (
                       <p className="text-xs text-slate-600">{event.city}</p>
                     )}
-                    {event.locationDerived && (
-                      <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-amber-600">
-                        <svg
-                          className="h-4 w-4"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        </svg>
-                        Approximate location
-                      </p>
-                    )}
                   </div>
                 </div>
 
@@ -337,32 +319,44 @@ export default function MapEventSidebar({
                       return (
                         <div
                           key={ticket.id || ticket._id || index}
-                          className="flex items-center justify-between rounded-2xl border border-indigo-100/70 bg-gradient-to-r from-white via-indigo-50/60 to-sky-50/60 p-4 shadow-sm"
+                          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border border-indigo-100/70 bg-gradient-to-r from-white via-indigo-50/60 to-sky-50/60 p-4 shadow-sm"
                         >
-                          <div>
+                          <div className="flex-1">
                             <p className="text-sm font-semibold text-slate-900">
                               {ticket.name ||
                                 `Ticket #${ticket.id || ticket._id}`}
                             </p>
                             <div className="mt-2 flex items-center gap-3 text-xs text-slate-600">
-                              <span className="font-semibold text-indigo-600">
+                              <span className="font-bold text-indigo-600 text-sm">
                                 {priceEth} ETH
                               </span>
                               {priceUsd && (
-                                <span className="text-[11px] font-semibold text-indigo-500">
+                                <span className="text-xs font-semibold text-indigo-500">
                                   {priceUsd}
                                 </span>
                               )}
                               <span
-                                className={`text-[11px] font-semibold ${
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                                   available > 0
-                                    ? "text-emerald-600"
-                                    : "text-rose-600"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : "bg-rose-100 text-rose-700"
                                 }`}
                               >
-                                {available > 0
-                                  ? `${available} left`
-                                  : "Sold out"}
+                                {available > 0 ? (
+                                  <>
+                                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                    </svg>
+                                    {available} available
+                                  </>
+                                ) : (
+                                  <>
+                                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                                    </svg>
+                                    Sold out
+                                  </>
+                                )}
                               </span>
                             </div>
                           </div>
@@ -370,22 +364,9 @@ export default function MapEventSidebar({
                             type="button"
                             disabled={available <= 0}
                             onClick={() => handleBuy(ticket)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-xs font-semibold text-white shadow-lg transition hover:from-indigo-600 hover:to-purple-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white rounded-xl font-bold text-sm hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl active:scale-95 sm:hover:scale-105 whitespace-nowrap"
                           >
-                            Buy
-                            <svg
-                              className="h-4 w-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M5 12h14M12 5l7 7-7 7"
-                              />
-                            </svg>
+                            {available > 0 ? 'Buy Now' : 'Sold Out'}
                           </button>
                         </div>
                       );
@@ -476,22 +457,14 @@ export default function MapEventSidebar({
             </div>
           </div>
 
-          <footer className="border-t border-slate-200 bg-white/90 p-4 shadow-inner">
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                to={`/events/${event._id || event.id}`}
-                className="flex-1 rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
-              >
-                View details
-              </Link>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-              >
-                Close
-              </button>
-            </div>
+          <footer className="border-t border-slate-200 bg-white/90 p-4 shadow-inner lg:hidden">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+            >
+              Close
+            </button>
           </footer>
         </div>
       </aside>

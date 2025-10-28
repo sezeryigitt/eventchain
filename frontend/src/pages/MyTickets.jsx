@@ -35,7 +35,7 @@ export default function MyTickets() {
               "radial-gradient(ellipse at top left, rgba(59,130,246,0.12), transparent 55%), radial-gradient(ellipse at bottom right, rgba(16,185,129,0.12), transparent 55%)",
           }}
         />
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-6">
+        <div className="w-full px-6 lg:px-8 py-6">
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">My Tickets</h1>
             <p className="text-gray-600">
@@ -66,7 +66,7 @@ export default function MyTickets() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-6">
+      <div className="w-full px-6 lg:px-8 py-6">
         {/* Header Section */}
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">My Tickets</h1>
@@ -76,7 +76,7 @@ export default function MyTickets() {
         </div>
 
         {/* Premium Filter Bar with Enhanced UX */}
-        <div className="bg-gradient-to-r from-white to-blue-50 rounded-2xl border border-blue-200 p-6 mb-6 shadow-lg">
+        <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-200 p-6 mb-6 shadow-sm">
           {/* Primary Navigation Row */}
           <div className="flex flex-col xl:flex-row items-start xl:items-center gap-6 mb-6">
             {/* Search Section - Enhanced */}
@@ -112,22 +112,22 @@ export default function MyTickets() {
             {/* Quick Stats */}
             <div className="flex items-center gap-4">
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">
+                <div className="text-2xl font-bold text-slate-700">
                   {cleanItems.length}
                 </div>
-                <div className="text-xs text-gray-600">Total Tickets</div>
+                <div className="text-xs text-slate-500">Total Tickets</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">
+                <div className="text-2xl font-bold text-emerald-600">
                   {sections.upcoming.length}
                 </div>
-                <div className="text-xs text-gray-600">Upcoming</div>
+                <div className="text-xs text-slate-500">Upcoming</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-purple-600">
+                <div className="text-2xl font-bold text-slate-400">
                   {sections.past.length}
                 </div>
-                <div className="text-xs text-gray-600">Past Events</div>
+                <div className="text-xs text-slate-500">Past Events</div>
               </div>
             </div>
           </div>
@@ -135,13 +135,13 @@ export default function MyTickets() {
           {/* View Mode & Filter Controls */}
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-4 xl:gap-6">
             {/* Enhanced View Mode Toggle */}
-            <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-xl border border-gray-200 w-full xl:w-auto">
+            <div className="flex items-center gap-1 p-1 bg-slate-100/50 rounded-xl border border-slate-200 w-full xl:w-auto">
               <button
                 onClick={() => setViewMode("cards")}
                 className={`flex-1 xl:flex-none px-4 sm:px-6 py-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
                   viewMode === "cards"
-                    ? "bg-white text-blue-600 shadow-md border border-blue-200"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                    ? "bg-white text-slate-900 shadow-sm border border-slate-300"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
                 }`}
               >
                 <svg
@@ -164,8 +164,8 @@ export default function MyTickets() {
                 onClick={() => setViewMode("calendar")}
                 className={`flex-1 xl:flex-none px-4 sm:px-6 py-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
                   viewMode === "calendar"
-                    ? "bg-white text-blue-600 shadow-md border border-blue-200"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                    ? "bg-white text-slate-900 shadow-sm border border-slate-300"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
                 }`}
               >
                 <svg
@@ -191,7 +191,7 @@ export default function MyTickets() {
                   Status:
                 </label>
                 <select
-                  className="w-full sm:w-auto px-4 py-2.5 border-2 border-blue-200 rounded-lg text-sm focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >
@@ -207,61 +207,23 @@ export default function MyTickets() {
                   Sort:
                 </label>
                 <select
-                  className="w-full sm:w-auto px-4 py-2.5 border-2 border-blue-200 rounded-lg text-sm focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                 >
-                  <option value="date_desc">Newest First</option>
                   <option value="date_asc">Oldest First</option>
+                  <option value="date_desc">Newest First</option>                 
                   <option value="title_asc">A-Z</option>
                   <option value="title_desc">Z-A</option>
                 </select>
               </div>
-            </div>
-
-            {/* Quick Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto">
-              <Link
-                to="/map"
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"
-                  />
-                </svg>
-                <span className="hidden sm:inline">Browse All Events</span>
-                <span className="sm:hidden">Browse</span>
-              </Link>
-
-              <button
-                onClick={() =>
-                  setStatus(status === "upcoming" ? "all" : "upcoming")
-                }
-                className={`inline-flex items-center justify-center px-4 sm:px-6 py-3 text-sm font-semibold rounded-xl transition-all duration-200 ${
-                  status === "upcoming"
-                    ? "bg-purple-600 text-white shadow-lg"
-                    : "bg-purple-100 text-purple-700 hover:bg-purple-200 border-2 border-purple-200"
-                }`}
-              >
-                <span className="hidden sm:inline">Active Events</span>
-                <span className="sm:hidden">Active</span>
-              </button>
             </div>
           </div>
         </div>
 
         {/* Content - Calendar or List View */}
         {viewMode === "calendar" ? (
-          <MyTicketsCalendar tickets={cleanItems} />
+          <MyTicketsCalendar tickets={cleanItems} apiBase={apiBase} />
         ) : (
           <>
             {/* Sections */}

@@ -1,6 +1,35 @@
 # MongoDB Kurulum Talimatları
 
-Bu doküman, TicketDapp projesinde yerel MongoDB kurulumu ve MongoDB Compass kullanımı için adım adım talimatlar içerir.
+> **Önemli:** Artık TicketDapp projesi varsayılan olarak Docker üzerinden çalıştırılmaktadır. MongoDB, `docker-compose.yml` içinde tanımlı `mongodb` servisi ile otomatik olarak ayağa kalkar. Yerel (Docker dışı) kurulum sadece manuel müdahale gerektiğinde opsiyonel olarak kullanılmalıdır.
+
+## Docker ile Çalıştırma (Önerilen)
+
+1. Proje kök dizininde `.env` dosyanızın gerekli değişkenleri içerdiğinden emin olun (ör. `MONGODB_URI=mongodb://mongodb:27017/ticketDapp`).
+2. Tüm servisleri ayağa kaldırmak için:
+   ```bash
+   docker compose up --build
+   ```
+3. Servisler hazır olduğunda:
+   - MongoDB: `mongodb://localhost:27017` (Docker port yönlendirmesi sayesinde Compass ile erişilebilir)
+   - Backend API: http://localhost:4001
+   - Frontend: http://localhost:3000
+4. Durum kontrolü:
+   ```bash
+   docker compose ps
+   docker compose logs mongodb
+   ```
+5. Test verisi yüklemek isterseniz backend container'ı içinde script çalıştırın:
+   ```bash
+   docker compose exec backend npm run seed
+   ```
+
+> Compass kullanıyorsanız bağlantı adresini `mongodb://localhost:27017/ticketDapp` olarak güncelleyin; Docker port yönlendirmesi sayesinde container içindeki veritabanına erişebilirsiniz.
+
+---
+
+## Yerel Kurulum (Opsiyonel)
+
+Docker kullanmak istemiyorsanız ya da özel ihtiyaçlarınız varsa aşağıdaki platform bazlı kurulum adımlarını uygulayabilirsiniz.
 
 ## İçindekiler
 

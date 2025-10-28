@@ -70,8 +70,10 @@ export default function AdminTickets() {
                   <div key={p.id} className="py-2 flex items-start gap-3">
                     <img src={`/api/purchases/${p.id}/qr`} alt="QR" className="h-14 w-14 rounded border bg-white" />
                     <div className="text-sm">
-                      <div className="text-gray-900 font-medium">Buyer: <span className="font-mono">{p.buyer_address}</span></div>
-                      <div className="text-gray-600">Tx: <a className="text-blue-600 underline" href={`https://sepolia.etherscan.io/tx/${p.transaction_hash}`} target="_blank" rel="noreferrer">{p.transaction_hash.slice(0,12)}...</a></div>
+                      <div className="text-gray-900 font-medium">Buyer: <span className="font-mono text-xs">{p.buyer_address?.slice(0,10)}...{p.buyer_address?.slice(-8)}</span></div>
+                      <div className="text-gray-600">
+                        Tx: <a className="text-blue-600 underline hover:text-blue-800" href={`https://etherscan.io/tx/${p.transaction_hash}`} target="_blank" rel="noreferrer">{p.transaction_hash?.slice(0,12)}...</a>
+                      </div>
                       <div className="text-gray-500">Verified: {p.verified ? 'Yes' : 'No'} • Date: {new Date(p.purchase_date).toLocaleString()}</div>
                     </div>
                   </div>

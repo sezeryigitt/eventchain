@@ -74,14 +74,14 @@ Contracts (Hardhat)
   npx hardhat run scripts/setTicket.js --network localhost
 
 Environments and configuration
-- .env at repo root is read by both backend and frontend (via Docker), and Hardhat scripts:
-  - MONGODB_URI: mongodb://localhost:27017/ticketDapp (backend connects via backend/src/db-mongo.js)
-  - PORT: backend HTTP port (default 4001)
-  - ADMIN_WALLET: optional wallet address to seed as admin
-  - BLOCKCHAIN_RPC_URL: JSON-RPC URL (Hardhat local by default)
-  - PRIVATE_KEY: signer for backend’s on-chain setTicket best-effort sync
-  - VITE_API_BASE_URL: used by frontend axios client (default http://localhost:4001)
-  - VITE_CONTRACT_ADDRESS: on-chain TicketDapp address used by frontend buy flow
+- .env at repo root is read by Docker services and Hardhat scripts. Önerilen değerler:
+  - MONGODB_URI: mongodb://mongodb:27017/ticketDapp (Docker ağı içinden erişim)
+  - PORT: backend HTTP portu (hostta 4001)
+  - ADMIN_WALLET: opsiyonel admin cüzdan adresi
+  - BLOCKCHAIN_RPC_URL: http://hardhat:8545 (Docker içi) veya hosttan erişim için http://localhost:8545
+  - PRIVATE_KEY: backend’in on-chain senkronizasyonu için imzalayan
+  - VITE_API_BASE_URL: http://localhost:4001 (tarayıcıdan backend’e erişim)
+  - VITE_CONTRACT_ADDRESS: frontend’in kullandığı sözleşme adresi
 - Ports when using docker-compose:
   - Frontend: http://localhost:3000 (proxied to Vite’s 5173)
   - Backend: http://localhost:4001

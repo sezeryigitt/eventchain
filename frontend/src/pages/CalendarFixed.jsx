@@ -553,6 +553,7 @@ function CalendarContent() {
                   </>
                 ) : (
                   /* ADIM 2: ETKİNLİK DETAYI - Tam event detail göster */
+                  <>
                       <div className="bg-white rounded-xl lg:rounded-2xl shadow-xl overflow-hidden border border-slate-200 hover:shadow-2xl transition-shadow duration-300">
                         {/* Event Header */}
                         <div className="relative h-40 sm:h-48 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
@@ -705,28 +706,8 @@ function CalendarContent() {
                           </div>
                         </div>
                       </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="bg-white rounded-2xl shadow-lg border-2 border-dashed border-slate-300 p-12 text-center">
-                    <div className="bg-gradient-to-br from-slate-100 to-slate-200 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-                      <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                    <h3 className="text-2xl font-bold text-slate-900 mb-2">No Events on This Date</h3>
-                    <p className="text-slate-600 mb-6">Try selecting another date or explore all available events</p>
-                    <Link 
-                      to="/all-events"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all hover:scale-105"
-                    >
-                      Browse All Events
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </Link>
-                  </div>
-                )}
+                  </>
+                          )}
               </>
             ) : (
               <div className="bg-white rounded-2xl shadow-lg border-2 border-dashed border-slate-300 p-16 text-center">
