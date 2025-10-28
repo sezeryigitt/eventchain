@@ -38,6 +38,10 @@ contracts/cache/
 
 # MongoDB data (Docker volume)
 data/
+# But allow backend seed data
+!backend/data/
+backend/data/*
+!backend/data/*.json
 
 # MongoDB backups
 mongodb-backup/

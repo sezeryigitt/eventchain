@@ -39,7 +39,7 @@ A blockchain-based ticket platform built with React, Node.js, MongoDB, and Hardh
    - MongoDB: localhost:27018
    - Hardhat Network: http://localhost:8545
 
-**That's it!** Your entire development environment is ready.
+**That's it!** Your entire development environment is ready with sample data automatically loaded!
 
 ## MongoDB Connection
 
@@ -81,6 +81,37 @@ MongoDB data is persisted in `./data/mongodb` directory. This ensures:
 - Data survives container restarts
 - Changes made in MongoDB Compass are immediately reflected in the application
 - Data is shared between all containers and local connections
+
+## Database Seeding (Auto)
+
+The project includes sample data in `backend/data/` directory:
+- `ticketDapp.events.json` - Sample events
+- `ticketDapp.tickets.json` - Sample tickets
+- `ticketDapp.purchases.json` - Sample purchases
+- `ticketDapp.users.json` - Sample users
+
+**This data is automatically imported on first run!**
+
+The backend container checks if the database is empty and automatically imports the seed data. No manual steps required!
+
+### Manual Seeding
+
+If you need to re-seed the database:
+
+1. Clear the database:
+   ```bash
+   docker-compose down -v
+   ```
+
+2. Restart:
+   ```bash
+   npm run up
+   ```
+
+Or manually run the seed script:
+```bash
+docker exec ticketdapp-backend npm run seed
+```
 
 ## Troubleshooting
 
