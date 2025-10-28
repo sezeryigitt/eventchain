@@ -22,10 +22,18 @@ A blockchain-based ticket platform built with React, Node.js, MongoDB, and Hardh
    ```
    This single command will:
    - Create all `.env` files from `.env.example` templates
-   - Build all Docker images
-   - Start all services (Frontend, Backend, MongoDB, Hardhat)
+   - Build all Docker images (first time takes 5-10 minutes)
+   - Start all services in background (Frontend, Backend, MongoDB, Hardhat)
 
-3. **Access the application:**
+   **Note:** First-time setup downloads npm packages and takes time. Be patient!
+
+3. **Check service status:**
+   ```bash
+   docker ps
+   ```
+   All 4 containers should show "Up" status.
+
+4. **Access the application:**
    - Frontend: http://localhost:3000
    - Backend API: http://localhost:4001
    - MongoDB: localhost:27018
@@ -46,7 +54,8 @@ Database name: `ticketDapp`
 
 ## Available Scripts
 
-- `npm run up` - **Magic command!** Setup + Build + Start everything
+- `npm run up` - **Magic command!** Setup + Build + Start everything (background mode)
+- `npm run up:watch` - Same as `up` but shows live logs (watch mode)
 - `npm run setup` - Only create .env files from templates
 - `npm run docker:up` - Start containers (without building)
 - `npm run docker:down` - Stop all Docker containers
@@ -74,6 +83,32 @@ MongoDB data is persisted in `./data/mongodb` directory. This ensures:
 - Data is shared between all containers and local connections
 
 ## Troubleshooting
+
+### First-Time Setup Taking Too Long
+
+If `npm run up` seems stuck:
+
+1. **It's probably normal!** First build takes 5-15 minutes:
+   - Downloading Docker images
+   - Installing npm packages for frontend & hardhat
+   - Building containers
+
+2. **Check what's happening:**
+   ```bash
+   docker-compose logs -f
+   ```
+   Or check specific service:
+   ```bash
+   docker-compose logs -f frontend
+   docker-compose logs -f hardhat
+   ```
+
+3. **If truly stuck (no new logs for 5+ minutes):**
+   ```bash
+   Ctrl+C  # Stop the process
+   docker-compose down
+   npm run up
+   ```
 
 ### Port Conflicts
 
