@@ -8,26 +8,81 @@ import CategoryFilter from '../components/CategoryFilter'
 import LoadingState from '../components/LoadingState'
 import EmptyState from '../components/EmptyState'
 
-// City data with images and descriptions
+// State data with images and descriptions
+const STATE_DATA = {
+  "STATE:NEW YORK": {
+    image: "https://th.bing.com/th/id/R.44dd10dbe679501c83e906b729319281?rik=qni5gmas3cc0LQ&pid=ImgRaw&r=0",
+    description: "Experience the city that never sleeps with world-class entertainment. From Broadway shows to Madison Square Garden concerts, NYC offers unforgettable cultural experiences."
+  },
+  "STATE:CALIFORNIA": {
+    image: "https://static1.thetravelimages.com/wordpress/wp-content/uploads/2024/10/shutterstock_2481019791.jpg",
+    description: "From iconic Hollywood venues and LA stadiums to the vibrant tech and music scenes of the Bay Area, discover the endless entertainment under the Golden State sun."
+  },
+  "STATE:ARIZONA": {
+    image: "https://azcabinetcompany.com/wp-content/uploads/2022/09/Phoenix-Arizona-USA.jpg",
+    description: "Discover stunning desert backdrops for live music and events. Explore everything from major sporting events in Phoenix to unique festivals in the Grand Canyon State."
+  },
+  "STATE:COLORADO": {
+    image: "https://i.pinimg.com/originals/1b/67/d2/1b67d26d6e79d6580862ced2046d06a2.jpg",
+    description: "Experience world-class concerts at Red Rocks, explore Denver's thriving arts scene, or catch events in scenic mountain towns. Colorado's live entertainment is as breathtaking as its landscapes."
+  },
+  "STATE:FLORIDA": {
+    image: "https://cdn.gobankingrates.com/wp-content/uploads/2023/11/aerial-skyscrapers-downtown-miama-florida_iStock-1716498889.jpg",
+    description: "Soak up the sun and the vibrant nightlife. From massive electronic music festivals in Miami to theme park shows in Orlando, Florida is your ticket to non-stop fun."
+  },
+  "STATE:ILLINOIS": {
+    image: "https://tse3.mm.bing.net/th/id/OIP.ezUJ4meSOZskG_SsA4O3eAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3",
+    description: "Immerse yourself in the heart of the Midwest. Catch legendary blues in Chicago, see major league sports, or discover the next big thing in comedy and theater."
+  },
+  "STATE:LOUISIANA": {
+    image: "https://cdn.thecrazytourist.com/wp-content/uploads/2017/11/ccimage-shutterstock_324104720.jpg",
+    description: "Let the good times roll with the soulful sounds of jazz in New Orleans. Experience the unique energy of the French Quarter, vibrant festivals, and a rich cultural heritage."
+  },
+  "STATE:MASSACHUSETTS": {
+    image: "https://th.bing.com/th/id/R.8b01df599ecda6b403e7be8635ab6011?rik=YhNosUeNLDAuwQ&pid=ImgRaw&r=0",
+    description: "Explore the historic heart of New England. From major concerts and sporting events in Boston to the rich cultural scenes of Cambridge, Massachusetts blends history with modern entertainment."
+  },
+  "STATE:NEVADA": {
+    image: "https://images.squarespace-cdn.com/content/v1/645aae36b4cfe82a5666f6d8/1785bf7d-c192-46ec-b26b-c11ec0ed35fd/shutterstock_2317623461.jpg",
+    description: "Experience the entertainment capital of the world. Find blockbuster residency shows, high-energy concerts, and spectacular events 24/7 on the Las Vegas Strip and beyond."
+  },
+  "STATE:OREGON": {
+    image: "https://lp-cms-production.imgix.net/2020-10/AlamyRF_P7MTM9.jpg?auto=format&fit=crop&sharp=10&vib=20&ixlib=react-8.6.4&w=850&q=35&dpr=3",
+    description: "Discover Portland's famously unique and eclectic live music scene, indie festivals, and vibrant arts. Oregon offers events as original and creative as the state itself."
+  },
+  "STATE:PENNSYLVANIA": {
+    image: "https://rare-gallery.com/uploads/posts/955561-Pittsburgh-USA-city-cityscape.jpg",
+    description: "From historic venues in Philadelphia to major sporting events in Pittsburgh, the Keystone State bridges iconic history with a passionate modern pulse for sports and music."
+  },
+  "STATE:TEXAS": {
+    image: "https://th.bing.com/th/id/R.603afa1d6aa1434458c60b7e6e70d7c3?rik=3lCNmcEib1zFtA&pid=ImgRaw&r=0",
+    description: "Everything is bigger in Texas, including the entertainment. Catch massive stadium concerts in Dallas, experience the unique vibe of Austin's live music, or enjoy events in Houston."
+  },
+  "STATE:WASHINGTON": {
+    "image": "https://tse4.mm.bing.net/th/id/OIP.5ZxCOjPK3Q1ma35_XmZefQHaE8?rs=1&pid=ImgDetMain&o=7&rm=3",
+    description: "Home to a legendary music history, Washington offers cutting-edge live shows in Seattle, beautiful winery concerts, and a thriving arts scene set against the backdrop of the Pacific Northwest."
+  }
+}
+
 const CITY_DATA = {
   'New York': {
-    image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1920&q=80',
+    image: 'https://media.infrastructureinvestor.com/uploads/2023/11/NYC-Getty.jpg',
     description: 'Experience the city that never sleeps with world-class entertainment. From Broadway shows to Madison Square Garden concerts, NYC offers unforgettable cultural experiences.'
   },
   'Los Angeles': {
-    image: 'https://images.unsplash.com/photo-1534190239940-9ba8944ea261?w=1920&q=80',
+    image: 'https://www.explore.com/img/gallery/the-best-itinerary-if-you-only-have-one-day-in-los-angeles/l-intro-1699466577.jpg',
     description: 'Discover the entertainment capital of the world. LA features iconic venues like the Hollywood Bowl, Staples Center, and countless theaters hosting spectacular events.'
   },
   'Chicago': {
-    image: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1920&q=80',
+    image: 'https://media.routard.com/image/48/2/cc-northave-beach-aerial-8f12beb5-b766-4e2a-9f04-5d211a1732af.1497482.jpg',
     description: 'Enjoy the Windy City\'s vibrant arts scene. Chicago offers world-renowned theaters, music festivals, and cultural events in stunning lakefront venues.'
   },
   'Houston': {
-    image: 'https://images.unsplash.com/photo-1577894947058-ffa2b1c40e43?w=1920&q=80',
+    image: 'https://www.houstonfirst.com/static/media/uploads/press_releases/houston.jpg',
     description: 'Experience Space City\'s diverse entertainment scene. Houston features the Theater District, rodeos, and international festivals celebrating its multicultural heritage.'
   },
   'Miami': {
-    image: 'https://images.unsplash.com/photo-1506966953602-c20cc11f75e3?w=1920&q=80',
+    image: 'https://www.cuddlynest.com/blog/wp-content/uploads/2022/12/things_to_do_in_miami_featured_image.jpg',
     description: 'Discover the Magic City\'s tropical entertainment paradise. Miami combines beach festivals, Latin music venues, and Art Deco theaters for unique experiences.'
   },
   'San Francisco': {
@@ -39,116 +94,124 @@ const CITY_DATA = {
     description: 'Experience the Entertainment Capital of the World. Vegas features world-class residencies, spectacular shows, and 24/7 entertainment on the famous Strip.'
   },
   'Seattle': {
-    image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1920&q=80',
+    image: 'https://uploads.visitseattle.org/2024/02/26114037/VS_base.jpg',
     description: 'Discover the Emerald City\'s thriving music scene. Seattle, birthplace of grunge, offers intimate venues, outdoor festivals, and the iconic Space Needle backdrop.'
   },
   'Boston': {
-    image: 'https://images.unsplash.com/photo-1554755393-b5e4c6e6c5e7?w=1920&q=80',
+    image: 'https://wallpapers.com/images/hd/faneuil-hall-boston-massachusetts-l81vqw21h82ebjy6.jpg',
     description: 'Experience the City of Champions\' rich cultural heritage. Boston features historic theaters, symphony halls, and vibrant neighborhoods hosting diverse events.'
   },
   'Austin': {
-    image: 'https://images.unsplash.com/photo-1531218150217-54595bc2b934?w=1920&q=80',
+    image: 'https://senderoconsulting.com/wp-content/uploads/2021/12/ATX-Night-AdobeStock_217495023-scaled.jpeg',
     description: 'Discover the Live Music Capital of the World. Austin hosts SXSW, ACL Festival, and hundreds of live music venues on famous 6th Street.'
   },
   'San Diego': {
-    image: 'https://images.unsplash.com/photo-1509023464722-18d996393ca8?w=1920&q=80',
+    image: 'https://www.gannett-cdn.com/-mm-/fa888cd8ba5934840efa2cd0be4e477c78b2b1d1/c=0-42-2118-1239&r=x1683&c=3200x1680/local/-/media/2016/07/25/Phoenix/Phoenix/636050500824809040-ThinkstockPhotos-516182342.jpg',
     description: 'Experience America\'s Finest City with year-round perfect weather. San Diego offers beach concerts, outdoor festivals, and world-class entertainment venues.'
   },
   'Denver': {
-    image: 'https://images.unsplash.com/photo-1619856699906-09e1f58c98b1?w=1920&q=80',
+    image: 'https://wallpapers.com/images/hd/university-of-colorado-in-downtown-denver-hfgg2w464zv8n5ex.jpg',
     description: 'Discover the Mile High City\'s vibrant arts and music scene. Denver features Red Rocks Amphitheatre, craft breweries, and mountain-inspired cultural events.'
   },
   'Phoenix': {
-    image: 'https://images.unsplash.com/photo-1518639192441-8fce0a366e2e?w=1920&q=80',
+    image: 'https://cdn.advantagestorage.net/wp-content/uploads/2022/11/Downtown-Phoenix-Skyline-1200x805.jpg',
     description: 'Explore the Valley of the Sun\'s desert entertainment. Phoenix offers outdoor concerts, sports events, and cultural festivals in stunning Sonoran Desert settings.'
   },
   'Philadelphia': {
-    image: 'https://images.unsplash.com/photo-1549144511-f099e773c147?w=1920&q=80',
+    image: 'https://cdn.prod.website-files.com/655208e6bed0284badfbb34a/6721192f546c063423213434_Philadelphia_img.jpg',
     description: 'Experience the City of Brotherly Love\'s rich history and culture. Philadelphia features historic theaters, music venues, and vibrant arts districts.'
   },
   'Dallas': {
-    image: 'https://images.unsplash.com/photo-1552083974-186346191183?w=1920&q=80',
+    image: 'https://cdn.britannica.com/31/94331-050-4B1F71C2/Skyline-Dallas-Texas.jpg',
     description: 'Discover Big D\'s modern entertainment scene. Dallas offers world-class performing arts, sports venues, and diverse cultural events in the heart of Texas.'
   },
   'Portland': {
-    image: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=1920&q=80',
+    image: 'https://content.r9cdn.net/rimg/dimg/f9/84/d494b0b4-city-27946-177826a548a.jpg?width=1366&height=768&xhint=2566&yhint=1259&crop=true',
     description: 'Explore the City of Roses\' creative spirit. Portland features indie music venues, craft culture, and unique outdoor entertainment in the Pacific Northwest.'
   },
   'New Orleans': {
-    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1920&q=80',
+    image: 'https://www.travelthefoodforthesoul.com/wp-content/uploads/2020/04/The-Ultimate-Guide-To-New-Orleans.jpg',
     description: 'Experience The Big Easy\'s legendary music and culture. New Orleans offers jazz clubs, Mardi Gras celebrations, and world-famous festivals year-round.'
   },
   'Orlando': {
-    image: 'https://images.unsplash.com/photo-1605723517503-3cadb5818a0c?w=1920&q=80',
+    image: 'https://www.usatipps.de/wp-content/uploads/2019/12/orlando-lake-eola-park.jpg',
     description: 'Discover the Theme Park Capital\'s entertainment beyond the parks. Orlando features concerts, theater shows, and diverse cultural events for all ages.'
   },
   'San Jose': {
-    image: 'https://images.unsplash.com/photo-1601370690183-1c7796ecec61?w=1920&q=80',
+    image: 'https://tse3.mm.bing.net/th/id/OIP.ZKvrGF3Wgb3P9CGGqmiV3QHaEO?rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Experience the heart of Silicon Valley\'s tech-meets-culture scene. San Jose offers innovative venues, diverse festivals, and world-class performing arts.'
   },
   'Sacramento': {
-    image: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=1920&q=80',
+    image: 'https://www.amtrakvacations.com.au/sites/amtrak/files/styles/hero/public/media/images/aerial-of-sacramento-city-view_web_1117858901_copy.jpg?h=1f2056e6&itok=hyfGmWV8',
     description: 'Discover California\'s capital city\'s vibrant arts scene. Sacramento features historic theaters, farm-to-fork festivals, and riverside entertainment venues.'
   },
   'Santa Clara': {
-    image: 'https://images.unsplash.com/photo-1506146332389-18140dc7b2fb?w=1920&q=80',
+    image: 'https://tse3.mm.bing.net/th/id/OIP.h-w0eaHLYQLYU5ROh5ARdAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Home to Levi\'s Stadium and Silicon Valley innovation. Santa Clara offers major sports events, tech conferences, and Bay Area entertainment.'
   },
   'San Antonio': {
-    image: 'https://images.unsplash.com/photo-1583316076168-a7c8f9c7a9c7?w=1920&q=80',
+    image: 'https://journeyable.org/wp-content/uploads/2023/12/Downtown-San-Antonio-Texas-Skyline.jpg',
     description: 'Experience the Alamo City\'s rich Tex-Mex culture. San Antonio features the River Walk, historic missions, and vibrant festivals celebrating its heritage.'
   },
   'Brooklyn': {
-    image: 'https://images.unsplash.com/photo-1543716091-a840c05249ec?w=1920&q=80',
+    image: 'https://a.travel-assets.com/findyours-php/viewfinder/images/res70/252000/252637-Downtown-Brooklyn.jpg?impolicy=fcrop&w=1040&h=580&q=mediumHigh',
     description: 'Discover NYC\'s coolest borough\'s thriving arts scene. Brooklyn offers indie venues, rooftop concerts, and cutting-edge cultural events.'
   },
   'Bronx': {
-    image: 'https://images.unsplash.com/photo-1518391846015-55a9cc003b25?w=1920&q=80',
+    image: 'https://www.travelsafe-abroad.com/wp-content/uploads/iStock-1365470021.jpg',
     description: 'Experience the birthplace of hip-hop culture. The Bronx features Yankee Stadium, vibrant street art, and authentic urban entertainment.'
   },
   'Jacksonville': {
-    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1920&q=80',
+    image: 'https://www.travelandleisure.com/thmb/1n4QGNwvImSKn4MiJgCfqy7FISc=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/jacksonville-florida_EASTLIVE0223-6e18371889d94b0787e5a49ba48922d2.jpg',
     description: 'Discover Florida\'s River City\'s coastal entertainment. Jacksonville offers beach concerts, NFL games, and Southern hospitality with coastal charm.'
   },
   'Scottsdale': {
-    image: 'https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=1920&q=80',
+    image: 'https://www.redfin.com/blog/wp-content/uploads/2023/04/GettyImages-1402212962.jpg',
     description: 'Experience Arizona\'s desert oasis of luxury and culture. Scottsdale features world-class golf, art galleries, and upscale entertainment venues.'
   },
   'Glendale': {
-    image: 'https://images.unsplash.com/photo-1518391846015-55a9cc003b25?w=1920&q=80',
+    image: 'https://a.travel-assets.com/findyours-php/viewfinder/images/res70/478000/478906-Westgate-Entertainment-District.jpg',
     description: 'Home to State Farm Stadium and major events. Glendale offers NFL games, concerts, and entertainment in the Phoenix metro area.'
   },
   'Tempe': {
-    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1920&q=80',
+    image: 'https://tse2.mm.bing.net/th/id/OIP.XTebxtrVGPKr4InGaey6SQHaEk?rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Experience Arizona State University\'s vibrant college town. Tempe features Mill Avenue entertainment, desert festivals, and youthful energy.'
   },
   'Baton Rouge': {
-    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1920&q=80',
+    image: 'https://www.louisiane-tourisme.fr/wp-content/uploads/2022/07/vue-aerienne-baton-rouge.jpg',
     description: 'Discover Louisiana\'s capital city\'s Cajun culture. Baton Rouge offers LSU football, riverfront festivals, and authentic Southern entertainment.'
   },
   'Pittsburgh': {
-    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1920&q=80',
+    image: 'https://www.tripsavvy.com/thmb/H00F9QPjccIa-uWI0-ignUFCrq0=/2311x1297/filters:fill(auto,1)/aerial-pittsburgh-skyline-1127453938-dee5adc2bea14acbb3398ea347224097.jpg',
     description: 'Experience the Steel City\'s renaissance. Pittsburgh features world-class museums, sports venues, and a thriving arts and music scene.'
   },
   'Eugene': {
-    image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80',
+    image: 'https://th.bing.com/th/id/R.de066212ab5cfd78617dd9ffb247fcaf?rik=X96ZiH%2bSbgPAGA&pid=ImgRaw&r=0',
     description: 'Discover Track Town USA\'s outdoor spirit. Eugene offers University of Oregon sports, craft breweries, and Pacific Northwest natural beauty.'
   },
   'Boulder': {
-    image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80',
+    image: 'https://s3.us-east-1.amazonaws.com/bt-prod-img/place/BoulderCity-Nevada.jpg',
     description: 'Experience Colorado\'s mountain town culture. Boulder features outdoor concerts, university events, and stunning Rocky Mountain backdrop.'
   },
   'Aspen': {
-    image: 'https://images.unsplash.com/photo-1605540436563-5bca919ae766?w=1920&q=80',
+    image: 'https://a.travel-assets.com/findyours-php/viewfinder/images/res70/138000/138113-Aspen-Mountain.jpg',
     description: 'Discover world-class ski resort entertainment. Aspen offers luxury events, film festivals, and year-round mountain culture.'
   },
   'Foxborough': {
-    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1920&q=80',
+    image: 'https://cdn.thecrazytourist.com/wp-content/uploads/2023/04/ccimage-Congregational_Church2C_Foxborough_MA.jpg',
     description: 'Home to Gillette Stadium and the Patriots. Foxborough features NFL games, concerts, and major sporting events near Boston.'
   },
   'Arlington': {
-    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1920&q=80',
+    image: 'https://tse3.mm.bing.net/th/id/OIP.g6SDIA9_NRcQQfIIb0b_0gHaEO?rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Experience Texas sports and entertainment hub. Arlington features AT&T Stadium, Globe Life Field, and Six Flags theme park.'
+  },
+  'Key West': {
+    image: 'https://www.travelandleisure.com/thmb/JlXeVBbBZvHzQPgN_L4qGe6DMAA=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/key-west-florida-KEYWEST0420-2ec51d7b5a0f4c3a9e6b32e4c7c0c7c2.jpg',
+    description: 'Discover Florida\'s tropical paradise at the southernmost point in the USA. Key West offers vibrant sunset celebrations, live music on Duval Street, and unique island entertainment.'
+  },
+  'East Rutherford': {
+    image: 'https://businessviewmagazine.com/wp-content/uploads/2023/10/Rutherford-NJ-RutherfordDiningOut_PhotoCredit_Sami-Abuoud.jpg',
+    description: 'Discover Florida\'s tropical paradise at the southernmost point in the USA. Key West offers vibrant sunset celebrations, live music on Duval Street, and unique island entertainment.'
   }
 };
 
@@ -417,9 +480,44 @@ export default function Home() {
     }
   }
 
-  // Get city data (extract city name without state)
-  const cityNameOnly = selectedCity ? selectedCity.split(',')[0].trim() : 'New York'
-  const cityData = CITY_DATA[cityNameOnly] || CITY_DATA['New York']
+  // Check if this is a STATE selection (all events in state)
+  const isStateSelection = selectedCity?.startsWith('STATE:')
+  
+  // Get display data based on selection type
+  const { displayData, displayName } = useMemo(() => {
+    if (!selectedCity) {
+      return {
+        displayData: CITY_DATA['New York'],
+        displayName: 'New York'
+      }
+    }
+    
+    if (isStateSelection) {
+      // For STATE selections, use STATE_DATA
+      // Format: "STATE:California, CA" -> look for "CALIFORNIA" in STATE_DATA
+
+      const stateNamePart = selectedCity.split(',')[0].trim().toUpperCase()
+      const stateName = stateNamePart.substring(6)
+      
+      const data = STATE_DATA[stateNamePart] || CITY_DATA['New York']
+      
+      return {
+        displayData: data,
+        displayName: stateName
+      }
+    } else {
+      // For regular city selections, use CITY_DATA
+      const cityName = selectedCity.split(',')[0].trim()
+      return {
+        displayData: CITY_DATA[cityName] || CITY_DATA['New York'],
+        displayName: cityName
+      }
+    }
+  }, [selectedCity, isStateSelection])
+  
+  // For backward compatibility
+  const cityNameOnly = displayName
+  const cityData = displayData
 
   if (!selectedCity) {
     return (
@@ -438,11 +536,11 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-200 pt-20 sm:pt-24">
+    <div className="min-h-screen bg-gray-200">
       {/* Sticky Wrapper */}
       <div className="relative">
       {/* City Hero Section with Background Image */}
-      <div className="relative h-[400px] overflow-hidden">
+      <div className="relative h-[500px] overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
           <img 
@@ -468,12 +566,12 @@ export default function Home() {
                 {cityNameOnly}
               </button>
               <span>/</span>
-              <span className="text-white font-medium">Events</span>
+              <span className="text-white font-medium">{isStateSelection ? 'All Events' : 'Events'}</span>
             </nav>
 
             {/* City Title */}
             <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
-              {cityNameOnly.toUpperCase()} - EVENTS
+              {cityNameOnly.toUpperCase()} - {isStateSelection ? 'ALL EVENTS' : 'EVENTS'}
             </h1>
 
             {/* Description */}

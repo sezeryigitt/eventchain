@@ -53,7 +53,22 @@ export const CITY_COORDINATES = {
   'Tulsa, OK': { lat: 36.1540, lng: -95.9928, zoom: 11 },
   'Tampa, FL': { lat: 27.9506, lng: -82.4572, zoom: 11 },
   'Arlington, TX': { lat: 32.7357, lng: -97.1081, zoom: 11 },
-  'New Orleans, LA': { lat: 29.9511, lng: -90.0715, zoom: 11 }
+  'New Orleans, LA': { lat: 29.9511, lng: -90.0715, zoom: 11 },
+  
+  // State-level coordinates (for STATE: selections)
+  'STATE:California, CA': { lat: 36.7783, lng: -119.4179, zoom: 6 },
+  'STATE:New York, NY': { lat: 42.9538, lng: -75.5268, zoom: 7 },
+  'STATE:Florida, FL': { lat: 27.9944, lng: -81.7603, zoom: 7 },
+  'STATE:Texas, TX': { lat: 31.9686, lng: -99.9018, zoom: 6 },
+  'STATE:Nevada, NV': { lat: 38.8026, lng: -116.4194, zoom: 6 },
+  'STATE:Illinois, IL': { lat: 40.6331, lng: -89.3985, zoom: 7 },
+  'STATE:Washington, WA': { lat: 47.7511, lng: -120.7401, zoom: 7 },
+  'STATE:Massachusetts, MA': { lat: 42.4072, lng: -71.3824, zoom: 8 },
+  'STATE:Colorado, CO': { lat: 39.5501, lng: -105.7821, zoom: 7 },
+  'STATE:Arizona, AZ': { lat: 34.0489, lng: -111.0937, zoom: 7 },
+  'STATE:Pennsylvania, PA': { lat: 41.2033, lng: -77.1945, zoom: 7 },
+  'STATE:Louisiana, LA': { lat: 30.9843, lng: -91.9623, zoom: 7 },
+  'STATE:Oregon, OR': { lat: 43.8041, lng: -120.5542, zoom: 7 }
 };
 
 /**

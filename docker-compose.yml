@@ -10,6 +10,9 @@ services:
     volumes:
       # Persist MongoDB data on the host so changes from Compass survive container recreations
       - ./data/mongodb:/data/db
+      # Seed data for initial database setup
+      - ./mongo-seed:/docker-entrypoint-initdb.d/seed:ro
+      - ./mongo-seed/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
     ports:
       - '27018:27017'
     restart: unless-stopped

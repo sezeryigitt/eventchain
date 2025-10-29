@@ -63,6 +63,28 @@ app.get("/api/config", (req, res) => {
   });
 });
 
+// Test endpoint for state filtering
+app.get("/api/test-state", async (req, res) => {
+  try {
+    const stateCode = req.query.state || "NY";
+    
+    // Test regex query
+    const regexQuery = { city: { $regex: `, ${stateCode}$` } };
+    const events = await Event.find(regexQuery).lean();
+    const cities = [...new Set(events.map(e => e.city))];
+    
+    res.json({
+      stateCode,
+      regex: `, ${stateCode}$`,
+      totalEvents: events.length,
+      cities: cities.sort(),
+      sample: events.slice(0, 3).map(e => ({ title: e.title, city: e.city }))
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // CACHE DISABLED: Direct MongoDB queries for real-time data
 // No caching - all data comes directly from MongoDB
 const POPULAR_CITIES = [
@@ -152,23 +174,69 @@ app.get("/api/events", async (req, res) => {
     (async () => {
       const query = {};
 
-      // City filtering with validation
+      // City/State filtering with validation
       if (city && city !== "all") {
-        // Validate city parameter - ensure it exists in the database
-        const validCities = await Event.distinct("city", {
-          city: { $ne: null, $ne: "" },
-        });
-
-        if (!validCities.includes(city)) {
-          throw {
-            status: 400,
-            error: "invalid_city_parameter",
-            message: "The specified city does not exist in our database",
-            valid_cities: validCities.sort(),
+        // Check if it's explicitly marked as a state filter with STATE: prefix
+        let isStateFilter = false;
+        let cityName, stateCode;
+        
+        if (city.startsWith("STATE:")) {
+          // Explicit state filter: "STATE:New York, NY" or "STATE:California, CA"
+          const stateString = city.substring(6); // Remove "STATE:" prefix
+          const parts = stateString.split(", ");
+          cityName = parts[0];
+          stateCode = parts[1];
+          isStateFilter = true;
+        } else {
+          // Regular city/state detection logic
+          const US_STATES = {
+            "California": "CA",
+            "Florida": "FL",
+            "Texas": "TX",
+            "Illinois": "IL",
+            "Nevada": "NV",
+            "Massachusetts": "MA",
+            "Colorado": "CO",
+            "Pennsylvania": "PA",
+            "Louisiana": "LA",
+            "Arizona": "AZ",
+            "Oregon": "OR"
           };
+          
+          const cityParts = city.split(", ");
+          cityName = cityParts[0];
+          stateCode = cityParts[1];
+          
+          // Check if it matches a clear state (automatically detect)
+          if (cityParts.length === 2 && stateCode && stateCode.length === 2) {
+            if (US_STATES[cityName] === stateCode) {
+              isStateFilter = true;
+            }
+          }
         }
+        
+        if (isStateFilter) {
+          // State-based filter: match all cities in that state using regex
+          console.log(`🏛️ State filter: ${cityName} (${stateCode}) - showing all cities`);
+          query.city = { $regex: `, ${stateCode}$` };
+        } else {
+          // Regular city filter - exact match
+          const validCities = await Event.distinct("city", {
+            city: { $ne: null, $ne: "" },
+          });
 
-        query.city = city;
+          if (!validCities.includes(city)) {
+            throw {
+              status: 400,
+              error: "invalid_city_parameter",
+              message: "The specified city does not exist in our database",
+              valid_cities: validCities.sort(),
+            };
+          }
+
+          console.log(`🏙️ City filter: ${city}`);
+          query.city = city;
+        }
       }
 
       if (category && category !== "all") {

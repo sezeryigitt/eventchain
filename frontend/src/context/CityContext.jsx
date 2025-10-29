@@ -10,8 +10,12 @@ export function CityProvider({ children }) {
   useEffect(() => {
     const savedCity = localStorage.getItem("selectedCity");
 
-    // List of valid USA cities (matching database format: "City, ST")
+    // List of valid USA cities and states (matching database format: "City, ST" or "STATE:State, ST")
     const validCities = [
+      // States (for state-wide filtering) - with STATE: prefix
+      "STATE:California, CA", "STATE:New York, NY", "STATE:Florida, FL", "STATE:Texas, TX", "STATE:Illinois, IL",
+      "STATE:Nevada, NV", "STATE:Massachusetts, MA", "STATE:Washington, WA", "STATE:Colorado, CO",
+      "STATE:Pennsylvania, PA", "STATE:Louisiana, LA", "STATE:Arizona, AZ", "STATE:Oregon, OR",
       // Major cities
       "New York, NY", "Los Angeles, CA", "Chicago, IL", "Houston, TX", "Miami, FL",
       "San Francisco, CA", "Las Vegas, NV", "Seattle, WA", "Boston, MA", "Austin, TX",
@@ -25,7 +29,7 @@ export function CityProvider({ children }) {
       "Tempe, AZ", "Baton Rouge, LA"
     ];
 
-    // Check if saved city is a valid USA city
+    // Check if saved location is valid (city or state)
     const isValidCity = savedCity && validCities.includes(savedCity);
 
     // If saved city exists and 24 hours have passed, ask again

@@ -84,33 +84,38 @@ MongoDB data is persisted in `./data/mongodb` directory. This ensures:
 
 ## Database Seeding (Auto)
 
-The project includes sample data in `backend/data/` directory:
-- `ticketDapp.events.json` - Sample events
-- `ticketDapp.tickets.json` - Sample tickets
-- `ticketDapp.purchases.json` - Sample purchases
-- `ticketDapp.users.json` - Sample users
+The project includes sample data in `mongo-seed/` directory (787 documents):
+- 190 events
+- 570 tickets
+- 24 purchases
+- 3 users
 
-**This data is automatically imported on first run!**
+**This data is automatically loaded on first run!**
 
-The backend container checks if the database is empty and automatically imports the seed data. No manual steps required!
+When MongoDB starts with an empty database, it automatically runs the init script that imports all seed data. No manual steps required!
 
-### Manual Seeding
+### Re-seeding the Database
 
-If you need to re-seed the database:
+If you need to reset the database to initial state:
 
-1. Clear the database:
+1. **Completely reset (clears all data and re-seeds):**
    ```bash
    docker-compose down -v
+   docker-compose up -d
    ```
 
-2. Restart:
+2. **Manual seed (keeps container running):**
    ```bash
-   npm run up
+   docker exec ticketdapp-mongodb mongosh ticketDapp --eval "db.dropDatabase()"
+   docker exec ticketdapp-mongodb mongorestore --db ticketDapp /docker-entrypoint-initdb.d/seed/
    ```
 
-Or manually run the seed script:
+### Updating Seed Data
+
+To export current database state as new seed data:
 ```bash
-docker exec ticketdapp-backend npm run seed
+docker exec ticketdapp-mongodb mongodump --db=ticketDapp --out=/dump
+docker cp ticketdapp-mongodb:/dump/ticketDapp ./mongo-seed
 ```
 
 ## Troubleshooting

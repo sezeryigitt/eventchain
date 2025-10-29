@@ -301,7 +301,12 @@ export default function MapPage() {
 
   const totalEvents = events.length
   const totalMappableEvents = filteredEvents.length
-  const cityLabel = selectedCity ? (selectedCity.split(',')[0] || selectedCity) : ''
+  // Remove STATE: prefix for display
+  const cityLabel = selectedCity 
+    ? (selectedCity.startsWith('STATE:') 
+        ? selectedCity.substring(6).split(',')[0] 
+        : selectedCity.split(',')[0] || selectedCity)
+    : ''
 
   if (!selectedCity) {
     return (

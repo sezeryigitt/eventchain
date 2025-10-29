@@ -22,7 +22,9 @@ export default function useCalendarEvents(currentDate) {
     setError(null);
 
     try {
-      const response = await client.get("/api/events");
+      // Send city parameter to backend for filtering
+      const params = selectedCity ? { city: selectedCity } : {};
+      const response = await client.get("/api/events", { params });
       const fetchedEvents = response.data || [];
 
       setEvents(fetchedEvents);
@@ -39,11 +41,11 @@ export default function useCalendarEvents(currentDate) {
     fetchEvents();
   }, [fetchEvents]);
 
-  // Filter events by city
+  // Events are already filtered by backend when city parameter is sent
+  // No need for additional client-side filtering
   const cityFilteredEvents = useMemo(() => {
-    if (!selectedCity) return events;
-    return events.filter((event) => event.city === selectedCity);
-  }, [events, selectedCity]);
+    return events;
+  }, [events]);
 
   // Filter events by current month
   const monthFilteredEvents = useMemo(() => {
