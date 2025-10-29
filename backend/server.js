@@ -771,6 +771,20 @@ app.post("/api/purchases", async (req, res) => {
       return res.status(404).json({ error: "ticket_not_found" });
     }
 
+    // Check if buyer already has 5 tickets of this type
+    const existingPurchases = await Purchase.countDocuments({
+      ticket_id: ticket_id,
+      buyer_address: buyer_address.toLowerCase(),
+    });
+
+    if (existingPurchases + qty > 5) {
+      return res.status(400).json({
+        error: "max_tickets_per_wallet",
+        message: `Purchase blocked: You already own ${existingPurchases} ticket(s) of this type. To prevent ticket scalping and ensure fair distribution, we limit purchases to 5 tickets per wallet address.`,
+        already_purchased: existingPurchases,
+      });
+    }
+
     if (
       Number(ticket.quantity_sold || 0) + qty >
       Number(ticket.quantity_total || 0)

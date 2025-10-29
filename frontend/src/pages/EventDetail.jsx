@@ -9,20 +9,30 @@ import { getCategoryIcon } from '../utils/categoryIcons'
 const USD_ESTIMATE_RATE = 3200
 const NETWORK_NAME = 'Hardhat Testnet'
 const NETWORK_COLOR = 'emerald' // emerald for testnet, blue for mainnet
+const ESTIMATED_GAS_FEE_ETH = 0.002 // Approximate gas fee for ticket purchase
 
 export default function EventDetail() {
   const { id } = useParams()
-  const { isConnected, isSepolia, address, connect, switchToTargetChain } = React.useContext(WalletContext)
+  const { isConnected, isSepolia, address, connect, switchToTargetChain} = React.useContext(WalletContext)
   const [event, setEvent] = React.useState(null)
   const [tickets, setTickets] = React.useState([])
   const [loading, setLoading] = React.useState(true)
   const [ticketQuantities, setTicketQuantities] = React.useState({})
   const [highlightSummary, setHighlightSummary] = React.useState(false)
   const [showConfirmModal, setShowConfirmModal] = React.useState(false)
+  const [recentlyChangedTicket, setRecentlyChangedTicket] = React.useState(null)
+  const [purchasedTicketCounts, setPurchasedTicketCounts] = React.useState({})
 
   React.useEffect(() => {
     loadEventData()
   }, [id])
+  
+  // Reload purchase counts when wallet connects or changes
+  React.useEffect(() => {
+    if (address && tickets.length > 0) {
+      loadPurchasedTicketCounts(tickets)
+    }
+  }, [address])
 
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -30,6 +40,7 @@ export default function EventDetail() {
 
   const loadEventData = async () => {
     try {
+      setLoading(true)
       const [eventRes, ticketsRes] = await Promise.all([
         client.get(`/api/events/${id}`),
         client.get(`/api/events/${id}/tickets`)
@@ -37,13 +48,42 @@ export default function EventDetail() {
       
       setEvent(eventRes.data)
       setTickets(ticketsRes.data || [])
+      
+      // Load purchased ticket counts for this wallet if connected
+      if (address && ticketsRes.data) {
+        await loadPurchasedTicketCounts(ticketsRes.data)
+      }
     } catch (e) {
       toast.error('Event not found')
     } finally {
       setLoading(false)
     }
   }
-
+  
+  const loadPurchasedTicketCounts = async (ticketsList) => {
+    if (!address) return
+    
+    try {
+      // Get all purchases for this wallet (note: backend uses 'buyer' parameter)
+      const purchasesRes = await client.get(`/api/purchases?buyer=${address.toLowerCase()}`)
+      const purchases = purchasesRes.data || []
+      
+      console.log('Loaded purchases for wallet:', address, purchases)
+      
+      // Count tickets purchased per ticket type
+      const counts = {}
+      ticketsList.forEach(ticket => {
+        // Count individual purchase records (each record = 1 ticket)
+        const ticketPurchases = purchases.filter(p => p.ticket_id === ticket.id)
+        counts[ticket.id] = ticketPurchases.length // Each purchase is 1 ticket
+      })
+      
+      console.log('Ticket counts:', counts)
+      setPurchasedTicketCounts(counts)
+    } catch (e) {
+      console.error('Failed to load purchase history:', e)
+    }
+  }
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString('en-US', {
       weekday: 'long',
@@ -65,14 +105,43 @@ export default function EventDetail() {
   }
 
   const updateTicketQuantity = (ticketId, quantity) => {
+    const alreadyPurchased = purchasedTicketCounts[ticketId] || 0
+    const totalWithNew = alreadyPurchased + quantity
+    
+    // Check if trying to exceed limit (including already purchased)
+    if (totalWithNew > 5) {
+      toast.error(
+        `⚠️ Limit Reached: You already own ${alreadyPurchased} ticket(s) of this type.\n\nTo prevent ticket scalping and ensure fair access for everyone, we limit purchases to 5 tickets per wallet address.`,
+        { duration: 6000 }
+      )
+      return
+    }
+    
+    const maxAllowed = 5 - alreadyPurchased
+    const newQuantity = Math.max(0, Math.min(quantity, maxAllowed))
+    
     setTicketQuantities(prev => ({
       ...prev,
-      [ticketId]: Math.max(0, Math.min(quantity, 10)) // Min 0, Max 10
+      [ticketId]: newQuantity
     }))
+    
+    // Show info when reaching limit
+    if (totalWithNew === 5 && newQuantity > 0) {
+      toast('🎫 You\'ve reached the maximum of 5 tickets for this type. This limit helps prevent scalping and ensures fair distribution.', {
+        icon: 'ℹ️',
+        duration: 4000
+      })
+    }
     
     // Highlight order summary when quantity changes
     setHighlightSummary(true)
     setTimeout(() => setHighlightSummary(false), 600)
+    
+    // Show visual feedback on the ticket card
+    if (newQuantity > 0) {
+      setRecentlyChangedTicket(ticketId)
+      setTimeout(() => setRecentlyChangedTicket(null), 800)
+    }
   }
 
   const getTotalPrice = () => {
@@ -164,12 +233,29 @@ export default function EventDetail() {
         const tx = await contract.buy(ticketBlockchainId, { value: totalPrice })
         await tx.wait()
         
-        await client.post('/api/purchases', {
-          ticket_id: ticket.id,
-          buyer_address: address,
-          transaction_hash: tx.hash,
-          quantity: quantity,
-        })
+        // Try to record purchase in backend
+        try {
+          await client.post('/api/purchases', {
+            ticket_id: ticket.id,
+            buyer_address: address,
+            transaction_hash: tx.hash,
+            quantity: quantity,
+          })
+        } catch (backendError) {
+          // Check if it's the 5 ticket limit error
+          if (backendError.response?.data?.error === 'max_tickets_per_wallet') {
+            toast.dismiss()
+            const already = backendError.response.data.already_purchased || 0
+            toast.error(
+              `⚠️ Purchase Blocked: You already own ${already} ticket(s) of this type.\n\nTo combat ticket scalping and black market resale, we enforce a strict limit of 5 tickets per wallet address. This ensures fair access for genuine fans.`,
+              { duration: 7000 }
+            )
+            // Reload to show updated counts
+            await loadEventData()
+            return
+          }
+          throw backendError
+        }
       }
 
       toast.dismiss()
@@ -389,76 +475,34 @@ export default function EventDetail() {
       <main className="max-w-7xl mx-auto px-4 py-6">
         <div className="grid grid-cols-12 gap-6">
           
-          {/* Left Column: Past Events */}
+          {/* Left Column: Important Info Only */}
           <div className="col-span-12 lg:col-span-3 space-y-6">
             
-            {/* Past Events at Venue */}
-            <section className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-              <div className="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Past Events at {event.venue}
-                </h3>
-              </div>
-              
-              <div className="p-4 space-y-3">
-                {[
-                  { title: 'Summer Music Festival', rating: 4.8, attendees: '5K+', type: '🎵', date: 'Aug 2024' },
-                  { title: 'Tech Conference NYC', rating: 4.9, attendees: '2.5K+', type: '💻', date: 'Sep 2024' },
-                  { title: 'Broadway Night Gala', rating: 4.7, attendees: '1.8K+', type: '🎭', date: 'Oct 2024' }
-                ].map((pastEvent, idx) => (
-                  <div key={idx} className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded flex items-center justify-center text-white text-xl">
-                      {pastEvent.type}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-semibold text-slate-900 truncate">{pastEvent.title}</h4>
-                      <p className="text-xs text-slate-600">{pastEvent.attendees} attendees</p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <svg className="w-4 h-4 text-amber-500 fill-current" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                      <span className="text-xs font-bold text-slate-900">{pastEvent.rating}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              
-              <div className="px-4 py-3 bg-slate-50 border-t border-slate-200">
-                <p className="text-xs text-slate-600 text-center">
-                  ⭐ <span className="font-semibold text-slate-900">50+ events</span> • Avg rating <span className="font-semibold text-slate-900">4.8/5</span>
-                </p>
-              </div>
-            </section>
-            
-            {/* Important Information */}
-            <section className="bg-amber-50 rounded-lg shadow-sm border border-amber-200 p-5">
+            {/* Important Information - Now the only item in left column */}
+            <section className="bg-amber-50 rounded-lg shadow-sm border-2 border-amber-300 p-5">
               <h3 className="text-lg font-bold text-amber-900 mb-4 flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 Important Information
               </h3>
               
               <ul className="space-y-3 text-sm text-amber-900">
-                <li className="flex items-start gap-2">
-                  <span className="text-lg">📱</span>
-                  <span>Entry requires your digital ticket QR code</span>
+                <li className="flex items-start gap-3">
+                  <span className="text-xl flex-shrink-0">📱</span>
+                  <span className="leading-relaxed">Entry requires your digital ticket QR code</span>
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-lg">🎫</span>
-                  <span>Maximum 5 tickets per wallet address</span>
+                <li className="flex items-start gap-3">
+                  <span className="text-xl flex-shrink-0">🎫</span>
+                  <span className="leading-relaxed">Maximum 5 tickets per wallet address</span>
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-lg">⏰</span>
-                  <span>Doors open 30 minutes before event</span>
+                <li className="flex items-start gap-3">
+                  <span className="text-xl flex-shrink-0">⏰</span>
+                  <span className="leading-relaxed">Doors open 30 minutes before event</span>
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-lg">⛽</span>
-                  <span><strong>Gas fees are NOT included</strong> in ticket prices and will be added by your wallet during checkout</span>
+                <li className="flex items-start gap-3">
+                  <span className="text-xl flex-shrink-0">⛽</span>
+                  <span className="leading-relaxed"><strong className="font-bold">Gas fees are NOT included</strong> in ticket prices and will be added by your wallet during checkout</span>
                 </li>
               </ul>
             </section>
@@ -511,14 +555,32 @@ export default function EventDetail() {
                       const quantity = getTicketQuantity(ticket.id)
                       const isVIP = ticket.name?.toLowerCase().includes('vip')
                       const isEarlyBird = ticket.name?.toLowerCase().includes('early')
+                      const alreadyPurchased = purchasedTicketCounts[ticket.id] || 0
+                      const maxAllowed = 5 - alreadyPurchased
 
+                      const isRecentlyChanged = recentlyChangedTicket === ticket.id
+                      
                       return (
                         <div key={ticket.id} className={`rounded-xl p-4 border-2 transition-all duration-300 relative ${
-                          isVIP 
+                          isRecentlyChanged
+                            ? 'border-emerald-500 shadow-lg shadow-emerald-200 bg-emerald-50'
+                            : isVIP 
                             ? 'bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-amber-300 hover:border-amber-400 hover:shadow-xl shadow-amber-100' 
                             : 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-lg'
                         }`}>
-                          {isVIP && (
+                          {/* Success checkmark animation */}
+                          {isRecentlyChanged && quantity > 0 && (
+                            <div className="absolute top-3 right-3 animate-in zoom-in-50 duration-300">
+                              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500 text-white text-xs font-bold rounded-full shadow-lg">
+                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Added!</span>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {isVIP && !isRecentlyChanged && (
                             <div className="absolute top-3 right-3">
                               <span className="inline-flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold rounded-full shadow-md">
                                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -557,9 +619,46 @@ export default function EventDetail() {
                             <div className="text-xs text-slate-500 font-medium">≈ {estimatedUsd} per ticket</div>
                           </div>
 
+                          {/* Already Owned Badge */}
+                          {alreadyPurchased > 0 && (
+                            <div className="mb-3 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg">
+                              <div className="flex items-center gap-2">
+                                <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                </svg>
+                                <span className="text-xs font-semibold text-blue-900">
+                                  You own {alreadyPurchased} ticket{alreadyPurchased > 1 ? 's' : ''}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                          
                           {/* Quantity Selector */}
-                          <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
-                            <label className="block text-xs font-semibold text-slate-700 mb-2">Quantity</label>
+                          <div className={`rounded-lg p-3 border-2 ${
+                            alreadyPurchased >= 5 ? 'bg-red-50 border-red-300' : 'bg-slate-50 border-slate-200'
+                          }`}>
+                            {alreadyPurchased >= 5 ? (
+                              <div className="text-center py-4">
+                                <svg className="w-8 h-8 text-red-500 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <p className="text-sm font-bold text-red-900">Maximum Reached</p>
+                                <p className="text-xs text-red-700 mt-1 leading-relaxed">You've purchased the maximum (5) tickets</p>
+                                <p className="text-xs text-red-600 mt-2 leading-relaxed italic">This limit prevents scalping & ensures fair access</p>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="flex items-center justify-between mb-2">
+                                  <label className="block text-xs font-semibold text-slate-700">Quantity</label>
+                                  {quantity >= maxAllowed && maxAllowed < 5 && (
+                                    <span className="text-xs font-bold text-amber-700 flex items-center gap-1">
+                                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                                      </svg>
+                                      Max limit
+                                    </span>
+                                  )}
+                                </div>
                             <div className="flex items-center justify-center gap-2">
                               <button
                                 onClick={() => updateTicketQuantity(ticket.id, quantity - 1)}
@@ -570,12 +669,14 @@ export default function EventDetail() {
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M20 12H4" />
                                 </svg>
                               </button>
-                              <div className="w-12 h-8 rounded-lg bg-white border-2 border-blue-500 flex items-center justify-center">
+                              <div className={`w-12 h-8 rounded-lg bg-white border-2 flex items-center justify-center ${
+                                quantity >= 5 ? 'border-amber-500' : 'border-blue-500'
+                              }`}>
                                 <span className="text-lg font-bold text-slate-900">{quantity}</span>
                               </div>
                               <button
                                 onClick={() => updateTicketQuantity(ticket.id, quantity + 1)}
-                                disabled={quantity >= Math.min(remaining, 10)}
+                                disabled={quantity >= Math.min(remaining, maxAllowed)}
                                 className="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 hover:border-blue-500 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -583,7 +684,14 @@ export default function EventDetail() {
                                 </svg>
                               </button>
                             </div>
-                            <p className="text-xs text-slate-500 mt-2 text-center">{remaining} available</p>
+                                <div className="flex items-center justify-between mt-2">
+                                  <p className="text-xs text-slate-500">{remaining} available</p>
+                                  <p className="text-xs text-amber-700 font-semibold">
+                                    {alreadyPurchased > 0 ? `Can buy: ${maxAllowed} more` : 'Max: 5/wallet'}
+                                  </p>
+                                </div>
+                              </>
+                            )}
                           </div>
                         </div>
                       )
@@ -670,7 +778,7 @@ export default function EventDetail() {
                             </p>
                           </div>
                         </div>
-                        <p className="text-xs text-slate-500 text-right mt-2 italic">USD equivalent is approximate</p>
+                        <p className="text-xs text-slate-500 text-right mt-2 italic">+ Gas fees (added by wallet)</p>
                       </div>
                     </div>
                   )}

@@ -468,7 +468,7 @@ export default function CitySelectionModal() {
 
                       {/* Regions List - Clickable region buttons with green */}
                       <div className="p-3 space-y-1 bg-white">
-                        <p className="text-xs text-gray-500 font-medium px-2 mb-2">Or select a specific city:</p>
+                        <p className="text-xs text-gray-900 font-semibold px-2 mb-2 uppercase tracking-wide">Or select a specific city:</p>
                         {state.regions.map((region) => {
                           const fullCity = `${region.city}, ${state.code}`;
                           return (
