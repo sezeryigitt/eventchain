@@ -1,27 +1,29 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
+import { WalletContext } from "./WalletContext";
 
 export const CityContext = createContext();
 
 export function CityProvider({ children }) {
+  const { isConnected } = useContext(WalletContext);
   const [selectedCity, setSelectedCity] = useState(null);
   const [showCityModal, setShowCityModal] = useState(false);
 
-  // Check city selection on every app load
   useEffect(() => {
+    if (!isConnected) {
+      setShowCityModal(false);
+      return;
+    }
+
     const savedCity = localStorage.getItem("selectedCity");
 
-    // List of valid USA cities and states (matching database format: "City, ST" or "STATE:State, ST")
     const validCities = [
-      // States (for state-wide filtering) - with STATE: prefix
       "STATE:California, CA", "STATE:New York, NY", "STATE:Florida, FL", "STATE:Texas, TX", "STATE:Illinois, IL",
       "STATE:Nevada, NV", "STATE:Massachusetts, MA", "STATE:Washington, WA", "STATE:Colorado, CO",
       "STATE:Pennsylvania, PA", "STATE:Louisiana, LA", "STATE:Arizona, AZ", "STATE:Oregon, OR",
-      // Major cities
       "New York, NY", "Los Angeles, CA", "Chicago, IL", "Houston, TX", "Miami, FL",
       "San Francisco, CA", "Las Vegas, NV", "Seattle, WA", "Boston, MA", "Austin, TX",
       "Denver, CO", "Phoenix, AZ", "Philadelphia, PA", "San Diego, CA", "Dallas, TX",
       "San Antonio, TX", "Portland, OR", "New Orleans, LA", "Orlando, FL",
-      // Additional cities from database
       "Brooklyn, NY", "Bronx, NY", "San Jose, CA", "Sacramento, CA", "Santa Clara, CA",
       "Arlington, TX", "Miami Beach, FL", "Miami Gardens, FL", "Jacksonville, FL",
       "South Beach, FL", "Hollywood, FL", "Key West, FL", "Eugene, OR", "Foxborough, MA",
@@ -29,17 +31,13 @@ export function CityProvider({ children }) {
       "Tempe, AZ", "Baton Rouge, LA"
     ];
 
-    // Check if saved location is valid (city or state)
     const isValidCity = savedCity && validCities.includes(savedCity);
 
-    // If saved city exists and 24 hours have passed, ask again
     const lastSelectionTime = localStorage.getItem("citySelectionTime");
     const now = Date.now();
     const dayInMs = 24 * 60 * 60 * 1000;
 
-    // Clear localStorage if city is invalid (old Turkish city)
     if (savedCity && !isValidCity) {
-      console.log("Clearing old city data:", savedCity);
       localStorage.removeItem("selectedCity");
       localStorage.removeItem("citySelectionTime");
       setShowCityModal(true);
@@ -51,14 +49,13 @@ export function CityProvider({ children }) {
       !lastSelectionTime ||
       now - parseInt(lastSelectionTime) > dayInMs
     ) {
-      // No city or old selection, ask again
       setShowCityModal(true);
       localStorage.removeItem("selectedCity");
       localStorage.removeItem("citySelectionTime");
     } else {
       setSelectedCity(savedCity);
     }
-  }, []);
+  }, [isConnected]);
 
   const selectCity = (city) => {
     setSelectedCity(city);
@@ -81,6 +78,7 @@ export function CityProvider({ children }) {
   const value = {
     selectedCity,
     showCityModal,
+    setShowCityModal,
     selectCity,
     changeCity,
     clearCity,

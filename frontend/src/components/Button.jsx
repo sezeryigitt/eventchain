@@ -1,11 +1,4 @@
-import React from 'react'
-
-/**
- * Standardized Button Component
- * Variants: primary, secondary, success, danger, ghost
- * Sizes: sm, md, lg
- */
-export default function Button({ 
+export default function Button({
   children, 
   variant = 'primary', 
   size = 'md',

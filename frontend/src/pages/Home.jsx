@@ -8,7 +8,6 @@ import CategoryFilter from '../components/CategoryFilter'
 import LoadingState from '../components/LoadingState'
 import EmptyState from '../components/EmptyState'
 
-// State data with images and descriptions
 const STATE_DATA = {
   "STATE:NEW YORK": {
     image: "https://th.bing.com/th/id/R.44dd10dbe679501c83e906b729319281?rik=qni5gmas3cc0LQ&pid=ImgRaw&r=0",
@@ -215,7 +214,6 @@ const CITY_DATA = {
   }
 };
 
-// Main categories mapping
 const MAIN_CATEGORIES = {
   'all': 'All Events',
   'Concert': 'Concerts',
@@ -244,25 +242,17 @@ export default function Home() {
   const { selectedCity, changeCity } = useCity()
   const { searchQuery } = useSearch()
 
-  // Handle URL category parameter
   useEffect(() => {
     const categoryParam = searchParams.get('category')
-    console.log('URL Category Parameter:', categoryParam)
     if (categoryParam && MAIN_CATEGORIES[categoryParam]) {
-      console.log('Setting main category to:', categoryParam)
       setMainCategory(categoryParam)
       setSelectedCategory('all')
-      // Clear the URL parameter after setting
       setSearchParams({})
     }
   }, [searchParams, setSearchParams])
 
-
-  // Filter and sort events (must be before early return)
   const filteredAndSortedEvents = React.useMemo(() => {
-    // First filter
     const filtered = events.filter(event => {
-  // Search filter (instant search across title, description, venue)
       if (searchQuery && searchQuery.trim()) {
         const query = searchQuery.toLowerCase()
         const matchesSearch = 
@@ -275,30 +265,25 @@ export default function Home() {
         if (!matchesSearch) return false
       }
 
-      // Main category filter
       if (mainCategory !== 'all' && event.category !== mainCategory) {
         return false
       }
       
-      // Subcategory filter
       if (selectedCategory !== 'all' && event.subcategory !== selectedCategory) {
         return false
       }
       
-      // Date filter
       if (dateFilter !== 'all') {
         const eventDate = new Date(event.date)
         const now = new Date()
         
         if (dateFilter === 'today') {
-          // Today only
           const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
           const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
           if (!(eventDate >= startOfToday && eventDate <= endOfToday)) {
             return false
           }
         } else if (dateFilter === 'weekend') {
-          // This weekend (next Saturday and Sunday)
           const today = now.getDay()
           const daysUntilSaturday = (6 - today + 7) % 7
           const nextSaturday = new Date(now)
@@ -313,14 +298,12 @@ export default function Home() {
             return false
           }
         } else if (dateFilter === 'month') {
-          // This month
           const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
           const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
           if (!(eventDate >= startOfMonth && eventDate <= endOfMonth)) {
             return false
           }
         } else if (dateFilter === 'custom' && customDateStart && customDateEnd) {
-          // Custom date range
           const startDate = new Date(customDateStart)
           startDate.setHours(0, 0, 0, 0)
           const endDate = new Date(customDateEnd)
@@ -334,8 +317,6 @@ export default function Home() {
       return true
     })
 
-
-    // Then sort
     const sorted = [...filtered].sort((a, b) => {
       switch (sortBy) {
         case 'date-asc':
@@ -351,7 +332,6 @@ export default function Home() {
           const priceB2 = b.ticket_price || b.min_price || 0
           return priceB2 - priceA2
         case 'popular':
-          // First sort by featured, then by date
           if (b.is_featured !== a.is_featured) {
             return (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0)
           }
@@ -360,7 +340,6 @@ export default function Home() {
           return new Date(a.date) - new Date(b.date)
       }
     })
-
 
     return sorted
   }, [events, mainCategory, selectedCategory, dateFilter, customDateStart, customDateEnd, sortBy, searchQuery])
@@ -386,7 +365,6 @@ export default function Home() {
     })
   }, [])
 
-  // Clear all filters function
   const clearAllFilters = React.useCallback(() => {
     setMainCategory('all')
     setSelectedCategory('all')
@@ -396,10 +374,7 @@ export default function Home() {
     setSortBy('date')
   }, [])
 
-  // Check if any filter is active
   const hasActiveFilters = mainCategory !== 'all' || selectedCategory !== 'all' || dateFilter !== 'all' || sortBy !== 'date'
-
-  // Load events when city changes
   useEffect(() => {
     if (selectedCity) {
       loadEvents(selectedCity)
@@ -408,7 +383,6 @@ export default function Home() {
     }
   }, [selectedCity])
 
-  // Get subcategories based on main category
   useEffect(() => {
     const subcategoryMap = {
       'Concert': ['Pop', 'Rock', 'Jazz', 'Classical', 'Folk', 'Traditional', 'World Music', 'Electronic', 'Hip Hop', 'R&B', 'Country', 'Blues'],
@@ -427,12 +401,10 @@ export default function Home() {
     }
   }, [mainCategory])
 
-  // Reset subcategory when main category changes
   useEffect(() => {
     setSelectedCategory('all')
   }, [mainCategory])
 
-  // Close subcategory menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showSubcategoryMenu && !event.target.closest('.subcategory-dropdown')) {
@@ -444,7 +416,6 @@ export default function Home() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [showSubcategoryMenu])
 
-  // Close date picker when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showDatePicker && !event.target.closest('.date-picker-container')) {
@@ -468,22 +439,19 @@ export default function Home() {
       
       // If city is invalid, clear it and show city selection modal
       if (error.response?.status === 400 && error.response?.data?.error === 'invalid_city_parameter') {
-        console.log('Invalid city detected, clearing selection')
         localStorage.removeItem('selectedCity')
         localStorage.removeItem('citySelectionTime')
         window.location.reload()
       }
-      
+
       setEvents([])
     } finally {
       setLoading(false)
     }
   }
 
-  // Check if this is a STATE selection (all events in state)
   const isStateSelection = selectedCity?.startsWith('STATE:')
   
-  // Get display data based on selection type
   const { displayData, displayName } = useMemo(() => {
     if (!selectedCity) {
       return {
@@ -493,9 +461,6 @@ export default function Home() {
     }
     
     if (isStateSelection) {
-      // For STATE selections, use STATE_DATA
-      // Format: "STATE:California, CA" -> look for "CALIFORNIA" in STATE_DATA
-
       const stateNamePart = selectedCity.split(',')[0].trim().toUpperCase()
       const stateName = stateNamePart.substring(6)
       
@@ -506,7 +471,6 @@ export default function Home() {
         displayName: stateName
       }
     } else {
-      // For regular city selections, use CITY_DATA
       const cityName = selectedCity.split(',')[0].trim()
       return {
         displayData: CITY_DATA[cityName] || CITY_DATA['New York'],
@@ -515,7 +479,6 @@ export default function Home() {
     }
   }, [selectedCity, isStateSelection])
   
-  // For backward compatibility
   const cityNameOnly = displayName
   const cityData = displayData
 
@@ -537,25 +500,19 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-200">
-      {/* Sticky Wrapper */}
       <div className="relative">
-      {/* City Hero Section with Background Image */}
       <div className="relative h-[500px] overflow-hidden">
-        {/* Background Image */}
         <div className="absolute inset-0">
           <img 
             src={cityData.image} 
             alt={selectedCity}
             className="w-full h-full object-cover"
           />
-          {/* Dark Overlay */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70"></div>
         </div>
 
-        {/* Content */}
         <div className="relative h-full flex items-center">
           <div className="w-full px-6 lg:px-8">
-            {/* Breadcrumb */}
             <nav className="flex items-center gap-2 text-white/80 text-sm mb-6">
               <Link to="/" className="hover:text-white transition-colors">Home</Link>
               <span>/</span>
@@ -569,17 +526,14 @@ export default function Home() {
               <span className="text-white font-medium">{isStateSelection ? 'All Events' : 'Events'}</span>
             </nav>
 
-            {/* City Title */}
             <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
               {cityNameOnly.toUpperCase()} - {isStateSelection ? 'ALL EVENTS' : 'EVENTS'}
             </h1>
 
-            {/* Description */}
             <p className="text-lg md:text-xl text-white/90 max-w-3xl leading-relaxed mb-8">
               {cityData.description}
             </p>
 
-            {/* Quick Stats - Blockchain Badge */}
             <div className="flex flex-wrap gap-6 text-white items-center">
               <div className="flex items-center gap-3 px-4 py-2.5 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
                 <svg className="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -595,13 +549,10 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Simple Header Bar - Only Results Count and Sort */}
       <div className="bg-white border-b border-gray-200 sticky top-16 z-[45]">
         <div className="w-full px-6 lg:px-8">
           <div className="flex items-center justify-between py-3">
-            {/* Left: Mobile Filter Button + Results Count */}
             <div className="flex items-center gap-4">
-              {/* Mobile Filter Toggle */}
               <button
                 onClick={() => setShowMobileFilters(!showMobileFilters)}
                 className="lg:hidden flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium text-gray-700 transition-all"
@@ -612,7 +563,6 @@ export default function Home() {
                 Filters
               </button>
               
-              {/* Results Count */}
               <div>
                 <p className="text-sm text-gray-700">
                   <span className="font-semibold text-gray-900">{filteredAndSortedEvents.length}</span> events found
@@ -621,9 +571,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Side Controls */}
             <div className="flex items-center gap-2">
-              {/* Sort - Minimal */}
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -636,7 +584,6 @@ export default function Home() {
                 <option value="date-desc">Date: High to Low</option>
               </select>
 
-              {/* View Toggle - Icon Only */}
               <div className="hidden md:flex items-center bg-gray-100 rounded-lg p-0.5">
                 <button
                   onClick={() => setViewMode('grid')}
@@ -671,12 +618,9 @@ export default function Home() {
         </div>
       </div>
       </div>
-      {/* End Sticky Wrapper */}
 
-      {/* Content - 2 Column Layout */}
       <div className="w-full px-6 lg:px-8 py-8">
         <div className="flex gap-6">
-          {/* LEFT SIDEBAR - FILTERS (25% width on desktop) */}
           <aside className={`
             fixed inset-y-0 left-0 z-50 w-80 bg-white shadow-2xl transform transition-transform duration-300 lg:relative lg:z-auto lg:w-1/4 lg:shadow-none lg:transform-none lg:block
             ${
@@ -686,7 +630,6 @@ export default function Home() {
             }
           `}>
             <div className="h-full overflow-y-auto p-6 space-y-6">
-              {/* Mobile close button */}
               <div className="flex items-center justify-between lg:hidden mb-4">
                 <h2 className="text-lg font-bold text-gray-900">FILTERS</h2>
                 <button
@@ -699,7 +642,6 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* Desktop header */}
               <div className="hidden lg:flex items-center justify-between pb-4 border-b border-gray-200">
                 <h2 className="text-lg font-bold text-gray-900 uppercase tracking-wide">Filters</h2>
                 {hasActiveFilters && (
@@ -712,7 +654,6 @@ export default function Home() {
                 )}
               </div>
 
-              {/* DATE FILTER SECTION */}
               <div className="space-y-3">
                 <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Date</h3>
                 <div className="space-y-2">
@@ -769,7 +710,6 @@ export default function Home() {
                     <span className="text-sm text-gray-700 group-hover:text-gray-900">This Month</span>
                   </label>
                   
-                  {/* Custom Date Range */}
                   <div className="pt-2 relative date-picker-container">
                     <button
                       onClick={() => setShowDatePicker(!showDatePicker)}
@@ -807,7 +747,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* CATEGORY FILTER SECTION */}
               <div className="space-y-3 pt-6 border-t border-gray-200">
                 <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Category</h3>
                 <div className="space-y-2">
@@ -877,7 +816,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* GENRE/SUBCATEGORY FILTER (Shows only when a main category is selected) */}
               {categories.length > 0 && mainCategory !== 'all' && (
                 <div className="space-y-3 pt-6 border-t border-gray-200">
                   <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Genre</h3>
@@ -909,7 +847,6 @@ export default function Home() {
             </div>
           </aside>
 
-          {/* Mobile Overlay */}
           {showMobileFilters && (
             <div
               className="fixed inset-0 bg-black/50 z-40 lg:hidden"
@@ -917,7 +854,6 @@ export default function Home() {
             />
           )}
 
-          {/* RIGHT CONTENT - EVENTS (75% width on desktop) */}
           <div className="flex-1 lg:w-3/4">
         {loading ? (
           <LoadingState message="Loading events..." />
@@ -934,7 +870,6 @@ export default function Home() {
         ) : (
           <div className={`grid ${viewMode === 'list' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-6`}>
             {filteredAndSortedEvents.slice(0, 12).map(event => {
-              // Calculate minimum price from event data
               const minPrice = event.min_price || event.ticket_price || null
               const priceDisplay = minPrice ? `From ${minPrice} ETH` : 'Price TBA'
               const priceUsd = minPrice ? new Intl.NumberFormat('en-US', {
@@ -983,7 +918,6 @@ export default function Home() {
                     </svg>
                     <span className="line-clamp-1">{event.venue || 'TBA'}</span>
                   </div>
-                  {/* Price Display */}
                   <div className="pt-2 border-t border-gray-200">
                     <div className="flex items-center gap-2">
                       <svg className="w-4 h-4 flex-shrink-0 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -994,7 +928,6 @@ export default function Home() {
                           <span className={`font-bold text-sm ${
                             minPrice ? 'bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent' : 'text-gray-500'
                           }`}>{priceDisplay}</span>
-                          {/* ETH Pricing Tooltip */}
                           <div className="relative group/tooltip">
                             <button
                               type="button"

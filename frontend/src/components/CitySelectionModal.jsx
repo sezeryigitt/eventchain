@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { toast } from "react-hot-toast";
 import client from "../api/client";
 import { useCity } from "../context/CityContext";
 
@@ -123,7 +124,7 @@ const STATES = [
 ];
 
 export default function CitySelectionModal() {
-  const { showCityModal, selectCity } = useCity();
+  const { showCityModal, selectCity, selectedCity, setShowCityModal } = useCity();
   const [allCities, setAllCities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
@@ -152,16 +153,19 @@ export default function CitySelectionModal() {
   // Geolocation handler with improved error handling and smart city matching
   const handleUseMyLocation = () => {
     if (!navigator.geolocation) {
-      alert("🚫 Geolocation is not supported by your browser. Please select a city manually.");
+      toast.error("Geolocation is not supported by your browser", {
+        icon: "🚫",
+        duration: 4000,
+      });
       return;
     }
 
     setGettingLocation(true);
+    toast.loading("Getting your location...", { id: "location" });
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
-        console.log('📍 Location detected:', { latitude, longitude });
         
         try {
           // Reverse geocoding using Nominatim (free OpenStreetMap service)
@@ -179,18 +183,19 @@ export default function CitySelectionModal() {
           }
           
           const data = await response.json();
-          console.log('🌍 Geocoding result:', data);
           
           if (data.address) {
             const city = data.address.city || data.address.town || data.address.village || data.address.county;
             const state = data.address.state;
             const country = data.address.country;
             
-            console.log('🏙️ Detected:', { city, state, country });
-            
             // Check if user is in USA
             if (country !== 'United States') {
-              alert(`📍 You appear to be in ${country}. EventChain currently only supports USA events.\n\nDefaulting to New York State.`);
+              toast.dismiss("location");
+              toast.error(
+                `You appear to be in ${country}. EventChain currently only supports USA events. Defaulting to New York State.`,
+                { icon: "🌍", duration: 5000 }
+              );
               selectCity('STATE:New York, NY');
               setGettingLocation(false);
               return;
@@ -201,10 +206,13 @@ export default function CitySelectionModal() {
               
               // Try exact city match first
               const exactMatch = `${city}, ${stateCode}`;
-              console.log('🔍 Looking for exact match:', exactMatch);
               
               if (allCities.includes(exactMatch)) {
-                console.log('✅ Exact match found!');
+                toast.dismiss("location");
+                toast.success(`Found you! Setting location to ${city}, ${state}`, {
+                  icon: "📍",
+                  duration: 3000,
+                });
                 selectCity(exactMatch);
                 setGettingLocation(false);
                 return;
@@ -217,7 +225,12 @@ export default function CitySelectionModal() {
               });
               
               if (fuzzyMatch) {
-                console.log('✅ Fuzzy match found:', fuzzyMatch);
+                const [matchedCity] = fuzzyMatch.split(', ');
+                toast.dismiss("location");
+                toast.success(`Location set to ${matchedCity}, ${state}`, {
+                  icon: "📍",
+                  duration: 3000,
+                });
                 selectCity(fuzzyMatch);
                 setGettingLocation(false);
                 return;
@@ -229,42 +242,68 @@ export default function CitySelectionModal() {
               if (stateCities.length > 0) {
                 // Use state-level selection if available
                 const stateSelection = `STATE:${STATES.find(s => s.code === stateCode)?.name || state}, ${stateCode}`;
-                console.log('🗺️ Using state selection:', stateSelection);
-                alert(`📍 ${city} is not available yet.\n\nShowing all events in ${state}.`);
+                toast.dismiss("location");
+                toast(
+                  `${city} is not available yet. Showing all events in ${state}.`,
+                  { icon: "ℹ️", duration: 4000 }
+                );
                 selectCity(stateSelection);
               } else {
                 // Default to New York State
-                console.log('⚠️ No cities found in state, defaulting to New York State');
-                alert(`📍 Sorry, we don't have events in ${city}, ${state} yet.\n\nShowing events from New York State instead.`);
+                toast.dismiss("location");
+                toast.error(
+                  `Sorry, we don't have events in ${city}, ${state} yet. Showing New York State instead.`,
+                  { icon: "😔", duration: 4000 }
+                );
                 selectCity('STATE:New York, NY');
               }
             } else {
-              console.log('⚠️ Could not determine city/state');
-              alert('📍 Could not determine your city.\n\nPlease select manually or try again.');
+              toast.dismiss("location");
+              toast.error("Could not determine your city. Please select manually.", {
+                icon: "❓",
+                duration: 4000,
+              });
             }
           } else {
             throw new Error('No address data received');
           }
         } catch (error) {
           console.error('❌ Geocoding error:', error);
-          alert('🚫 Could not determine your location.\n\nPlease select a city manually.');
+          toast.dismiss("location");
+          toast.error("Could not determine your location. Please select a city manually.", {
+            icon: "🚫",
+            duration: 4000,
+          });
         } finally {
           setGettingLocation(false);
         }
       },
       (error) => {
         console.error('❌ Geolocation error:', error);
-        let message = '🚫 Location access denied.\n\nPlease:';
+        toast.dismiss("location");
         
         if (error.code === 1) {
-          message += '\n• Allow location access in your browser\n• Or select a city manually';
+          toast.error(
+            "Location access denied. Please allow location access in your browser or select a city manually.",
+            { icon: "🚫", duration: 5000 }
+          );
         } else if (error.code === 2) {
-          message = '🚫 Location unavailable.\n\nPlease select a city manually.';
+          toast.error("Location unavailable. Please select a city manually.", {
+            icon: "📡",
+            duration: 4000,
+          });
         } else if (error.code === 3) {
-          message = '⏱️ Location request timed out.\n\nPlease try again or select manually.';
+          toast.error("Location request timed out. Please try again or select manually.", {
+            icon: "⏱️",
+            duration: 4000,
+          });
+        } else {
+          toast.error("An error occurred. Please select a city manually.", {
+            icon: "❌",
+            duration: 4000,
+          });
         }
         
-        alert(message);
         setGettingLocation(false);
       },
       {
@@ -326,9 +365,40 @@ export default function CitySelectionModal() {
 
   if (!showCityModal) return null;
 
+  const handleClose = () => {
+    // Close modal - keep current city or set default
+    if (selectedCity) {
+      // Close modal and keep the current city
+      setShowCityModal(false);
+    } else {
+      // No city selected yet, set default
+      selectCity('STATE:New York, NY');
+    }
+  };
+
+  const handleBackdropClick = (e) => {
+    if (e.target === e.currentTarget) {
+      handleClose();
+    }
+  };
+
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-gray-900/90 to-slate-900/90 z-[9999] flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full p-8 max-h-[90vh] overflow-y-auto">
+    <div 
+      onClick={handleBackdropClick}
+      className="fixed inset-0 bg-gradient-to-br from-gray-900/90 to-slate-900/90 z-[9999] flex items-center justify-center p-4 backdrop-blur-sm"
+    >
+      <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full p-8 max-h-[90vh] overflow-y-auto relative">
+        {/* Close Button */}
+        <button
+          onClick={handleClose}
+          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all"
+          aria-label="Close"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        
         {/* Header */}
         <div className="mb-6 text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl mb-4">

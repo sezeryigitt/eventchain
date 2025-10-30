@@ -29,7 +29,6 @@ export function countdownText(date) {
   }
 }
 
-// Friendly, localized event date for UI
 export function formatEventDate(d) {
   if (!d) return '-'
   try {

@@ -13,11 +13,6 @@ export default function MapEventSidebar({
   ticketsLoading,
   onBuyTicket,
 }) {
-  console.log("MapEventSidebar rendered:", {
-    isOpen,
-    event: event?.title || "null",
-    eventId: event?._id,
-  });
   const cheapestTicketInfo = useMemo(() => {
     if (!tickets?.length) return null;
     return tickets.reduce((min, ticket) => {

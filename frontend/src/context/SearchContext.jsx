@@ -7,7 +7,6 @@ export function SearchProvider({ children }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const searchInputRef = useRef(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (isDropdownOpen && searchInputRef.current && !searchInputRef.current.contains(event.target)) {
@@ -19,7 +18,6 @@ export function SearchProvider({ children }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isDropdownOpen]);
 
-  // Clear search query helper
   const clearSearch = () => {
     setSearchQuery('');
     setIsDropdownOpen(false);

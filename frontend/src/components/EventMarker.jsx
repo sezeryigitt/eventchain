@@ -13,19 +13,15 @@ import { createMarkerIconByCategory } from '../utils/markerIcons';
 function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
   const markerRef = useRef(null);
   
-  // Normalize event id for backward compatibility
   const eventId = event?._id || event?.id || null;
   
-  // Validate event data
   if (!event || !eventId) {
     console.warn('EventMarker: Invalid event data', event);
     return null;
   }
   
-  // Get category-specific icon
   const customIcon = createMarkerIconByCategory(event.category);
 
-  // Validate location data
   if (!event.location || !event.location.lat || !event.location.lng) {
     return null;
   }
@@ -41,20 +37,16 @@ function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
     const markerElement = markerRef.current.getElement();
     if (!markerElement) return;
 
-  // Add accessibility attributes
     markerElement.setAttribute('tabindex', '0');
     markerElement.setAttribute('role', 'button');
     markerElement.setAttribute('aria-label', `${event.title} at ${event.venue}. Press Enter to view details.`);
     markerElement.setAttribute('aria-describedby', `event-${eventId}-description`);
 
-    // Handle keyboard events
     const handleKeyDown = (e) => {
-      // Open popup on Enter or Space key
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         onSelect(eventId);
         
-        // Announce to screen readers
         const announcement = document.createElement('div');
         announcement.setAttribute('role', 'status');
         announcement.setAttribute('aria-live', 'polite');
@@ -64,7 +56,6 @@ function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
         setTimeout(() => document.body.removeChild(announcement), 1000);
       }
       
-      // Close popup on Escape key
       if (e.key === 'Escape') {
         onSelect(null);
       }
@@ -90,7 +81,6 @@ function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
 
   return (
     <>
-      {/* Hidden description for screen readers */}
       <div id={`event-${eventId}-description`} className="sr-only">
         Event: {event.title}. Location: {event.venue}. 
         Category: {event.category}. 
@@ -108,11 +98,9 @@ function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
         icon={customIcon}
         eventHandlers={{
           click: () => {
-            console.log('EventMarker clicked:', eventId, event.title);
             onSelect(eventId);
           },
           mouseover: (e) => {
-            // Add hover effect by scaling the marker
             const markerElement = e.target.getElement();
             if (markerElement) {
               const customMarker = markerElement.querySelector('.custom-marker');
@@ -122,7 +110,6 @@ function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
             }
           },
           mouseout: (e) => {
-            // Remove hover effect
             const markerElement = e.target.getElement();
             if (markerElement) {
               const customMarker = markerElement.querySelector('.custom-marker');

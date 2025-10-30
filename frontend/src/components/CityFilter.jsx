@@ -12,7 +12,6 @@ const CityFilter = ({
   const [isHovered, setIsHovered] = useState(false)
 
   const handleKeyDown = (e) => {
-    // Enhanced keyboard navigation
     if (e.key === 'Enter' || e.key === ' ') {
       e.target.click()
     }
@@ -20,7 +19,6 @@ const CityFilter = ({
 
   return (
     <div className={`relative group ${className}`}>
-      {/* City Icon */}
       <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none z-10">
         <svg 
           className={`w-5 h-5 transition-colors duration-200 ${
@@ -80,7 +78,6 @@ const CityFilter = ({
         ))}
       </select>
 
-      {/* Custom Dropdown Arrow */}
       <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
         {loading ? (
           <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent"></div>
@@ -102,7 +99,6 @@ const CityFilter = ({
         )}
       </div>
       
-      {/* Error State with Animation */}
       {error && (
         <div className="mt-2 animate-fadeIn">
           <div 
@@ -125,7 +121,6 @@ const CityFilter = ({
         </div>
       )}
 
-      {/* Success State Indicator */}
       {!loading && !error && cities.length > 0 && selectedCity !== 'all' && (
         <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-pulse shadow-lg"></div>
       )}

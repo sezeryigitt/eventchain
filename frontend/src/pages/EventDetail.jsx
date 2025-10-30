@@ -8,8 +8,8 @@ import { getCategoryIcon } from '../utils/categoryIcons'
 
 const USD_ESTIMATE_RATE = 3200
 const NETWORK_NAME = 'Hardhat Testnet'
-const NETWORK_COLOR = 'emerald' // emerald for testnet, blue for mainnet
-const ESTIMATED_GAS_FEE_ETH = 0.002 // Approximate gas fee for ticket purchase
+const NETWORK_COLOR = 'emerald'
+const ESTIMATED_GAS_FEE_ETH = 0.002
 
 export default function EventDetail() {
   const { id } = useParams()
@@ -27,7 +27,6 @@ export default function EventDetail() {
     loadEventData()
   }, [id])
   
-  // Reload purchase counts when wallet connects or changes
   React.useEffect(() => {
     if (address && tickets.length > 0) {
       loadPurchasedTicketCounts(tickets)
@@ -49,7 +48,6 @@ export default function EventDetail() {
       setEvent(eventRes.data)
       setTickets(ticketsRes.data || [])
       
-      // Load purchased ticket counts for this wallet if connected
       if (address && ticketsRes.data) {
         await loadPurchasedTicketCounts(ticketsRes.data)
       }
@@ -64,21 +62,15 @@ export default function EventDetail() {
     if (!address) return
     
     try {
-      // Get all purchases for this wallet (note: backend uses 'buyer' parameter)
       const purchasesRes = await client.get(`/api/purchases?buyer=${address.toLowerCase()}`)
       const purchases = purchasesRes.data || []
       
-      console.log('Loaded purchases for wallet:', address, purchases)
-      
-      // Count tickets purchased per ticket type
       const counts = {}
       ticketsList.forEach(ticket => {
-        // Count individual purchase records (each record = 1 ticket)
         const ticketPurchases = purchases.filter(p => p.ticket_id === ticket.id)
-        counts[ticket.id] = ticketPurchases.length // Each purchase is 1 ticket
+        counts[ticket.id] = ticketPurchases.length
       })
       
-      console.log('Ticket counts:', counts)
       setPurchasedTicketCounts(counts)
     } catch (e) {
       console.error('Failed to load purchase history:', e)
@@ -108,7 +100,6 @@ export default function EventDetail() {
     const alreadyPurchased = purchasedTicketCounts[ticketId] || 0
     const totalWithNew = alreadyPurchased + quantity
     
-    // Check if trying to exceed limit (including already purchased)
     if (totalWithNew > 5) {
       toast.error(
         `⚠️ Limit Reached: You already own ${alreadyPurchased} ticket(s) of this type.\n\nTo prevent ticket scalping and ensure fair access for everyone, we limit purchases to 5 tickets per wallet address.`,
@@ -125,7 +116,6 @@ export default function EventDetail() {
       [ticketId]: newQuantity
     }))
     
-    // Show info when reaching limit
     if (totalWithNew === 5 && newQuantity > 0) {
       toast('🎫 You\'ve reached the maximum of 5 tickets for this type. This limit helps prevent scalping and ensures fair distribution.', {
         icon: 'ℹ️',
@@ -133,11 +123,9 @@ export default function EventDetail() {
       })
     }
     
-    // Highlight order summary when quantity changes
     setHighlightSummary(true)
     setTimeout(() => setHighlightSummary(false), 600)
     
-    // Show visual feedback on the ticket card
     if (newQuantity > 0) {
       setRecentlyChangedTicket(ticketId)
       setTimeout(() => setRecentlyChangedTicket(null), 800)
@@ -182,7 +170,6 @@ export default function EventDetail() {
       return
     }
 
-    // Show confirmation modal
     setShowConfirmModal(true)
   }
 
@@ -219,16 +206,7 @@ export default function EventDetail() {
           // This is a temporary workaround - ideally tickets should be minted on blockchain first
           const hexId = ticket.id.toString()
           ticketBlockchainId = BigInt('0x' + hexId)
-          console.log(`Converting MongoDB ID ${hexId} to blockchain ID:`, ticketBlockchainId.toString())
         }
-        
-        console.log('Buying ticket:', { 
-          name: ticket.name,
-          blockchainId: ticketBlockchainId.toString(), 
-          quantity, 
-          pricePerTicket: ticket.price_eth,
-          totalPrice: ethers.formatEther(totalPrice) + ' ETH'
-        })
         
         const tx = await contract.buy(ticketBlockchainId, { value: totalPrice })
         await tx.wait()

@@ -4,15 +4,9 @@ import EventMarker from './EventMarker';
 import MapControls from './MapControls';
 import { getCityCoordinates } from '../utils/cityCoordinates';
 
-// Import Leaflet CSS
 import 'leaflet/dist/leaflet.css';
 import '../styles/mapMarkers.css';
 
-/**
- * MapRecenter Component
- * Helper component to recenter the map when city changes
- * Memoized to prevent unnecessary re-renders
- */
 const MapRecenter = memo(function MapRecenter({ center, zoom }) {
   const map = useMap();
   
@@ -28,10 +22,6 @@ const MapRecenter = memo(function MapRecenter({ center, zoom }) {
   return null;
 });
 
-/**
- * Validate location data
- * Extracted as a pure function for better performance
- */
 function isValidLocation(location) {
   return (
     location &&
@@ -46,16 +36,6 @@ function isValidLocation(location) {
   );
 }
 
-/**
- * EventMap Component
- * Main interactive map component that displays events with clustering
- * Memoized to prevent unnecessary re-renders when parent re-renders
- * 
- * @param {Object} props
- * @param {Array} props.events - Array of event objects with location data
- * @param {string} props.selectedCity - Currently selected city name
- * @param {boolean} props.loading - Loading state
- */
 function EventMap({
   events = [],
   selectedCity,
@@ -67,24 +47,18 @@ function EventMap({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mapInstance, setMapInstance] = useState(null);
 
-  // Detect mobile device - memoized to prevent recalculation
   const isMobile = useMemo(() => {
     return window.innerWidth < 768;
   }, []);
 
-  // Get city coordinates - memoized to prevent recalculation
   const cityCoords = useMemo(() => {
     return getCityCoordinates(selectedCity);
   }, [selectedCity]);
 
-  // Memoize map center and zoom to prevent array recreation
   const mapCenter = useMemo(() => [cityCoords.lat, cityCoords.lng], [cityCoords.lat, cityCoords.lng]);
   const mapZoom = useMemo(() => cityCoords.zoom, [cityCoords.zoom]);
 
-  // Validate and filter events with valid location data - memoized for performance
-  // MUST be defined before handleEventSelect to avoid TDZ error
   const validEvents = useMemo(() => {
-    console.log('EventMap - Received events:', events.length);
     const filtered = events.map(event => ({
       ...event,
       _id: event?._id || event?.id || null,
@@ -92,27 +66,12 @@ function EventMap({
     })).filter(event => {
       const hasId = Boolean(event?._id || event?.id);
       const hasValidLocation = isValidLocation(event.location);
-      if (!hasId || !hasValidLocation) {
-        console.log('EventMap - Filtered out event:', {
-          title: event?.title,
-          hasId,
-          hasValidLocation,
-          location: event?.location
-        });
-      }
       return hasId && hasValidLocation;
     });
-    console.log('EventMap - Valid events after filter:', filtered.length);
     return filtered;
   }, [events]);
 
-  // Debug: Log when event is selected
   const handleEventSelect = useCallback((eventId) => {
-    console.log('EventMap - Event selected:', eventId);
-    if (eventId) {
-      const event = validEvents.find(evt => (evt._id || evt.id) === eventId);
-      console.log('EventMap - Found event:', event);
-    }
     onEventSelect(eventId);
   }, [onEventSelect, validEvents]);
 
@@ -129,9 +88,7 @@ function EventMap({
       easeLinearity: 0.25
     });
   }, [mapInstance, selectedEventId, validEvents, isMobile]);
-  /**
-   * Handle recenter button click - memoized with useCallback for optimal performance
-   */
+
   const handleRecenter = useCallback(() => {
     if (mapInstance && cityCoords) {
       mapInstance.flyTo([cityCoords.lat, cityCoords.lng], cityCoords.zoom, {
@@ -141,16 +98,10 @@ function EventMap({
     }
   }, [mapInstance, cityCoords]);
 
-  /**
-   * Handle fullscreen toggle - memoized to prevent recreation
-   */
   const handleFullscreen = useCallback(() => {
     setIsFullscreen(prev => !prev);
   }, []);
 
-  /**
-   * Announce city changes to screen readers
-   */
   useEffect(() => {
     if (selectedCity) {
       const announcement = document.createElement('div');
@@ -168,9 +119,6 @@ function EventMap({
     }
   }, [selectedCity, validEvents.length]);
 
-  /**
-   * Handle tile loading errors
-   */
   useEffect(() => {
     if (!mapInstance) return;
 
@@ -195,22 +143,16 @@ function EventMap({
     };
   }, [mapInstance, onEventSelect]);
 
-  /**
-   * Keyboard shortcuts for map navigation
-   */
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Only handle if not in an input or textarea
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
         return;
       }
 
-      // R key - Recenter map
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         handleRecenter();
         
-        // Announce to screen readers
         const announcement = document.createElement('div');
         announcement.setAttribute('role', 'status');
         announcement.setAttribute('aria-live', 'assertive');
@@ -224,12 +166,10 @@ function EventMap({
         }, 1000);
       }
 
-      // F key - Toggle fullscreen
       if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         handleFullscreen();
         
-        // Announce to screen readers
         const announcement = document.createElement('div');
         announcement.setAttribute('role', 'status');
         announcement.setAttribute('aria-live', 'assertive');
@@ -251,52 +191,31 @@ function EventMap({
     };
   }, [handleRecenter, handleFullscreen, isFullscreen, selectedCity]);
 
-
-
-  // Tile layer configuration (CartoDB Positron) - memoized constant
   const TILE_LAYER = useMemo(() => ({
     url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
     maxZoom: 19
   }), []);
 
-  // Mobile-optimized map options - memoized to prevent recreation
   const mapOptions = useMemo(() => ({
-    // Zoom controls - hide on mobile to save space, show on tablet/desktop
     zoomControl: !isMobile,
-    
-    // Touch interactions - optimized for mobile
     dragging: true,
     touchZoom: true,
     doubleClickZoom: true,
-    scrollWheelZoom: true, // Always enabled for better UX
+    scrollWheelZoom: true,
     wheelDebounceTime: 100,
     wheelPxPerZoomLevel: 60,
-    
-    // Keyboard navigation
     keyboard: true,
     keyboardPanDelta: 80,
-    
-    // Touch gesture settings for mobile
     tap: true,
-    tapTolerance: 15, // Larger tolerance for touch on mobile
-    
-    // Bounce animation when panning
+    tapTolerance: 15,
     bounceAtZoomLimits: true,
-    
-    // Inertia for smooth panning on mobile
     inertia: true,
-    inertiaDeceleration: isMobile ? 3000 : 3400, // Faster deceleration on mobile
+    inertiaDeceleration: isMobile ? 3000 : 3400,
     inertiaMaxSpeed: isMobile ? 1500 : 1000,
-    
-    // Zoom animation
     zoomAnimation: true,
     zoomAnimationThreshold: 4,
-    
-    // Fade animation for tiles
     fadeAnimation: true,
-    
-    // Marker zoom animation
     markerZoomAnimation: true
   }), [isMobile]);
 
@@ -311,7 +230,6 @@ function EventMap({
       aria-label={`Interactive event map showing ${validEvents.length} events in ${selectedCity}`}
       aria-describedby="map-instructions"
     >
-      {/* Screen reader instructions */}
       <div id="map-instructions" className="sr-only" role="status" aria-live="polite">
   {`Showing ${validEvents.length} events in ${selectedCity}. 
    Keyboard shortcuts: Tab to navigate markers, Enter or Space to open details, 
@@ -319,7 +237,6 @@ function EventMap({
    Use the mouse wheel or Plus and Minus keys to zoom. Selecting a marker updates the event details panel.`}
       </div>
 
-      {/* Loading Overlay */}
       {loading && (
         <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
           <div className="text-center">
@@ -329,7 +246,6 @@ function EventMap({
         </div>
       )}
 
-      {/* Error Overlay */}
       {mapError && (
         <div className="absolute inset-0 bg-red-50 flex items-center justify-center z-20 p-4">
           <div className="text-center max-w-md">
@@ -358,7 +274,6 @@ function EventMap({
         </div>
       )}
 
-      {/* No Events Fallback */}
       {!loading && validEvents.length === 0 && !mapError && (
         <div className="pointer-events-none absolute left-4 top-4 right-4 sm:right-auto sm:w-80 z-10">
           <div className="bg-white/90 backdrop-blur border border-dashed border-gray-300 rounded-2xl shadow-lg p-4 flex items-start gap-3">
@@ -392,7 +307,6 @@ function EventMap({
         </div>
       )}
 
-      {/* Map Container */}
       <MapContainer
         center={mapCenter}
         zoom={mapZoom}
@@ -410,10 +324,8 @@ function EventMap({
           aria-hidden="true"
         />
 
-        {/* Map Recenter Helper */}
         <MapRecenter center={mapCenter} zoom={mapZoom} />
 
-        {/* Event Markers */}
         {validEvents.map((event) => (
           <EventMarker
             key={event._id || event.id}
@@ -424,7 +336,6 @@ function EventMap({
         ))}
       </MapContainer>
 
-      {/* Map Controls */}
       <MapControls
         onRecenter={handleRecenter}
         onFullscreen={handleFullscreen}
@@ -434,12 +345,7 @@ function EventMap({
   );
 }
 
-/**
- * Export memoized EventMap component
- * Only re-renders when events array, selectedCity, or loading state changes
- */
 export default memo(EventMap, (prevProps, nextProps) => {
-  // Custom comparison function for optimal performance
   return (
     prevProps.selectedCity === nextProps.selectedCity &&
     prevProps.loading === nextProps.loading &&

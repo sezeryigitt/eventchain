@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 
-// Category definitions with icons and subcategories
 const CATEGORIES = {
   'all': {
     name: 'All Events',
@@ -64,11 +63,9 @@ export default function CategoryFilter({
 }) {
   const [showSubcategoryDropdown, setShowSubcategoryDropdown] = useState(false)
 
-  // Get current category data
   const currentCategory = CATEGORIES[selectedMainCategory] || CATEGORIES['all']
   const colorClasses = COLOR_CLASSES[currentCategory.color]
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showSubcategoryDropdown && !event.target.closest('.subcategory-dropdown-container')) {
@@ -80,7 +77,6 @@ export default function CategoryFilter({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [showSubcategoryDropdown])
 
-  // Reset subcategory when main category changes
   const handleMainCategoryChange = (categoryKey) => {
     onMainCategoryChange(categoryKey)
     onSubcategoryChange('all')
@@ -89,7 +85,6 @@ export default function CategoryFilter({
 
   return (
     <div className="space-y-1.5">
-      {/* Main Categories */}
       <div>
         <label className="block text-xs font-semibold text-gray-700 mb-1.5">
           Event Category
@@ -117,7 +112,6 @@ export default function CategoryFilter({
                   <span>{category.name}</span>
                 </div>
                 
-                {/* Active indicator */}
                 {isActive && (
                   <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1/2 h-1 bg-white rounded-full"></div>
                 )}
@@ -127,7 +121,6 @@ export default function CategoryFilter({
         </div>
       </div>
 
-      {/* Subcategories */}
       {currentCategory.subcategories.length > 0 && (
         <div className="subcategory-dropdown-container">
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
@@ -135,7 +128,6 @@ export default function CategoryFilter({
           </label>
           
           <div className="relative">
-            {/* Subcategory Dropdown Button */}
             <button
               onClick={() => setShowSubcategoryDropdown(!showSubcategoryDropdown)}
               className={`
@@ -167,10 +159,8 @@ export default function CategoryFilter({
               </svg>
             </button>
 
-            {/* Dropdown Menu */}
             {showSubcategoryDropdown && (
               <div className="absolute z-20 mt-2 w-full md:w-auto min-w-[240px] bg-white rounded-xl shadow-2xl border border-gray-200 py-2 max-h-80 overflow-y-auto animate-slideDown">
-                {/* All option */}
                 <button
                   onClick={() => {
                     onSubcategoryChange('all')
@@ -197,7 +187,6 @@ export default function CategoryFilter({
 
                 <div className="h-px bg-gray-200 my-1"></div>
 
-                {/* Subcategory options */}
                 {currentCategory.subcategories.map(sub => (
                   <button
                     key={sub}
@@ -228,7 +217,6 @@ export default function CategoryFilter({
             )}
           </div>
 
-          {/* Active filters display */}
           {selectedSubcategory !== 'all' && (
             <div className="mt-1.5 flex items-center gap-1.5">
               <span className="text-xs text-gray-500">Active:</span>

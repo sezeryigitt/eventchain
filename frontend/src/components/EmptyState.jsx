@@ -1,11 +1,6 @@
-import React from 'react'
 import Button from './Button'
 
-/**
- * Standardized Empty State Component
- * Types: no-results, no-wallet, no-tickets, error
- */
-export default function EmptyState({ 
+export default function EmptyState({
   type = 'no-results',
   title,
   message,

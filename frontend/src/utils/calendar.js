@@ -1,19 +1,11 @@
 import { toast } from "react-hot-toast";
 
-/**
- * Generate a 42-day calendar grid for a given month
- * @param {number} year - The year
- * @param {number} month - The month (0-11, where 0 is January)
- * @returns {Date[]} Array of 42 Date objects representing the calendar grid
- */
 export function generateCalendarDays(year, month) {
   const firstDay = new Date(year, month, 1);
   const startDate = new Date(firstDay);
 
-  // Get the day of week (0 = Sunday, 1 = Monday, etc.)
   const dayOfWeek = firstDay.getDay();
 
-  // Move back to the previous Sunday to start the grid
   startDate.setDate(startDate.getDate() - dayOfWeek);
 
   const days = [];
@@ -25,11 +17,6 @@ export function generateCalendarDays(year, month) {
   return days;
 }
 
-/**
- * Group events by date
- * @param {Array} events - Array of event objects with date property
- * @returns {Object} Object with date strings as keys and arrays of events as values
- */
 export function groupEventsByDate(events) {
   if (!events || !Array.isArray(events)) {
     return {};
@@ -38,7 +25,6 @@ export function groupEventsByDate(events) {
   return events.reduce((grouped, event) => {
     if (!event.date) return grouped;
 
-    // Extract just the date part (YYYY-MM-DD) from the ISO string
     const dateKey = new Date(event.date).toISOString().split("T")[0];
 
     if (!grouped[dateKey]) {
@@ -50,11 +36,6 @@ export function groupEventsByDate(events) {
   }, {});
 }
 
-/**
- * Check if a date is today
- * @param {Date} date - The date to check
- * @returns {boolean} True if the date is today
- */
 export function isToday(date) {
   if (!(date instanceof Date)) return false;
 
@@ -66,12 +47,6 @@ export function isToday(date) {
   );
 }
 
-/**
- * Check if two dates are the same day
- * @param {Date} date1 - First date
- * @param {Date} date2 - Second date
- * @returns {boolean} True if both dates are on the same day
- */
 export function isSameDay(date1, date2) {
   if (!(date1 instanceof Date) || !(date2 instanceof Date)) return false;
 
@@ -91,7 +66,6 @@ export function addToCalendar(
     const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
     const pad = (n) => String(n).padStart(2, "0");
 
-    // Escape text for ICS (commas, semicolons, newlines)
     const esc = (v = "") => String(v)
       .replace(/\\/g, "\\\\")
       .replace(/\n/g, "\\n")
@@ -127,7 +101,6 @@ export function addToCalendar(
         url.searchParams.set("enddt", toOutlook(end));
         break;
       case "apple":
-        // Apple Calendar uses .ics file format
         const toIcs = (t) => t.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
         const uid = `${Date.now()}-${Math.random().toString(36).slice(2)}@ticketdapp.local`;
         const dtstamp = toIcs(new Date());
@@ -152,7 +125,6 @@ export function addToCalendar(
 
         const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
         const previewUrl = URL.createObjectURL(blob);
-        // Open in a new tab to allow Safari/macOS/iOS to hand off to Calendar app
         window.open(previewUrl, "_blank");
         setTimeout(() => URL.revokeObjectURL(previewUrl), 5000);
         toast.success("Opening in Apple Calendar");

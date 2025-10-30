@@ -1,5 +1,3 @@
-import React from 'react'
-
 export default function Verify() {
   return (
     <div className="max-w-xl mx-auto p-6">

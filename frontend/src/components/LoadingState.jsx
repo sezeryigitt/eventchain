@@ -1,10 +1,4 @@
-import React from 'react'
-
-/**
- * Standardized Loading State Component
- * Types: spinner, skeleton, pulse
- */
-export default function LoadingState({ 
+export default function LoadingState({
   type = 'spinner', 
   message = 'Loading...', 
   size = 'md',

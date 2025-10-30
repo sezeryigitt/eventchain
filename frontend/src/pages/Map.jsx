@@ -32,14 +32,12 @@ export default function MapPage() {
 
   const handleEventSelect = (rawEventId) => {
     const eventId = rawEventId || null
-    console.log('Map.jsx - handleEventSelect called with:', eventId)
     setSelectedEventId(eventId)
     if (eventId) {
       loadTicketsForEvent(eventId)
     }
   }
 
-  // Load tickets for selected event
   const loadTicketsForEvent = async (eventId) => {
     try {
       setTicketsLoading(true)
@@ -53,17 +51,13 @@ export default function MapPage() {
     }
   }
 
-  // Derive map-ready events with location
   const { eventsWithLocation } = useMemo(() => {
     const withFallback = []
     if (!events?.length) {
-      console.log('Map.jsx - No events to process');
       return { eventsWithLocation: withFallback }
     }
-    console.log('Map.jsx - Processing events:', events.length);
 
     const baseCoords = selectedCity ? getCityCoordinates(selectedCity) : null
-    console.log('Map.jsx - Base coords for', selectedCity, ':', baseCoords);
 
     const computeOffsets = (seedValue, axis) => {
       if (!seedValue) return 0
@@ -87,7 +81,6 @@ export default function MapPage() {
         id: event?.id || event?._id || null
       }
 
-      // Prioritize real location data from MongoDB
       const hasRealLocation = normalizedEvent?.location &&
         typeof normalizedEvent.location.lat === 'number' &&
         typeof normalizedEvent.location.lng === 'number' &&
@@ -107,7 +100,6 @@ export default function MapPage() {
         return
       }
 
-      // Fallback to derived location only if no real location exists
       if (!baseCoords) {
         console.warn('Map.jsx - Skipping event without location:', normalizedEvent.title)
         return
@@ -129,21 +121,14 @@ export default function MapPage() {
       derivedLocationCount++
     })
 
-    console.log('Map.jsx - Events with location created:', withFallback.length);
-    console.log('Map.jsx - Real locations:', realLocationCount, '| Derived locations:', derivedLocationCount);
-    console.log('Map.jsx - Sample event:', withFallback[0]);
-
     return {
       eventsWithLocation: withFallback
     }
   }, [events, selectedCity])
 
-  // Filter events based on search and filters
   const filteredEvents = useMemo(() => {
     let filtered = [...eventsWithLocation]
-    console.log('Map.jsx - Starting filteredEvents with:', filtered.length);
 
-    // Search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase()
       filtered = filtered.filter(evt =>
@@ -151,37 +136,26 @@ export default function MapPage() {
         evt.venue?.toLowerCase().includes(query) ||
         evt.category?.toLowerCase().includes(query)
       )
-      console.log('Map.jsx - After search filter:', filtered.length);
     }
 
-    // Category filter
     if (selectedCategory !== 'All') {
       filtered = filtered.filter(evt => evt.category === selectedCategory)
-      console.log('Map.jsx - After category filter:', filtered.length);
     }
 
-    // Price filter
     const [minPrice, maxPrice] = priceRange
     if (minPrice > 0 || maxPrice < 1) {
       filtered = filtered.filter(evt => {
         const price = parseFloat(evt.price_eth || evt.min_price || 0)
         return price >= minPrice && price <= maxPrice
       })
-      console.log('Map.jsx - After price filter:', filtered.length);
     }
 
-    console.log('Map.jsx - Final filtered events:', filtered.length);
     return filtered
   }, [eventsWithLocation, searchQuery, selectedCategory, priceRange])
 
   const selectedEvent = useMemo(() => {
     if (!selectedEventId) return null
     const found = eventsWithLocation.find(evt => (evt?._id || evt?.id) === selectedEventId) || null
-    console.log('Map.jsx - selectedEvent:', {
-      selectedEventId,
-      found,
-      eventsWithLocationCount: eventsWithLocation.length
-    })
     return found
   }, [eventsWithLocation, selectedEventId])
 
@@ -198,13 +172,11 @@ export default function MapPage() {
     })
   }, [selectedEvent])
 
-  // Get unique categories
   const categories = useMemo(() => {
     const cats = new Set(events.map(evt => evt.category).filter(Boolean))
     return ['All', ...Array.from(cats)]
   }, [events])
 
-  // Buy ticket function
   const buyTicket = async (ticket) => {
     if (!isConnected) {
       toast.error('Please connect your wallet first')
