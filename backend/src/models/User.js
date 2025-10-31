@@ -31,7 +31,6 @@ const userSchema = new mongoose.Schema({
   collection: 'users'
 });
 
-// Update last_seen on save
 userSchema.pre('save', function(next) {
   this.last_seen = new Date();
   next();

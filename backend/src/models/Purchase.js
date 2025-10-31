@@ -40,7 +40,6 @@ const purchaseSchema = new mongoose.Schema({
   collection: 'purchases'
 });
 
-// Compound index for buyer queries
 purchaseSchema.index({ buyer_address: 1, purchase_date: -1 });
 purchaseSchema.index({ ticket_id: 1, buyer_address: 1 });
 

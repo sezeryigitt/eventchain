@@ -99,11 +99,7 @@ eventSchema.index({ city: 1, category: 1, subcategory: 1, date: 1 });
 eventSchema.index({ category: 1, subcategory: 1 });
 eventSchema.index({ is_featured: -1, date: 1 });
 eventSchema.index({ date: 1, created_at: -1 });
-
-// Text index for search
 eventSchema.index({ title: 'text', description: 'text', venue: 'text' });
-
-// Update updated_at on save
 eventSchema.pre('save', function(next) {
   this.updated_at = new Date();
   next();

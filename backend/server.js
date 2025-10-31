@@ -8,7 +8,6 @@ const QRCode = require("qrcode");
 const { ethers } = require("ethers");
 const { toPublicId } = require("./src/utils/format");
 
-// Models
 const Event = require("./src/models/Event");
 const Ticket = require("./src/models/Ticket");
 const Purchase = require("./src/models/Purchase");
@@ -30,7 +29,6 @@ app.use(
 
 app.use(express.json());
 
-// Routes
 app.use("/api/auth", authRoutes);
 
 const PORT = process.env.PORT || 4001;
@@ -42,7 +40,6 @@ const CONTRACT_ADDRESS = clean(
 );
 const PRIVATE_KEY = clean(process.env.PRIVATE_KEY);
 
-// Basic health
 app.get("/health", async (req, res) => {
   try {
     await Event.findOne().limit(1);
@@ -54,8 +51,6 @@ app.get("/health", async (req, res) => {
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 
-// Debug endpoints removed - use Docker commands for MongoDB management
-
 app.get("/api/config", (req, res) => {
   res.json({
     ADMIN_WALLET: ADMIN_WALLET || null,
@@ -63,12 +58,10 @@ app.get("/api/config", (req, res) => {
   });
 });
 
-// Test endpoint for state filtering
 app.get("/api/test-state", async (req, res) => {
   try {
     const stateCode = req.query.state || "NY";
     
-    // Test regex query
     const regexQuery = { city: { $regex: `, ${stateCode}$` } };
     const events = await Event.find(regexQuery).lean();
     const cities = [...new Set(events.map(e => e.city))];
@@ -85,8 +78,6 @@ app.get("/api/test-state", async (req, res) => {
   }
 });
 
-// CACHE DISABLED: Direct MongoDB queries for real-time data
-// No caching - all data comes directly from MongoDB
 const POPULAR_CITIES = [
   "New York",
   "Los Angeles",
@@ -95,8 +86,6 @@ const POPULAR_CITIES = [
   "Miami",
 ];
 
-// Cache cleanup removed - no caching enabled
-
 // Helper function to calculate date range based on filter
 function calculateDateRange(range) {
   const now = new Date();
@@ -104,7 +93,6 @@ function calculateDateRange(range) {
 
   switch (range) {
     case "this-weekend":
-      // Find next Saturday and Sunday
       const dayOfWeek = today.getDay();
       const daysUntilSaturday = (6 - dayOfWeek + 7) % 7;
       const saturday = new Date(today);
@@ -141,9 +129,6 @@ function calculateDateRange(range) {
   }
 }
 
-// Cache functions removed - direct MongoDB queries only
-
-// Events
 app.get("/api/events", async (req, res) => {
   try {
     const {
@@ -158,9 +143,6 @@ app.get("/api/events", async (req, res) => {
       featured,
     } = req.query;
 
-    // NO CACHE: Direct MongoDB query for real-time data
-
-    // Validate dateRange parameter
     const validDateRanges = ["all", "this-weekend", "this-month"];
     if (dateRange && !validDateRanges.includes(dateRange)) {
       return res.status(400).json({
@@ -170,25 +152,21 @@ app.get("/api/events", async (req, res) => {
       });
     }
 
-    // Direct query execution - no caching or debouncing
     (async () => {
       const query = {};
 
-      // City/State filtering with validation
       if (city && city !== "all") {
         // Check if it's explicitly marked as a state filter with STATE: prefix
         let isStateFilter = false;
         let cityName, stateCode;
         
         if (city.startsWith("STATE:")) {
-          // Explicit state filter: "STATE:New York, NY" or "STATE:California, CA"
-          const stateString = city.substring(6); // Remove "STATE:" prefix
+          const stateString = city.substring(6);
           const parts = stateString.split(", ");
           cityName = parts[0];
           stateCode = parts[1];
           isStateFilter = true;
         } else {
-          // Regular city/state detection logic
           const US_STATES = {
             "California": "CA",
             "Florida": "FL",
@@ -207,7 +185,6 @@ app.get("/api/events", async (req, res) => {
           cityName = cityParts[0];
           stateCode = cityParts[1];
           
-          // Check if it matches a clear state (automatically detect)
           if (cityParts.length === 2 && stateCode && stateCode.length === 2) {
             if (US_STATES[cityName] === stateCode) {
               isStateFilter = true;
@@ -216,11 +193,8 @@ app.get("/api/events", async (req, res) => {
         }
         
         if (isStateFilter) {
-          // State-based filter: match all cities in that state using regex
-          console.log(`🏛️ State filter: ${cityName} (${stateCode}) - showing all cities`);
           query.city = { $regex: `, ${stateCode}$` };
         } else {
-          // Regular city filter - exact match
           const validCities = await Event.distinct("city", {
             city: { $ne: null, $ne: "" },
           });
@@ -234,7 +208,6 @@ app.get("/api/events", async (req, res) => {
             };
           }
 
-          console.log(`🏙️ City filter: ${city}`);
           query.city = city;
         }
       }
@@ -243,19 +216,16 @@ app.get("/api/events", async (req, res) => {
         query.category = category;
       }
 
-      // Subcategory filtering
       if (subcategory && subcategory !== "all") {
         query.subcategory = subcategory;
       }
 
-      // Date range filtering
       if (dateRange && dateRange !== "all") {
         const { startDate: calcStart, endDate: calcEnd } =
           calculateDateRange(dateRange);
         if (calcStart) query.date = { $gte: new Date(calcStart) };
         if (calcEnd) query.date = { ...query.date, $lte: new Date(calcEnd) };
       } else if (startDate || endDate) {
-        // Manual date range (backward compatibility)
         if (startDate) {
           query.date = { $gte: new Date(startDate) };
         }
@@ -277,18 +247,14 @@ app.get("/api/events", async (req, res) => {
         query.is_featured = true;
       }
 
-      // Direct MongoDB query without hints
       const events = await Event.find(query)
         .sort({ is_featured: -1, date: 1, created_at: -1 })
         .lean();
 
       const formattedEvents = events.map(toPublicId);
-
-      // NO CACHE: Return fresh data directly
       res.json(formattedEvents);
     })().catch((error) => {
       if (error.status) {
-        // Validation error
         res.status(error.status).json({
           error: error.error,
           message: error.message,
@@ -306,7 +272,6 @@ app.get("/api/events", async (req, res) => {
   }
 });
 
-// Get all cities for dropdown
 app.get("/api/cities", async (req, res) => {
   try {
     const cities = await Event.distinct("city", {
@@ -319,7 +284,6 @@ app.get("/api/cities", async (req, res) => {
   }
 });
 
-// Get all categories for dropdown
 app.get("/api/categories", async (req, res) => {
   try {
     const categories = await Event.distinct("category", {
@@ -332,7 +296,6 @@ app.get("/api/categories", async (req, res) => {
   }
 });
 
-// Get all subcategories for dropdown (optionally filtered by category)
 app.get("/api/subcategories", async (req, res) => {
   try {
     const { category } = req.query;
@@ -354,7 +317,6 @@ app.get("/api/subcategories", async (req, res) => {
 });
 
 
-// Single event by id
 app.get("/api/events/:id", async (req, res) => {
   try {
     const id = req.params.id;
@@ -371,7 +333,6 @@ app.get("/api/events/:id", async (req, res) => {
   }
 });
 
-// List tickets of one event
 app.get("/api/events/:id/tickets", async (req, res) => {
   try {
     const id = req.params.id;
@@ -424,7 +385,6 @@ app.post("/api/events", authenticateToken, async (req, res) => {
       is_featured: is_featured || false,
     };
 
-    // Add location if provided
     if (location && location.lat !== undefined && location.lng !== undefined) {
       eventData.location = {
         lat: location.lat,
@@ -435,9 +395,6 @@ app.post("/api/events", authenticateToken, async (req, res) => {
     const event = new Event(eventData);
 
     await event.save();
-
-    // No cache to invalidate - direct MongoDB queries
-
     res.status(201).json(toPublicId(event));
   } catch (e) {
     console.error(e);
@@ -478,7 +435,6 @@ app.put("/api/events/:id", authenticateToken, async (req, res) => {
       updated_at: new Date(),
     };
 
-    // Add location if provided
     if (location && location.lat !== undefined && location.lng !== undefined) {
       updateData.location = {
         lat: location.lat,
@@ -496,8 +452,6 @@ app.put("/api/events/:id", authenticateToken, async (req, res) => {
       return res.status(404).json(null);
     }
 
-    // No cache to invalidate - direct MongoDB queries
-
     res.json({
       ...event,
       id: event._id.toString(),
@@ -513,20 +467,11 @@ app.delete("/api/events/:id", authenticateToken, async (req, res) => {
   try {
     const id = req.params.id;
 
-    // Delete all tickets for this event
     const tickets = await Ticket.find({ event_id: id });
     const ticketIds = tickets.map((t) => t._id);
-
-    // Delete all purchases for these tickets
     await Purchase.deleteMany({ ticket_id: { $in: ticketIds } });
-
-    // Delete all tickets
     await Ticket.deleteMany({ event_id: id });
-
-    // Delete the event
     await Event.findByIdAndDelete(id);
-
-    // No cache to invalidate - direct MongoDB queries
 
     res.json({ ok: true });
   } catch (e) {
@@ -535,14 +480,11 @@ app.delete("/api/events/:id", authenticateToken, async (req, res) => {
   }
 });
 
-// Danger: remove all events+tickets+purchases (dev/cleanup)
 app.post("/api/events/cleanup", authenticateToken, async (req, res) => {
   try {
     await Purchase.deleteMany({});
     await Ticket.deleteMany({});
     await Event.deleteMany({});
-
-    // No cache to invalidate - direct MongoDB queries
 
     res.json({ ok: true });
   } catch (e) {
@@ -551,7 +493,6 @@ app.post("/api/events/cleanup", authenticateToken, async (req, res) => {
   }
 });
 
-// Tickets
 app.get("/api/tickets", async (req, res) => {
   try {
     const tickets = await Ticket.find()
@@ -615,7 +556,6 @@ app.post("/api/tickets", authenticateToken, async (req, res) => {
           Number(quantity_total || 0)
         );
         await tx.wait();
-        console.log(`On-chain ticket set: id=${ticket._id}`);
       } else {
         console.warn(
           "On-chain sync skipped: missing CONTRACT_ADDRESS/PRIVATE_KEY/BLOCKCHAIN_RPC_URL"
@@ -675,10 +615,7 @@ app.delete("/api/tickets/:id", authenticateToken, async (req, res) => {
   try {
     const id = req.params.id;
 
-    // Delete all purchases for this ticket
     await Purchase.deleteMany({ ticket_id: id });
-
-    // Delete the ticket
     await Ticket.findByIdAndDelete(id);
 
     res.json({ ok: true });
@@ -689,7 +626,6 @@ app.delete("/api/tickets/:id", authenticateToken, async (req, res) => {
 });
 
 
-// Purchases
 app.get("/api/purchases", async (req, res) => {
   try {
     const buyer = (req.query.buyer || "").toLowerCase();
@@ -836,7 +772,6 @@ app.post("/api/purchases", async (req, res) => {
       ids.push(purchase._id.toString());
     }
 
-    // Update ticket quantity_sold
     await Ticket.findByIdAndUpdate(ticket_id, {
       $inc: { quantity_sold: qty },
     });
@@ -848,7 +783,6 @@ app.post("/api/purchases", async (req, res) => {
   }
 });
 
-// Users - Save/Get connected wallet addresses
 app.post("/api/users/connect", async (req, res) => {
   try {
     const { wallet_address } = req.body;
@@ -859,15 +793,12 @@ app.post("/api/users/connect", async (req, res) => {
 
     const normalizedAddress = wallet_address.toLowerCase().trim();
 
-    // Check if user exists
     let user = await User.findOne({ wallet_address: normalizedAddress });
 
     if (user) {
-      // Update last_seen
       user.last_seen = new Date();
       await user.save();
     } else {
-      // Create new user
       user = await User.create({
         wallet_address: normalizedAddress,
         is_admin: false,
@@ -883,16 +814,13 @@ app.post("/api/users/connect", async (req, res) => {
   }
 });
 
-// Get all users
 app.get("/api/users", async (req, res) => {
   try {
-    console.log("GET /api/users endpoint hit");
     const users = await User.find()
       .sort({ last_seen: -1 })
       .limit(100)
       .lean();
 
-    console.log(`Found ${users.length} users`);
 
     const formatted = users.map(u => ({
       ...toPublicId(u),
@@ -907,7 +835,6 @@ app.get("/api/users", async (req, res) => {
   }
 });
 
-// Transfer - Transfer ticket ownership
 app.post("/api/transfer", async (req, res) => {
   try {
     const { purchaseId, recipient } = req.body;
@@ -918,18 +845,15 @@ app.post("/api/transfer", async (req, res) => {
 
     const normalizedRecipient = recipient.toLowerCase().trim();
 
-    // Find the purchase
     const purchase = await Purchase.findById(purchaseId);
     
     if (!purchase) {
       return res.status(404).json({ error: "purchase_not_found" });
     }
 
-    // Update buyer_address to recipient
     purchase.buyer_address = normalizedRecipient;
     await purchase.save();
 
-    // Save recipient user if not exists
     let user = await User.findOne({ wallet_address: normalizedRecipient });
     if (!user) {
       await User.create({
@@ -958,17 +882,11 @@ app.get("/", (req, res) => {
   res.json({ name: "Ticket_Dapp API", database: "MongoDB" });
 });
 
-// Start server
 async function startServer() {
   try {
-    // Connect to MongoDB
     await connectDB();
 
-    // Start Express server
     app.listen(PORT, "0.0.0.0", () => {
-      console.log(`  API listening on :${PORT}`);
-      console.log(`  Database: MongoDB`);
-      console.log(`  Health check: http://localhost:${PORT}/health`);
     });
   } catch (error) {
     console.error("Failed to start server:", error);

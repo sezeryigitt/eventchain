@@ -42,16 +42,12 @@ const ticketSchema = new mongoose.Schema({
   collection: 'tickets'
 });
 
-// Index for event lookups
 ticketSchema.index({ event_id: 1 });
-
-// Update updated_at on save
 ticketSchema.pre('save', function(next) {
   this.updated_at = new Date();
   next();
 });
 
-// Virtual for available quantity
 ticketSchema.virtual('quantity_available').get(function() {
   return this.quantity_total - this.quantity_sold;
 });

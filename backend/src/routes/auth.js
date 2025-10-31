@@ -7,8 +7,6 @@ const router = express.Router();
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "changeme";
 const JWT_SECRET = process.env.JWT_SECRET || "your_default_secret";
-
-// Hash the password once at startup for comparison
 const hashedPassword = bcrypt.hashSync(ADMIN_PASSWORD, 10);
 
 router.post("/login", (req, res) => {

@@ -14,14 +14,12 @@ let isConnected = false;
 
 async function connectDB() {
   if (isConnected) {
-    console.log('MongoDB already connected');
     return;
   }
 
   let lastError;
   for (const uri of CANDIDATE_URIS) {
     try {
-      console.log(`🔌 MongoDB bağlanıyor: ${uri}`);
       await mongoose.connect(uri, {
         maxPoolSize: 10,
         minPoolSize: 2,
@@ -31,8 +29,6 @@ async function connectDB() {
         family: 4
       });
       isConnected = true;
-      console.log('✅ MongoDB connected successfully');
-      console.log(`📦 Database: ${mongoose.connection.name}`);
       return;
     } catch (err) {
       lastError = err;
@@ -40,7 +36,6 @@ async function connectDB() {
     }
   }
   
-  // All connection attempts failed - provide helpful error message
   console.error('\n' + '='.repeat(60));
   console.error('❌ MongoDB Bağlantı Hatası - Tüm denemeler başarısız');
   console.error('='.repeat(60));
@@ -67,7 +62,6 @@ async function connectDB() {
   throw lastError;
 }
 
-// Connection event handlers
 mongoose.connection.on('error', (err) => {
   console.error('MongoDB connection error:', err);
   isConnected = false;
@@ -80,7 +74,6 @@ mongoose.connection.on('disconnected', () => {
 });
 
 mongoose.connection.on('reconnected', () => {
-  console.log('MongoDB reconnected');
   isConnected = true;
 });
 
