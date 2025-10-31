@@ -2,8 +2,6 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const { connectDB } = require("./src/db-mongo");
-const { authenticateToken } = require("./src/middleware/auth");
-const authRoutes = require("./src/routes/auth");
 const QRCode = require("qrcode");
 const { ethers } = require("ethers");
 const { toPublicId } = require("./src/utils/format");
@@ -29,11 +27,8 @@ app.use(
 
 app.use(express.json());
 
-app.use("/api/auth", authRoutes);
-
 const PORT = process.env.PORT || 4001;
 const clean = (v) => (v || "").trim();
-const ADMIN_WALLET = clean(process.env.ADMIN_WALLET).toLowerCase();
 const BLOCKCHAIN_RPC_URL = clean(process.env.BLOCKCHAIN_RPC_URL);
 const CONTRACT_ADDRESS = clean(
   process.env.CONTRACT_ADDRESS || process.env.VITE_CONTRACT_ADDRESS
@@ -53,7 +48,6 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 
 app.get("/api/config", (req, res) => {
   res.json({
-    ADMIN_WALLET: ADMIN_WALLET || null,
     CONTRACT_ADDRESS: CONTRACT_ADDRESS || null,
   });
 });
@@ -77,14 +71,6 @@ app.get("/api/test-state", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-
-const POPULAR_CITIES = [
-  "New York",
-  "Los Angeles",
-  "Chicago",
-  "Houston",
-  "Miami",
-];
 
 // Helper function to calculate date range based on filter
 function calculateDateRange(range) {
@@ -354,145 +340,6 @@ app.get("/api/events/:id/tickets", async (req, res) => {
   }
 });
 
-app.post("/api/events", authenticateToken, async (req, res) => {
-  try {
-    const {
-      title,
-      description,
-      date,
-      venue,
-      city,
-      category,
-      min_price,
-      max_price,
-      ticket_price,
-      ticket_image_url,
-      is_featured,
-      location,
-    } = req.body || {};
-
-    const eventData = {
-      title,
-      description,
-      date,
-      venue,
-      city,
-      category,
-      min_price: min_price || 0,
-      max_price: max_price || 0,
-      ticket_price,
-      ticket_image_url,
-      is_featured: is_featured || false,
-    };
-
-    if (location && location.lat !== undefined && location.lng !== undefined) {
-      eventData.location = {
-        lat: location.lat,
-        lng: location.lng,
-      };
-    }
-
-    const event = new Event(eventData);
-
-    await event.save();
-    res.status(201).json(toPublicId(event));
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "event_create_failed" });
-  }
-});
-
-app.put("/api/events/:id", authenticateToken, async (req, res) => {
-  try {
-    const id = req.params.id;
-    const {
-      title,
-      description,
-      date,
-      venue,
-      city,
-      category,
-      min_price,
-      max_price,
-      ticket_price,
-      ticket_image_url,
-      is_featured,
-      location,
-    } = req.body || {};
-
-    const updateData = {
-      title,
-      description,
-      date,
-      venue,
-      city,
-      category,
-      min_price: min_price || 0,
-      max_price: max_price || 0,
-      ticket_price,
-      ticket_image_url,
-      is_featured: is_featured || false,
-      updated_at: new Date(),
-    };
-
-    if (location && location.lat !== undefined && location.lng !== undefined) {
-      updateData.location = {
-        lat: location.lat,
-        lng: location.lng,
-      };
-    }
-
-    const event = await Event.findByIdAndUpdate(
-      id,
-      updateData,
-      { new: true }
-    ).lean();
-
-    if (!event) {
-      return res.status(404).json(null);
-    }
-
-    res.json({
-      ...event,
-      id: event._id.toString(),
-      _id: undefined,
-    });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "event_update_failed" });
-  }
-});
-
-app.delete("/api/events/:id", authenticateToken, async (req, res) => {
-  try {
-    const id = req.params.id;
-
-    const tickets = await Ticket.find({ event_id: id });
-    const ticketIds = tickets.map((t) => t._id);
-    await Purchase.deleteMany({ ticket_id: { $in: ticketIds } });
-    await Ticket.deleteMany({ event_id: id });
-    await Event.findByIdAndDelete(id);
-
-    res.json({ ok: true });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "event_delete_failed" });
-  }
-});
-
-app.post("/api/events/cleanup", authenticateToken, async (req, res) => {
-  try {
-    await Purchase.deleteMany({});
-    await Ticket.deleteMany({});
-    await Event.deleteMany({});
-
-    res.json({ ok: true });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "events_cleanup_failed" });
-  }
-});
-
 app.get("/api/tickets", async (req, res) => {
   try {
     const tickets = await Ticket.find()
@@ -516,115 +363,6 @@ app.get("/api/tickets", async (req, res) => {
     res.status(500).json({ error: "tickets_list_failed" });
   }
 });
-
-app.post("/api/tickets", authenticateToken, async (req, res) => {
-  try {
-    const { event_id, name, description, quantity_total, price_eth } =
-      req.body || {};
-
-    if (!event_id) return res.status(400).json({ error: "missing_event_id" });
-    if (!quantity_total || Number(quantity_total) <= 0)
-      return res.status(400).json({ error: "invalid_quantity" });
-    if (!price_eth || Number(price_eth) <= 0)
-      return res.status(400).json({ error: "invalid_price" });
-
-    const ticket = new Ticket({
-      event_id,
-      name,
-      description,
-      quantity_total,
-      price_eth,
-    });
-
-    await ticket.save();
-
-    // Try to sync on-chain ticket mapping (best-effort)
-    try {
-      if (BLOCKCHAIN_RPC_URL && CONTRACT_ADDRESS && PRIVATE_KEY) {
-        const provider = new ethers.JsonRpcProvider(BLOCKCHAIN_RPC_URL);
-        const wallet = new ethers.Wallet(PRIVATE_KEY, provider);
-        const abi = [
-          "function setTicket(uint256 id, uint256 priceWei, uint256 quantityTotal)",
-        ];
-        const contract = new ethers.Contract(CONTRACT_ADDRESS, abi, wallet);
-        const priceWei = ethers.parseEther(String(price_eth || 0));
-        // Use MongoDB ObjectId as string for blockchain
-        const ticketIdNum = parseInt(ticket._id.toString().slice(-8), 16);
-        const tx = await contract.setTicket(
-          ticketIdNum,
-          priceWei,
-          Number(quantity_total || 0)
-        );
-        await tx.wait();
-      } else {
-        console.warn(
-          "On-chain sync skipped: missing CONTRACT_ADDRESS/PRIVATE_KEY/BLOCKCHAIN_RPC_URL"
-        );
-      }
-    } catch (chainErr) {
-      console.warn("On-chain setTicket failed:", chainErr?.message || chainErr);
-    }
-
-    res.status(201).json({
-      ...toPublicId(ticket),
-      event_id: ticket.event_id.toString(),
-    });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "ticket_create_failed" });
-  }
-});
-
-app.put("/api/tickets/:id", authenticateToken, async (req, res) => {
-  try {
-    const id = req.params.id;
-    const { name, description, quantity_total, price_eth } = req.body || {};
-
-    if (quantity_total != null && Number(quantity_total) < 0)
-      return res.status(400).json({ error: "invalid_quantity" });
-    if (price_eth != null && Number(price_eth) < 0)
-      return res.status(400).json({ error: "invalid_price" });
-
-    const updateData = {};
-    if (name !== undefined) updateData.name = name;
-    if (description !== undefined) updateData.description = description;
-    if (quantity_total !== undefined)
-      updateData.quantity_total = quantity_total;
-    if (price_eth !== undefined) updateData.price_eth = price_eth;
-    updateData.updated_at = new Date();
-
-    const ticket = await Ticket.findByIdAndUpdate(id, updateData, {
-      new: true,
-    }).lean();
-
-    if (!ticket) {
-      return res.status(404).json(null);
-    }
-
-    res.json({
-      ...toPublicId(ticket),
-      event_id: ticket.event_id.toString(),
-    });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "ticket_update_failed" });
-  }
-});
-
-app.delete("/api/tickets/:id", authenticateToken, async (req, res) => {
-  try {
-    const id = req.params.id;
-
-    await Purchase.deleteMany({ ticket_id: id });
-    await Ticket.findByIdAndDelete(id);
-
-    res.json({ ok: true });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "ticket_delete_failed" });
-  }
-});
-
 
 app.get("/api/purchases", async (req, res) => {
   try {
@@ -801,7 +539,6 @@ app.post("/api/users/connect", async (req, res) => {
     } else {
       user = await User.create({
         wallet_address: normalizedAddress,
-        is_admin: false,
         created_at: new Date(),
         last_seen: new Date()
       });
@@ -858,7 +595,6 @@ app.post("/api/transfer", async (req, res) => {
     if (!user) {
       await User.create({
         wallet_address: normalizedRecipient,
-        is_admin: false,
         created_at: new Date(),
         last_seen: new Date()
       });

@@ -19,4 +19,4 @@ function toPublicId(doc) {
   return obj;
 }
 
-module.exports = { toPublicId, toIdString };
+module.exports = { toPublicId };
