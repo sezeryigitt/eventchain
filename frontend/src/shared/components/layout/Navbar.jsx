@@ -111,24 +111,22 @@ export default function Navbar() {
               />
             </div>
 
-            {selectedCity && (
-              <button
-                onClick={changeCity}
-                className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-green-50 to-emerald-50 hover:from-green-100 hover:to-emerald-100 border border-green-200 rounded-lg transition-all"
-                aria-label={`Change city. Currently: ${selectedCity}`}
-              >
-                <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-                  <circle cx="12" cy="9" r="2.5" fill="white"/>
-                </svg>
-                <span className="text-sm font-semibold text-green-700">
-                  {selectedCity.startsWith('STATE:') ? selectedCity.substring(6) : selectedCity}
-                </span>
-                <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            )}
+            <button
+              onClick={changeCity}
+              className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-green-50 to-emerald-50 hover:from-green-100 hover:to-emerald-100 border border-green-200 rounded-lg transition-all"
+              aria-label={selectedCity ? `Change city. Currently: ${selectedCity}` : 'Select city'}
+            >
+              <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                <circle cx="12" cy="9" r="2.5" fill="white"/>
+              </svg>
+              <span className="text-sm font-semibold text-green-700">
+                {selectedCity ? (selectedCity.startsWith('STATE:') ? selectedCity.substring(6) : selectedCity) : 'Select City'}
+              </span>
+              <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
 
             {!isConnected ? (
               <button
@@ -269,24 +267,22 @@ export default function Navbar() {
                 </div>
               </div>
 
-              {selectedCity && (
-                <button
-                  onClick={() => {
-                    changeCity();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-semibold text-sm shadow-md flex items-center gap-2 justify-center"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  <span>{selectedCity.startsWith('STATE:') ? selectedCity.substring(6) : selectedCity}</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-              )}
+              <button
+                onClick={() => {
+                  changeCity();
+                  setMobileMenuOpen(false);
+                }}
+                className="px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-semibold text-sm shadow-md flex items-center gap-2 justify-center"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>{selectedCity ? (selectedCity.startsWith('STATE:') ? selectedCity.substring(6) : selectedCity) : 'Select City'}</span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
               
               <NavLink to="/all-events" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
                 <div className="flex items-center gap-2">

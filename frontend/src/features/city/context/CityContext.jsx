@@ -1,19 +1,12 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
-import { WalletContext } from "../../wallet/context/WalletContext";
 
 export const CityContext = createContext();
 
 export function CityProvider({ children }) {
-  const { isConnected } = useContext(WalletContext);
   const [selectedCity, setSelectedCity] = useState(null);
   const [showCityModal, setShowCityModal] = useState(false);
 
   useEffect(() => {
-    if (!isConnected) {
-      setShowCityModal(false);
-      return;
-    }
-
     const savedCity = localStorage.getItem("selectedCity");
 
     const validCities = [
@@ -55,7 +48,7 @@ export function CityProvider({ children }) {
     } else {
       setSelectedCity(savedCity);
     }
-  }, [isConnected]);
+  }, []);
 
   const selectCity = (city) => {
     setSelectedCity(city);

@@ -1,19 +1,34 @@
 import { useContext } from "react";
 import { WalletContext } from '../context/WalletContext';
 
-export default function WalletConnectionModal({ show, onConnect }) {
+export default function WalletConnectionModal({ show, onClose }) {
   const { connect } = useContext(WalletContext);
 
   if (!show) return null;
 
   const handleConnect = async () => {
     await connect();
-    onConnect();
+    if (onClose) onClose();
+  };
+
+  const handleSkip = () => {
+    if (onClose) onClose();
   };
 
   return (
     <div className="fixed inset-0 bg-gradient-to-br from-gray-900/95 to-slate-900/95 z-[10000] flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative">
+        {/* Close Button */}
+        <button
+          onClick={handleSkip}
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          aria-label="Close"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        
         {/* Header */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl mb-4">
@@ -35,7 +50,7 @@ export default function WalletConnectionModal({ show, onConnect }) {
             Connect Your Wallet
           </h2>
           <p className="text-gray-600">
-            Connect your MetaMask wallet to access the EventChain platform
+            Connect your MetaMask wallet to purchase tickets, or browse events without connecting
           </p>
         </div>
 
@@ -95,6 +110,14 @@ export default function WalletConnectionModal({ show, onConnect }) {
             <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm7.5 9.5l-1.5 6-3-1.5-2 2-1-5 7.5-1.5z" />
           </svg>
           Connect MetaMask
+        </button>
+
+        {/* Skip Button */}
+        <button
+          onClick={handleSkip}
+          className="w-full mt-3 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all duration-200"
+        >
+          Browse Without Wallet
         </button>
 
         {/* Footer */}

@@ -17,19 +17,8 @@ import { CityProvider } from './features/city/context/CityContext.jsx'
 import { SearchProvider } from './features/search/context/SearchContext.jsx'
 
 function App() {
-  const [showWalletModal, setShowWalletModal] = React.useState(() => {
-    const hasConnected = localStorage.getItem('walletHasConnected');
-    return !hasConnected;
-  });
-  const [walletConnected, setWalletConnected] = React.useState(() => {
-    return localStorage.getItem('walletHasConnected') === 'true';
-  });
-
-  const handleWalletConnect = () => {
-    setWalletConnected(true);
-    setShowWalletModal(false);
-    localStorage.setItem('walletHasConnected', 'true');
-  };
+  // Wallet modal artık otomatik açılmıyor
+  const [showWalletModal, setShowWalletModal] = React.useState(false);
 
   return (
     <WalletProvider>
@@ -37,8 +26,8 @@ function App() {
         <SearchProvider>
             <BrowserRouter>
               <WalletConnectionModal 
-                show={showWalletModal && !walletConnected} 
-                onConnect={handleWalletConnect} 
+                show={showWalletModal} 
+                onClose={() => setShowWalletModal(false)} 
               />
               <CitySelectionModal />
               <Navbar />
