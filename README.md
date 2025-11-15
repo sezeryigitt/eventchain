@@ -161,7 +161,7 @@ EventChain provides:
 ## 📸 Screenshots
 
 ### 🏠 Homepage - Event Discovery
-![Homepage](./docs/screenshots/homepage.png)
+![Homepage](./docs/screenshots/homepage.jpeg)
 *Browse events with advanced filtering and search*
 
 ### 🗺️ Interactive Map View
@@ -305,13 +305,13 @@ cp contracts/.env.example contracts/.env
 PORT=4001
 MONGODB_URI=mongodb://mongodb:27017/ticketDapp
 BLOCKCHAIN_RPC_URL=https://rpc.sepolia.org
-PLATFORM_WALLET_ADDRESS=your_wallet_address
+PLATFORM_WALLET_ADDRESS=0x6a512989fDb8B27bE065313F42e4C0e20f6219a3
 ```
 
 **Frontend (.env)**
 ```env
 VITE_API_BASE_URL=http://localhost:4001
-VITE_PLATFORM_WALLET=your_wallet_address
+VITE_PLATFORM_WALLET=0x6a512989fDb8B27bE065313F42e4C0e20f6219a3
 ```
 
 #### 4. Start Services
@@ -686,7 +686,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
 ### Reporting Vulnerabilities
 
-If you discover a security vulnerability, please email security@example.com instead of using the issue tracker.
+If you discover a security vulnerability, please email sezeryigit.tr@gmail.com instead of using the issue tracker.
 
 ### Security Measures
 
