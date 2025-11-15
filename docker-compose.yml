@@ -1,4 +1,4 @@
-version: '3.9'
+﻿version: '3.9'
 
 services:
   # MongoDB Database
@@ -14,12 +14,12 @@ services:
       - ./mongo-seed:/docker-entrypoint-initdb.d/seed:ro
       - ./mongo-seed/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
     ports:
-      - '27017:27017'
+      - '27018:27017'
     restart: unless-stopped
     networks:
       - ticketapp-network
     healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/ticketDapp --quiet
+      test: echo 'db.runCommand(\"ping\").ok' | mongosh localhost:27017/ticketDapp --quiet
       interval: 10s
       timeout: 5s
       retries: 5
@@ -68,27 +68,10 @@ services:
     networks:
       - ticketapp-network
 
-  # Hardhat Blockchain Node
-  hardhat:
-    image: node:20-alpine
-    container_name: ticketdapp-hardhat
-    working_dir: /app
-    volumes:
-      - ./contracts:/app
-      - hh_node_modules:/app/node_modules
-    ports:
-      - '8545:8545'
-    command: [ "sh", "-lc", "npm install --legacy-peer-deps && npx hardhat node --hostname 0.0.0.0" ]
-    restart: unless-stopped
-    networks:
-      - ticketapp-network
-
 networks:
   ticketapp-network:
     driver: bridge
 
 volumes:
-  hh_node_modules:
-    driver: local
   frontend_node_modules:
     driver: local

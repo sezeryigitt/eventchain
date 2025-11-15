@@ -5,9 +5,10 @@ import { WalletContext } from '../../wallet/context/WalletContext'
 import { toast } from 'react-hot-toast'
 import { getCategoryIcon } from '../../../shared/utils/categoryIcons'
 import { executePurchaseFlow } from '../../tickets/utils/purchaseHelpers'
+import PurchaseSuccessModal from '../../tickets/components/PurchaseSuccessModal'
 
 const USD_ESTIMATE_RATE = 3200
-const NETWORK_NAME = 'Hardhat Testnet'
+const NETWORK_NAME = 'Sepolia Testnet'
 const NETWORK_COLOR = 'emerald'
 const ESTIMATED_GAS_FEE_ETH = 0.002
 
@@ -22,6 +23,8 @@ export default function EventDetail() {
   const [showConfirmModal, setShowConfirmModal] = React.useState(false)
   const [recentlyChangedTicket, setRecentlyChangedTicket] = React.useState(null)
   const [purchasedTicketCounts, setPurchasedTicketCounts] = React.useState({})
+  const [showSuccessModal, setShowSuccessModal] = React.useState(false)
+  const [successDetails, setSuccessDetails] = React.useState(null)
 
   React.useEffect(() => {
     loadEventData()
@@ -179,14 +182,20 @@ export default function EventDetail() {
     const selectedTickets = getSelectedTickets()
     const walletContext = { isConnected, isSepolia, connect, switchToTargetChain }
 
-    await executePurchaseFlow(
+    const result = await executePurchaseFlow(
       selectedTickets,
       getTicketQuantity,
       walletContext,
       address,
       setTicketQuantities,
-      loadEventData
+      loadEventData,
+      event?.title || 'Event'
     )
+
+    if (result.success && result.details) {
+      setSuccessDetails(result.details)
+      setShowSuccessModal(true)
+    }
   }
 
   if (loading) {
@@ -825,6 +834,15 @@ export default function EventDetail() {
 
         </div>
       </main>
+
+      {/* Purchase Success Modal */}
+      <PurchaseSuccessModal
+        isOpen={showSuccessModal}
+        onClose={() => setShowSuccessModal(false)}
+        purchaseDetails={successDetails}
+        transactionHash={successDetails?.transactionHash}
+        eventId={id}
+      />
 
       {/* Purchase Confirmation Modal */}
       {showConfirmModal && (

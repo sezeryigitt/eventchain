@@ -8,9 +8,12 @@ const {
   getSubcategories,
   testState
 } = require("./event.controller");
+const { getEventTickets } = require("../tickets/ticket.controller");
 
 // Event routes
 router.get("/", listEvents);
+// Tickets for a given event (alias for /api/tickets/event/:id)
+router.get("/:id/tickets", getEventTickets);
 router.get("/:id", getEventById);
 
 // Helper routes

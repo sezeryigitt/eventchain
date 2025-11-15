@@ -32,12 +32,9 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
   const [eventDetailsOpen, setEventDetailsOpen] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const menuRef = React.useRef(null);
-  const [selectedWallet, setSelectedWallet] = React.useState("");
   const [recipient, setRecipient] = React.useState("");
   const [transferLoading, setTransferLoading] = React.useState(false);
   const [transferError, setTransferError] = React.useState("");
-  const [savedWallets, setSavedWallets] = React.useState([]);
-  const [searchQuery, setSearchQuery] = React.useState("");
   const [showConfirmation, setShowConfirmation] = React.useState(false);
   const [pendingGift, setPendingGift] = React.useState(null);
   const [calendarOpen, setCalendarOpen] = React.useState(false);
@@ -48,22 +45,6 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
     return [...type.purchases].sort((a, b) => (a.id || 0) - (b.id || 0));
   }, [type.purchases]);
 
-  // Load users from API
-  React.useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const { data } = await client.get("/api/users");
-        setSavedWallets(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Failed to load users:", err);
-        setSavedWallets([]);
-      }
-    };
-
-    if (giftModalOpen) {
-      fetchUsers();
-    }
-  }, [giftModalOpen]);
 
   // Close menu when clicking outside
   React.useEffect(() => {
@@ -88,26 +69,6 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
     };
   }, []);
 
-  // Filter wallets based on search query
-  const filteredWallets = React.useMemo(() => {
-    if (!searchQuery.trim()) return savedWallets;
-    const query = searchQuery.toLowerCase();
-    return savedWallets.filter(
-      (w) =>
-        w.address.toLowerCase().includes(query) ||
-        w.name.toLowerCase().includes(query)
-    );
-  }, [savedWallets, searchQuery]);
-
-  // Update recipient when wallet selection changes
-  React.useEffect(() => {
-    if (selectedWallet) {
-      const user = savedWallets.find((w) => w.address === selectedWallet);
-      setRecipient(user ? user.address : selectedWallet);
-    } else {
-      setRecipient("");
-    }
-  }, [selectedWallet, savedWallets]);
 
   const copyTx = async (tx) => {
     try {
@@ -168,8 +129,6 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
       toast.success("Ticket gifted successfully!");
       setGiftModalOpen(false);
       setRecipient("");
-      setSelectedWallet("");
-      setSearchQuery("");
       setPendingGift(null);
       // Refresh the page or refetch data
       window.location.reload();
@@ -294,7 +253,7 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
                 
                 {type.purchases && type.purchases.length > 0 && type.purchases[0].transaction_hash && (
                   <a
-                    href={`https://etherscan.io/tx/${type.purchases[0].transaction_hash}`}
+                    href={`https://sepolia.etherscan.io/tx/${type.purchases[0].transaction_hash}`}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => setMenuOpen(false)}
@@ -303,7 +262,7 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
                     <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
-                    <span className="font-medium">View on Etherscan</span>
+                    <span className="font-medium">View on Sepolia Etherscan</span>
                   </a>
                 )}
               </div>
@@ -540,202 +499,24 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
         </div>
       </Modal>
 
-      {/* Gift Modal */}
-      <Modal
+      {/* Gift Modal - New Component */}
+      <TicketGiftModal
         open={giftModalOpen}
         onClose={() => {
           setGiftModalOpen(false);
           setTransferError("");
-          setSelectedWallet("");
           setRecipient("");
-          setSearchQuery("");
           setShowConfirmation(false);
           setPendingGift(null);
         }}
-        title={`Gift Ticket • ${type.name || "Ticket"}`}
-      >
-        <p className="text-sm text-gray-600 mb-4">
-          Gift this ticket to another wallet address. Select a recipient
-          from registered users.
-        </p>
-
-        {/* Wallet Selection with Search */}
-        <div className="mb-4">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Select Recipient Wallet
-          </label>
-
-          {/* Search Input */}
-          <div className="relative mb-2">
-            <input
-              type="text"
-              placeholder="Search by address or name..."
-              className="w-full border-2 border-gray-300 rounded-lg px-3 py-2 pl-10 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-all"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-
-          {/* Wallet Dropdown */}
-          <select
-            className="w-full border-2 border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-all"
-            value={selectedWallet}
-            onChange={(e) => setSelectedWallet(e.target.value)}
-            size="8"
-          >
-            <option value="" disabled>
-              -- Select a wallet address --
-            </option>
-            {filteredWallets.length > 0 ? (
-              filteredWallets.map((user, idx) => (
-                <option key={idx} value={user.address}>
-                  {user.name} - {user.address}
-                </option>
-              ))
-            ) : (
-              <option value="" disabled>
-                No wallets found
-              </option>
-            )}
-          </select>
-          <p className="text-xs text-gray-500 mt-2">
-            {filteredWallets.length} of {savedWallets.length} wallet
-            {savedWallets.length !== 1 ? "s" : ""}{" "}
-            {searchQuery ? "matching search" : "available"}
-          </p>
-        </div>
-
-        {/* Address Preview (when wallet is selected) */}
-        {selectedWallet && recipient && (
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="text-xs font-semibold text-blue-700 mb-1">
-              Selected Recipient:
-            </div>
-            <code className="text-xs font-mono text-blue-900 break-all">
-              {recipient}
-            </code>
-          </div>
-        )}
-
-        {transferError && (
-          <div className="text-red-600 text-sm mb-4 p-3 bg-red-50 rounded-lg border border-red-200 flex items-start gap-2">
-            <svg
-              className="w-5 h-5 flex-shrink-0 mt-0.5"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <span>{transferError}</span>
-          </div>
-        )}
-
-        {/* Ticket List */}
-        <div className="space-y-2 mb-4">
-          <div className="text-sm font-semibold text-gray-700 mb-2">
-            Select Ticket to Gift:
-          </div>
-          {type.purchases.map((p) => (
-            <div
-              key={p.id}
-              className="flex items-center justify-between rounded-lg border-2 border-gray-200 px-4 py-3 hover:border-purple-300 transition-colors bg-white"
-            >
-              <div className="flex items-center gap-3">
-                <div className="text-sm font-semibold bg-purple-100 text-purple-700 px-2.5 py-1 rounded">
-                  #{ordinals && ordinals.get(p.id) ? ordinals.get(p.id) : p.id}
-                </div>
-                <div className="text-sm text-gray-700">
-                  {type.name || "Ticket"}
-                </div>
-              </div>
-              <button
-                className="text-sm px-4 py-2 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-purple-600 text-white hover:bg-purple-700 disabled:hover:bg-purple-600 shadow-sm hover:shadow-md flex items-center gap-2"
-                disabled={transferLoading || !recipient || !recipient.trim()}
-                onClick={() => handleGiftClick(p.id)}
-              >
-                {transferLoading ? (
-                  <span className="flex items-center gap-2">
-                    <svg
-                      className="animate-spin h-4 w-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                    Gifting...
-                  </span>
-                ) : (
-                  <>
-                    <GiftIcon className="w-4 h-4" />
-                    Gift
-                  </>
-                )}
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {/* Info Box */}
-        <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
-          <div className="flex items-start gap-2">
-            <GiftIcon className="text-purple-600 flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-purple-800">
-              <strong>Gift Your Ticket:</strong> This will transfer all rights
-              of the ticket to the recipient address. This action cannot be
-              undone.
-            </div>
-          </div>
-        </div>
-      </Modal>
+        type={type}
+        recipient={recipient}
+        setRecipient={setRecipient}
+        transferError={transferError}
+        transferLoading={transferLoading}
+        handleGiftClick={handleGiftClick}
+        ordinals={ordinals}
+      />
 
       {/* Confirmation Modal */}
       {showConfirmation && (

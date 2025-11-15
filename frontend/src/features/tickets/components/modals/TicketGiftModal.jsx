@@ -9,92 +9,66 @@ export default function TicketGiftModal({
   open,
   onClose,
   type,
-  searchQuery,
-  setSearchQuery,
-  selectedWallet,
-  setSelectedWallet,
-  filteredWallets,
-  savedWallets,
   recipient,
+  setRecipient,
   transferError,
   transferLoading,
   handleGiftClick,
   ordinals
 }) {
+  const [localRecipient, setLocalRecipient] = React.useState(recipient || '');
+
+  React.useEffect(() => {
+    if (open) {
+      setLocalRecipient(recipient || '');
+    }
+  }, [open, recipient]);
+
+  const handleRecipientChange = (e) => {
+    const value = e.target.value;
+    setLocalRecipient(value);
+    if (setRecipient) {
+      setRecipient(value);
+    }
+  };
+
+  const isValidAddress = localRecipient && localRecipient.startsWith('0x') && localRecipient.length === 42;
+
   return (
     <Modal open={open} onClose={onClose} title="Gift Ticket">
       <div className="space-y-4">
-        {/* Search Wallet */}
-        <div className="relative">
+        {/* Recipient Address Input */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Recipient Wallet Address
+          </label>
           <input
             type="text"
-            placeholder="Search wallet name or address..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full border-2 border-gray-300 rounded-lg px-4 py-2.5 pr-10 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+            placeholder="0x..."
+            value={localRecipient}
+            onChange={handleRecipientChange}
+            className="w-full border-2 border-gray-300 rounded-lg px-4 py-2.5 text-sm font-mono focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all"
           />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-              aria-label="Clear search"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
+          {localRecipient && (
+            <div className="mt-2 flex items-center gap-2 text-xs">
+              {isValidAddress ? (
+                <>
+                  <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-green-600 font-medium">Valid Ethereum address</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-amber-600 font-medium">Invalid address format</span>
+                </>
+              )}
+            </div>
           )}
         </div>
-
-        {/* Wallet Dropdown */}
-        <select
-          className="w-full border-2 border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-all"
-          value={selectedWallet}
-          onChange={(e) => setSelectedWallet(e.target.value)}
-          size="8"
-        >
-          <option value="" disabled>
-            -- Select a wallet address --
-          </option>
-          {filteredWallets.length > 0 ? (
-            filteredWallets.map((user, idx) => (
-              <option key={idx} value={user.address}>
-                {user.name} - {user.address}
-              </option>
-            ))
-          ) : (
-            <option value="" disabled>
-              No wallets found
-            </option>
-          )}
-        </select>
-        <p className="text-xs text-gray-500 mt-2">
-          {filteredWallets.length} of {savedWallets.length} wallet
-          {savedWallets.length !== 1 ? "s" : ""}{" "}
-          {searchQuery ? "matching search" : "available"}
-        </p>
-
-        {/* Address Preview (when wallet is selected) */}
-        {selectedWallet && recipient && (
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="text-xs font-semibold text-blue-700 mb-1">
-              Selected Recipient:
-            </div>
-            <code className="text-xs font-mono text-blue-900 break-all">
-              {recipient}
-            </code>
-          </div>
-        )}
 
         {transferError && (
           <div className="text-red-600 text-sm mb-4 p-3 bg-red-50 rounded-lg border border-red-200 flex items-start gap-2">

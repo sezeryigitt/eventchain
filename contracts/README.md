@@ -1,81 +1,66 @@
-# TicketDapp Smart Contracts
+## Foundry
 
-A decentralized application for managing and selling event tickets on the blockchain.
+**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
 
-## Project Structure
+Foundry consists of:
 
-```
-contracts/
-├── contracts/          # Solidity smart contracts
-│   ├── Ticket.sol         # Simple ticket contract
-│   └── TicketDapp.sol     # Main ticket management contract
-├── scripts/            # Deployment and interaction scripts
-│   ├── deploy.js          # Deployment script
-│   └── setTicket.js       # Script to configure tickets
-├── test/               # Test files
-│   └── ticket.test.js     # Contract tests
-├── .env                # Environment variables (not in git)
-├── .gitignore          # Git ignore rules
-├── .dockerignore       # Docker ignore rules
-├── Dockerfile          # Docker configuration
-├── hardhat.config.js   # Hardhat configuration
-├── package.json        # Node.js dependencies
-└── README.md           # This file
+- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
+- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
+- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
+- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
 
-# Generated directories (gitignored):
-├── artifacts/          # Compiled contract artifacts
-├── cache/              # Hardhat cache
-└── node_modules/       # Node.js dependencies
+## Documentation
+
+https://book.getfoundry.sh/
+
+## Usage
+
+### Build
+
+```shell
+$ forge build
 ```
 
-## Contracts
+### Test
 
-### TicketDapp.sol
-Main contract for ticket management with the following features:
-- Create and configure ticket types
-- Purchase single or multiple tickets
-- Owner-only administrative functions
-- Event emission for purchases
+```shell
+$ forge test
+```
 
-### Ticket.sol
-A minimal ticket contract implementation (likely for testing purposes).
+### Format
 
-## Setup
+```shell
+$ forge fmt
+```
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+### Gas Snapshots
 
-2. Configure environment variables:
-   - Copy `.env.example` to `.env` (if available)
-   - Set required variables (e.g., `HARDHAT_URL`)
+```shell
+$ forge snapshot
+```
 
-3. Compile contracts:
-   ```bash
-   npx hardhat compile
-   ```
+### Anvil
 
-4. Run tests:
-   ```bash
-   npx hardhat test
-   ```
+```shell
+$ anvil
+```
 
-5. Deploy contracts:
-   ```bash
-   npx hardhat run scripts/deploy.js --network localhost
-   ```
+### Deploy
 
-## Development
+```shell
+$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
+```
 
-- **Compile**: `npx hardhat compile`
-- **Test**: `npx hardhat test`
-- **Clean**: `npx hardhat clean`
-- **Node**: `npx hardhat node`
+### Cast
 
-## Network Configuration
+```shell
+$ cast <subcommand>
+```
 
-The project is configured to work with:
-- **localhost**: Local Hardhat node (default: http://127.0.0.1:8545)
+### Help
 
-Configure additional networks in `hardhat.config.js`.
+```shell
+$ forge --help
+$ anvil --help
+$ cast --help
+```

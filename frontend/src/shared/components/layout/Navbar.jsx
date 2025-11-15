@@ -155,7 +155,7 @@ export default function Navbar() {
                   </div>
                   <div className="flex items-center gap-1 px-2 py-1 bg-white rounded-md border border-gray-200">
                     <div className={`w-2 h-2 rounded-full ${isSepolia ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
-                    <span className="text-xs font-medium text-gray-700">{isSepolia ? 'Hardhat' : 'Wrong Network'}</span>
+                    <span className="text-xs font-medium text-gray-700">{isSepolia ? 'Sepolia' : 'Wrong Network'}</span>
                   </div>
                   <svg className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -189,7 +189,7 @@ export default function Navbar() {
                         </svg>
                         <div>
                           <p className="text-sm font-medium text-gray-900">Switch Network</p>
-                          <p className="text-xs text-gray-500">Change to Hardhat Local</p>
+                          <p className="text-xs text-gray-500">Change to Sepolia Testnet</p>
                         </div>
                       </button>
                     )}

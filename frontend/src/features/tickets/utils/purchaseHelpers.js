@@ -32,21 +32,7 @@ export const validatePurchase = (isConnected, isSepolia, connect, switchToTarget
 }
 
 /**
- * Convert ticket ID to blockchain ID
- * @param {Object} ticket - Ticket object
- * @returns {BigInt} Blockchain ticket ID
- */
-export const getBlockchainTicketId = (ticket) => {
-  if (ticket.blockchain_id) {
-    return BigInt(ticket.blockchain_id)
-  }
-  
-  const hexId = ticket.id.toString()
-  return BigInt('0x' + hexId)
-}
-
-/**
- * Process blockchain transaction for ticket purchase
+ * Process payment transaction for ticket purchase
  * @param {Object} ticket - Ticket object
  * @param {number} quantity - Number of tickets
  * @returns {Promise<Object>} Transaction result { success: boolean, tx: Object, error: string }
@@ -60,29 +46,29 @@ export const processBlockchainTransaction = async (ticket, quantity) => {
     const provider = new ethers.BrowserProvider(window.ethereum)
     const signer = await provider.getSigner()
     
-    const contractAddress = import.meta.env.VITE_CONTRACT_ADDRESS
-    if (!contractAddress) {
-      throw new Error('Contract not configured')
-    }
-
-    const abi = ['function buy(uint256 id) payable']
-    const contract = new ethers.Contract(contractAddress, abi, signer)
+    // Platform wallet address (receives payments)
+    const platformWallet = import.meta.env.VITE_PLATFORM_WALLET || '0xbDA5747bFD65F08deb54cb465eB87D40e51B197E'
     
     const priceWei = ethers.parseEther(String(ticket.price_eth || 0))
     const totalPrice = priceWei * BigInt(quantity)
-    const ticketBlockchainId = getBlockchainTicketId(ticket)
     
-    toast.loading('Processing transaction...')
-    const tx = await contract.buy(ticketBlockchainId, { value: totalPrice })
+    toast.loading('Processing payment...')
+    
+    // Simple ETH transfer to platform wallet
+    const tx = await signer.sendTransaction({
+      to: platformWallet,
+      value: totalPrice
+    })
+    
     await tx.wait()
     
     return { success: true, tx, error: null }
   } catch (error) {
-    console.error('Blockchain transaction error:', error)
+    console.error('Payment transaction error:', error)
     return { 
       success: false, 
       tx: null, 
-      error: error?.message || 'Transaction failed' 
+      error: error?.message || 'Payment failed' 
     }
   }
 }
@@ -145,12 +131,14 @@ export const handlePurchaseError = (error, errorType = 'unknown') => {
  * Complete purchase success flow
  * @param {Function} setTicketQuantities - State setter for ticket quantities
  * @param {Function} loadEventData - Function to reload event data
+ * @param {Object} purchaseData - Purchase data for modal display
+ * @returns {Object} Purchase details
  */
-export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData) => {
+export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData, purchaseData = {}) => {
   toast.dismiss()
-  toast.success('Tickets purchased successfully! 🎉')
   setTicketQuantities({})
   await loadEventData()
+  return purchaseData
 }
 
 /**
@@ -161,7 +149,8 @@ export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData) 
  * @param {string} address - Buyer wallet address
  * @param {Function} setTicketQuantities - State setter for ticket quantities
  * @param {Function} loadEventData - Function to reload event data
- * @returns {Promise<boolean>} Success status
+ * @param {string} eventTitle - Event title for success modal
+ * @returns {Promise<Object>} Purchase result { success, details }
  */
 export const executePurchaseFlow = async (
   selectedTickets,
@@ -169,24 +158,33 @@ export const executePurchaseFlow = async (
   walletContext,
   address,
   setTicketQuantities,
-  loadEventData
+  loadEventData,
+  eventTitle = ''
 ) => {
   const { isConnected, isSepolia, connect, switchToTargetChain } = walletContext
 
   const validation = validatePurchase(isConnected, isSepolia, connect, switchToTargetChain)
   if (!validation.isValid) {
-    return false
+    return { success: false }
   }
 
   try {
+    let totalTickets = 0
+    let totalAmount = 0
+    let lastTxHash = ''
+
     for (const ticket of selectedTickets) {
       const quantity = getTicketQuantity(ticket.id)
+      totalTickets += quantity
+      totalAmount += parseFloat(ticket.price_eth || 0) * quantity
       
       const txResult = await processBlockchainTransaction(ticket, quantity)
       if (!txResult.success) {
         handlePurchaseError(txResult.error)
-        return false
+        return { success: false }
       }
+
+      lastTxHash = txResult.tx.hash
 
       const recordResult = await recordPurchaseInBackend(
         ticket.id,
@@ -202,14 +200,21 @@ export const executePurchaseFlow = async (
           await loadEventData()
         }
         
-        return false
+        return { success: false }
       }
     }
 
-    await handlePurchaseSuccess(setTicketQuantities, loadEventData)
-    return true
+    const purchaseData = {
+      totalTickets,
+      totalAmount: totalAmount.toFixed(4),
+      eventTitle,
+      transactionHash: lastTxHash
+    }
+
+    await handlePurchaseSuccess(setTicketQuantities, loadEventData, purchaseData)
+    return { success: true, details: purchaseData }
   } catch (error) {
     handlePurchaseError(error?.message || 'Purchase failed')
-    return false
+    return { success: false }
   }
 }

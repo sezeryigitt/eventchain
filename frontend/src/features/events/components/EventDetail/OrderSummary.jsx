@@ -1,7 +1,7 @@
 import React from 'react';
 
 const USD_ESTIMATE_RATE = 3200;
-const NETWORK_NAME = 'Hardhat Testnet';
+const NETWORK_NAME = 'Sepolia Testnet';
 
 /**
  * Order Summary Component

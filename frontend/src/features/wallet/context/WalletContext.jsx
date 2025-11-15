@@ -3,7 +3,7 @@ import { toast } from 'react-hot-toast'
 import { ethers } from 'ethers'
 import client from '../../../api/client'
 
-const TARGET_CHAIN_ID = 31337 // Hardhat local
+const TARGET_CHAIN_ID = 11155111 // Sepolia Testnet
 
 export const WalletContext = React.createContext({
   address: null,
@@ -22,13 +22,13 @@ export function WalletProvider({ children }) {
   const isConnected = !!address
   const isSepolia = chainId === TARGET_CHAIN_ID
 
-  // Hardhat local network params (31337)
+// Sepolia network params (11155111)
   const TARGET_CHAIN_PARAMS = {
-    chainId: '0x7A69', // 31337
-    chainName: 'Hardhat Local',
-    nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-    rpcUrls: ['http://127.0.0.1:8545'],
-    blockExplorerUrls: [],
+    chainId: '0xaa36a7', // 11155111
+    chainName: 'Sepolia Testnet',
+    nativeCurrency: { name: 'Sepolia ETH', symbol: 'ETH', decimals: 18 },
+    rpcUrls: ['https://rpc.sepolia.org'],
+    blockExplorerUrls: ['https://sepolia.etherscan.io'],
   }
 
   const getProvider = React.useCallback(() => {
@@ -74,7 +74,7 @@ export function WalletProvider({ children }) {
       }
       
       if (Number(network.chainId) !== TARGET_CHAIN_ID) {
-        toast.error('Wrong network. Please switch to Hardhat Local Network.')
+toast.error('Wrong network. Please switch to Sepolia Testnet.')
       } else {
         toast.success('Wallet connected')
       }
@@ -92,7 +92,7 @@ export function WalletProvider({ children }) {
     if (!provider) return
     try {
       await provider.send('wallet_switchEthereumChain', [{ chainId: TARGET_CHAIN_PARAMS.chainId }])
-      toast.success('Switched to Hardhat Local')
+toast.success('Switched to Sepolia')
       const network = await provider.getNetwork()
       setChainId(Number(network.chainId))
     } catch (err) {
@@ -100,7 +100,7 @@ export function WalletProvider({ children }) {
       if (err && (err.code === 4902 || err?.message?.includes('Unrecognized chain ID'))) {
         try {
           await provider.send('wallet_addEthereumChain', [TARGET_CHAIN_PARAMS])
-          toast.success('Hardhat Local added. Switching...')
+toast.success('Sepolia added. Switching...')
           await provider.send('wallet_switchEthereumChain', [{ chainId: TARGET_CHAIN_PARAMS.chainId }])
           const network = await provider.getNetwork()
           setChainId(Number(network.chainId))
@@ -123,7 +123,7 @@ export function WalletProvider({ children }) {
         const parsed = typeof cid === 'string' ? parseInt(cid, 16) : Number(cid)
         setChainId(parsed)
         if (parsed !== TARGET_CHAIN_ID) {
-          toast.error('Wrong network. Switch to Hardhat Local Network to proceed.')
+toast.error('Wrong network. Please switch to Sepolia Testnet to proceed.')
         }
       }
       window.ethereum.on('accountsChanged', handlerAccounts)

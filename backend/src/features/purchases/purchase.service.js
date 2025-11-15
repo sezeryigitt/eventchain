@@ -1,6 +1,7 @@
 const { ethers } = require("ethers");
 const Ticket = require("../tickets/ticket.model");
 const Purchase = require("./purchase.model");
+const PurchaseLog = require("./purchase-log.model");
 
 /**
  * Check if buyer has reached the maximum ticket limit
@@ -144,24 +145,88 @@ async function updateTicketQuantity(ticketId, quantity) {
 }
 
 /**
+ * Log purchase attempt
+ * @param {Object} logData - Log data
+ * @returns {Object} - Created log
+ */
+async function logPurchaseAttempt(logData) {
+  try {
+    console.log('📝 Creating purchase log:', {
+      status: logData.status,
+      buyer: logData.buyer_address?.slice(0, 10) + '...',
+      ticket: logData.ticket_name,
+      event: logData.event_title
+    });
+    const log = new PurchaseLog(logData);
+    await log.save();
+    console.log('✅ Purchase log saved:', log._id);
+    return log;
+  } catch (error) {
+    console.error('❌ Failed to create purchase log:', error.message || error);
+    return null;
+  }
+}
+
+/**
  * Process complete purchase transaction
  * @param {Object} purchaseData - Complete purchase data
  * @param {Object} config - Configuration (RPC URL, contract address)
+ * @param {Object} metadata - Request metadata (IP, user agent)
  * @returns {Object} - { ids, verified }
  */
-async function processPurchase(purchaseData, config) {
+async function processPurchase(purchaseData, config, metadata = {}) {
   const { ticket_id, buyer_address, transaction_hash, quantity } = purchaseData;
   const qty = Math.max(1, Math.min(5, Number(quantity || 1)));
 
-  // Get ticket
-  const ticket = await Ticket.findById(ticket_id);
+  // Get ticket with event details
+  const ticket = await Ticket.findById(ticket_id).populate('event_id');
   if (!ticket) {
+    // Log failed attempt
+    await logPurchaseAttempt({
+      ticket_id,
+      buyer_address: buyer_address.toLowerCase(),
+      transaction_hash,
+      quantity: qty,
+      status: 'failed',
+      error_code: 'ticket_not_found',
+      error_message: 'Ticket not found',
+      amount_eth: 0,
+      platform_wallet: config.contractAddress?.toLowerCase(),
+      ...metadata
+    });
+    
     throw { status: 404, error: "ticket_not_found" };
   }
+  
+  // Prepare common log data
+  const logData = {
+    ticket_id,
+    buyer_address: buyer_address.toLowerCase(),
+    transaction_hash,
+    quantity: qty,
+    amount_eth: ticket.price_eth * qty,
+    ticket_name: ticket.name,
+    ticket_type: ticket.type,
+    ticket_price_eth: ticket.price_eth,
+    event_id: ticket.event_id?._id,
+    event_title: ticket.event_id?.title,
+    event_date: ticket.event_id?.date,
+    event_venue: ticket.event_id?.venue,
+    platform_wallet: config.contractAddress?.toLowerCase(),
+    ...metadata
+  };
 
   // Check ticket limit
   const limitCheck = await checkTicketLimit(ticket_id, buyer_address, qty);
   if (!limitCheck.allowed) {
+    // Log failed attempt
+    await logPurchaseAttempt({
+      ...logData,
+      status: 'failed',
+      error_code: 'max_tickets_per_wallet',
+      error_message: `Already owns ${limitCheck.existingCount} tickets`
+    });
+    
     throw {
       status: 400,
       error: "max_tickets_per_wallet",
@@ -172,6 +237,14 @@ async function processPurchase(purchaseData, config) {
 
   // Check availability
   if (!checkTicketAvailability(ticket, qty)) {
+    // Log failed attempt
+    await logPurchaseAttempt({
+      ...logData,
+      status: 'failed',
+      error_code: 'sold_out',
+      error_message: 'Ticket sold out'
+    });
+    
     throw { status: 400, error: "sold_out" };
   }
 
@@ -197,6 +270,13 @@ async function processPurchase(purchaseData, config) {
   // Update ticket quantity
   await updateTicketQuantity(ticket_id, qty);
 
+  // Log successful purchase
+  await logPurchaseAttempt({
+    ...logData,
+    status: 'success',
+    completed_date: new Date()
+  });
+
   return {
     ids: purchaseIds,
     verified: verificationResult.verified
@@ -209,5 +289,6 @@ module.exports = {
   verifyBlockchainTransaction,
   createPurchaseRecords,
   updateTicketQuantity,
+  logPurchaseAttempt,
   processPurchase
 };

@@ -88,13 +88,20 @@ async function createPurchase(req, res, next) {
       return res.status(400).json({ error: "invalid_quantity" });
     }
 
+    // Extract metadata
+    const metadata = {
+      ip_address: req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress,
+      user_agent: req.headers['user-agent']
+    };
+
     // Process purchase using service layer
     const result = await processPurchase(
       { ticket_id, buyer_address, transaction_hash, quantity },
       { 
         rpcUrl: config.BLOCKCHAIN_RPC_URL, 
         contractAddress: config.CONTRACT_ADDRESS 
-      }
+      },
+      metadata
     );
 
     res.status(201).json(result);
