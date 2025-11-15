@@ -706,7 +706,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ```
 MIT License
 
-Copyright (c) 2025 [Your Name]
+Copyright (c) 2025 Sezer YİĞİT
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -734,13 +734,11 @@ furnished to do so, subject to the following conditions:
 
 ## 📞 Contact
 
-**Your Name**
 
-- 📧 Email: your.email@example.com
-- 🐙 GitHub: [@yourusername](https://github.com/yourusername)
-- 💼 LinkedIn: [your-profile](https://linkedin.com/in/yourprofile)
-- 🌐 Portfolio: [yourwebsite.com](https://yourwebsite.com)
-- 🐦 Twitter: [@yourhandle](https://twitter.com/yourhandle)
+- 📧 Email: sezeryigit.tr@gmail.com
+- 🐙 GitHub: https://github.com/sezeryigitt
+- 💼 LinkedIn: https://www.linkedin.com/in/sezer-yigit-/
+- 🐦 Twitter: https://x.com/sezeryigit35
 
 ---
 
@@ -755,7 +753,7 @@ If you found this project helpful, please give it a ⭐️!
 
 <div align="center">
 
-**Made with ❤️ and ⚡ by [Your Name]**
+**Made with ❤️ and ⚡ by Sezer YİĞİT**
 
 [⬆ Back to Top](#-eventchain)
 
