@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"wallet_address":{"$numberInt":"1"}},"name":"wallet_address_1","background":true,"unique":true}],"uuid":"4e49dc5e4da3468cad30f6e56cf05712","collectionName":"users","type":"collection"}
