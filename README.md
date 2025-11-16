@@ -362,12 +362,21 @@ docker-compose logs -f
 
 4. **Get Free Test ETH**
    
-   Visit one of these faucets:
+   **Recommended:** Google Cloud Sepolia Faucet (Best Option)
+   
+   Visit: https://cloud.google.com/application/web3/faucet/ethereum/sepolia
+   
+   - ✅ **No account required** - Just connect your wallet
+   - ✅ **Instant delivery** - Receive 0.05 ETH immediately
+   - ✅ **Google-powered** - Reliable and fast
+   - ✅ **No social media verification** needed
+   
+   **Alternative Faucets:**
    - https://sepoliafaucet.com (requires Alchemy account)
    - https://www.infura.io/faucet/sepolia (requires Infura account)
-   - https://faucet.quicknode.com/ethereum/sepolia (instant, limited)
+   - https://faucet.quicknode.com/ethereum/sepolia (limited amount)
    
-   You'll receive **0.5-1 test ETH** (enough for ~100 ticket purchases)
+   You'll receive **0.05-0.5 test ETH** (enough for ~50-100 ticket purchases)
 
 5. **Verify Your Balance**
    - Switch to Sepolia network in MetaMask
