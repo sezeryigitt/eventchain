@@ -66,3 +66,4 @@ docs/screenshots/
 *.json
 !package.json
 !**/package.json
+!vercel.json
