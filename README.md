@@ -4,13 +4,15 @@
 
 ### Decentralized Event Ticket Platform on Ethereum
 
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
 [![Ethereum](https://img.shields.io/badge/Ethereum-Sepolia-purple)](https://sepolia.etherscan.io/)
+[![Test Coverage](https://img.shields.io/badge/coverage-coming_soon-lightgrey)](https://github.com/sezeryigitt/eventchain)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**[Live Demo](#) • [Video Walkthrough](#) • [Documentation](#) • [Report Bug](https://github.com/yourusername/ticketDapp/issues)**
+**[Report Bug](https://github.com/sezeryigitt/eventchain/issues) • [Request Feature](https://github.com/sezeryigitt/eventchain/issues)**
 
 </div>
 
@@ -26,7 +28,7 @@
 - [Getting Started](#-getting-started)
 - [Usage Guide](#-usage-guide)
 - [API Documentation](#-api-documentation)
-- [Smart Contracts](#-smart-contracts)
+- [Blockchain Integration](#-blockchain-integration)
 - [Roadmap](#-roadmap)
 - [Contributing](#-contributing)
 - [License](#-license)
@@ -137,14 +139,14 @@ EventChain provides:
 
 ### Blockchain
 ![Ethereum](https://img.shields.io/badge/Ethereum-Sepolia-3C3C3D?logo=ethereum&logoColor=white)
-![Solidity](https://img.shields.io/badge/Solidity-0.8.x-363636?logo=solidity&logoColor=white)
-![Hardhat](https://img.shields.io/badge/Hardhat-2.x-FFF100?logo=ethereum&logoColor=black)
+![Ethers.js](https://img.shields.io/badge/Ethers.js-v6-2535A0?logo=ethereum&logoColor=white)
+![MetaMask](https://img.shields.io/badge/MetaMask-Integrated-F6851B?logo=metamask&logoColor=white)
 
-- **Sepolia Testnet** for ETH transactions
-- **Solidity** for smart contracts
-- **Hardhat** for contract development
-- **MetaMask** wallet integration
-- **Etherscan API** for transaction verification
+- **Sepolia Testnet** - Ethereum's official testing network for dApp development
+- **Ethers.js v6** - Web3 library for blockchain interaction
+- **MetaMask** - Browser wallet for user authentication
+- **Direct ETH transfers** - Peer-to-peer payments without smart contracts
+- **Sepolia Etherscan** - Transaction explorer and verification
 
 ### DevOps
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
@@ -165,11 +167,11 @@ EventChain provides:
 *Browse events with advanced filtering and search*
 
 ### 🗺️ Interactive Map View
-![Map View](./docs/screenshots/map-view.png)
+![Map View](./docs/screenshots/map-view.jpeg)
 *Explore events geographically with marker clustering*
 
 ### 🎟️ Event Details & Purchase
-![Event Detail](./docs/screenshots/event-detail.png)
+![Event Detail](./docs/screenshots/event-detail.jpeg)
 *View event information and purchase tickets securely*
 
 ### 🎉 Purchase Success
@@ -177,11 +179,11 @@ EventChain provides:
 *Celebration screen with transaction confirmation*
 
 ### 📱 My Tickets Dashboard
-![My Tickets](./docs/screenshots/my-tickets.png)
+![My Tickets](./docs/screenshots/my-tickets.jpeg)
 *Manage all purchased tickets with QR codes*
 
 ### 📅 Calendar View
-![Calendar](./docs/screenshots/calendar.png)
+![Calendar](./docs/screenshots/calendar.jpeg)
 *Timeline view of your upcoming events*
 
 ---
@@ -190,35 +192,25 @@ EventChain provides:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        FRONTEND (React)                     │
+│                   FRONTEND (React + Vite)                 │
 │  ┌──────────────┐  ┌──────────────┐  ┌─────────────────┐ │
 │  │ Event Pages  │  │ Wallet Auth  │  │ Ticket Manager  │ │
 │  └──────────────┘  └──────────────┘  └─────────────────┘ │
 │         │                   │                   │           │
-└─────────┼───────────────────┼───────────────────┼───────────┘
+└─────────┴───────────────────┴───────────────────┴───────────┘
           │                   │                   │
-          ▼                   ▼                   ▼
-    ┌─────────────────────────────────────────────────┐
-    │         REST API (Express + Node.js)            │
-    │  ┌──────────┐  ┌──────────┐  ┌─────────────┐  │
-    │  │ Events   │  │ Tickets  │  │  Purchases  │  │
-    │  │ Service  │  │ Service  │  │   Service   │  │
-    │  └──────────┘  └──────────┘  └─────────────┘  │
-    └───────────────────┬────────────────────────────┘
-                        │
-          ┌─────────────┴─────────────┐
-          │                           │
-          ▼                           ▼
-    ┌──────────┐              ┌──────────────┐
-    │ MongoDB  │              │   Ethereum   │
-    │          │              │   (Sepolia)  │
-    │ Database │              │              │
-    └──────────┘              └──────────────┘
-         │                           │
-         │                           │
-         ▼                           ▼
-    [Persistent               [MetaMask]
-     Storage]                 [Etherscan]
+          │                   │                   │
+          │        REST API    │                   │
+          ▼   (Express+Node)  ▼      [MetaMask]     ▼
+    ┌──────────┐              │       Wallet    ┌──────────────┐
+    │ MongoDB  │              │                  │   Ethereum   │
+    │ Database │              └──────────────────►   (Sepolia)  │
+    │          │                 ETH Transfers   │   Testnet    │
+    └──────────┘                                 └──────────────┘
+         │                                              │
+         ▼                                              ▼
+   [Docker Volume]                              [Sepolia Etherscan]
+  (Persistent Data)                            (Transaction Explorer)
 ```
 
 ### Data Flow
@@ -248,24 +240,40 @@ EventChain provides:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/ticketDapp.git
-cd ticketDapp
+git clone https://github.com/sezeryigitt/eventchain.git
+cd eventchain
 
 # Magic command - Sets up everything!
 npm run up
 ```
 
-This command will:
-✅ Create all `.env` files from templates  
-✅ Build Docker images (5-10 mins first time)  
-✅ Start all services in background  
-✅ Seed database with 787 sample documents  
+**What happens behind the scenes:**
+
+1. **Setup Script (`setup.js`)** automatically runs:
+   - Creates `.env` files from `.env.example` templates (root, backend, frontend)
+   - Validates all configuration files exist
+   - Displays setup summary
+
+2. **Docker Compose** builds and starts 3 services:
+   - Frontend (React + Vite) → Port 3000
+   - Backend (Node.js + Express) → Port 4001
+   - MongoDB (Database) → Port 27018
+
+3. **Database Seeding** happens automatically:
+   - 190 events across multiple US cities
+   - 570 ticket types with varying prices
+   - 24 sample purchases for demo
+   - 3 test users with wallet addresses
+
+⏱️ **First run:** 5-10 minutes (building images)  
+⏱️ **Subsequent runs:** 30-60 seconds (using cache)
 
 **That's it!** Your app is ready at:
 - 🌐 Frontend: http://localhost:3000
 - 🔌 Backend API: http://localhost:4001
-- 🗄️ MongoDB: mongodb://localhost:27018
-- ⛓️ Hardhat Network: http://localhost:8545
+- 🗄️ MongoDB: mongodb://localhost:27018 (for MongoDB Compass or other GUI tools)
+
+> **Note:** The backend service connects to MongoDB using `mongodb://mongodb:27017` (internal Docker network), while you connect from your host machine using `localhost:27018`.
 
 ### Option 2: Manual Setup
 
@@ -275,14 +283,14 @@ This command will:
 #### 1. Clone and Install
 
 ```bash
-git clone https://github.com/yourusername/ticketDapp.git
-cd ticketDapp
+git clone https://github.com/sezeryigitt/eventchain.git
+cd eventchain
 npm install
 ```
 
 #### 2. Environment Setup
 
-Copy `.env.example` files to `.env` in root, backend, frontend, and contracts directories:
+Copy `.env.example` files to `.env` in root, backend, and frontend directories:
 
 ```bash
 # Root
@@ -293,9 +301,6 @@ cp backend/.env.example backend/.env
 
 # Frontend
 cp frontend/.env.example frontend/.env
-
-# Contracts
-cp contracts/.env.example contracts/.env
 ```
 
 #### 3. Configure Environment Variables
@@ -303,16 +308,18 @@ cp contracts/.env.example contracts/.env
 **Backend (.env)**
 ```env
 PORT=4001
-MONGODB_URI=mongodb://mongodb:27017/ticketDapp
+MONGODB_URI=mongodb://mongodb:27017/ticketDapp  # Internal Docker network
 BLOCKCHAIN_RPC_URL=https://rpc.sepolia.org
-PLATFORM_WALLET_ADDRESS=0x6a512989fDb8B27bE065313F42e4C0e20f6219a3
+PLATFORM_WALLET_ADDRESS=<your_platform_wallet_address>
 ```
 
 **Frontend (.env)**
 ```env
 VITE_API_BASE_URL=http://localhost:4001
-VITE_PLATFORM_WALLET=0x6a512989fDb8B27bE065313F42e4C0e20f6219a3
+VITE_PLATFORM_WALLET=<your_platform_wallet_address>
 ```
+
+> **Important:** Replace `<your_platform_wallet_address>` with your actual Ethereum wallet address. This is where ticket payments will be sent.
 
 #### 4. Start Services
 
@@ -332,15 +339,40 @@ docker-compose logs -f
 
 ### 1. Setup MetaMask
 
-1. Install [MetaMask](https://metamask.io/) browser extension
-2. Create/import a wallet
-3. Add Sepolia Testnet:
-   - Network Name: `Sepolia Testnet`
-   - RPC URL: `https://rpc.sepolia.org`
-   - Chain ID: `11155111`
-   - Currency: `ETH`
-   - Block Explorer: `https://sepolia.etherscan.io`
-4. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/)
+1. **Install MetaMask**
+   - Download from [metamask.io](https://metamask.io/)
+   - Available for Chrome, Firefox, Brave, Edge
+
+2. **Create a Wallet**
+   - Click "Create a Wallet"
+   - Set a strong password
+   - **IMPORTANT**: Save your Secret Recovery Phrase securely!
+
+3. **Add Sepolia Testnet**
+   
+   MetaMask → Settings → Networks → Add Network
+   
+   | Field | Value |
+   |-------|-------|
+   | Network Name | `Sepolia Testnet` |
+   | RPC URL | `https://rpc.sepolia.org` |
+   | Chain ID | `11155111` |
+   | Currency Symbol | `ETH` |
+   | Block Explorer | `https://sepolia.etherscan.io` |
+
+4. **Get Free Test ETH**
+   
+   Visit one of these faucets:
+   - https://sepoliafaucet.com (requires Alchemy account)
+   - https://www.infura.io/faucet/sepolia (requires Infura account)
+   - https://faucet.quicknode.com/ethereum/sepolia (instant, limited)
+   
+   You'll receive **0.5-1 test ETH** (enough for ~100 ticket purchases)
+
+5. **Verify Your Balance**
+   - Switch to Sepolia network in MetaMask
+   - Check your ETH balance appears
+   - You're ready to buy tickets! 🎉
 
 ### 2. Connect Wallet
 
@@ -460,42 +492,63 @@ curl -X POST http://localhost:4001/api/purchases \
 
 ---
 
-## ⛓️ Smart Contracts
+## ⛓️ Blockchain Integration
 
-### Deployment Info
+### Why Sepolia Testnet?
 
-- **Network**: Sepolia Testnet (Chain ID: 11155111)
-- **Contract Address**: TBD (will be deployed)
-- **Purpose**: Direct ETH transfers to platform wallet
+This project uses **Sepolia Testnet** instead of Ethereum mainnet or local blockchain (like Hardhat Network) for several reasons:
 
-### Local Development
+- ✅ **Official Ethereum Test Network** - Maintained by Ethereum Foundation
+- ✅ **Real Blockchain Environment** - Same consensus mechanism as mainnet
+- ✅ **Free Test ETH** - No real money needed, get ETH from faucets
+- ✅ **Public Transaction History** - All transactions visible on [Sepolia Etherscan](https://sepolia.etherscan.io)
+- ✅ **Production-Ready Testing** - Perfect for portfolio and demo projects
+- ✅ **No Local Setup Required** - Works immediately with MetaMask
 
-```bash
-# Navigate to contracts directory
-cd contracts
+### Network Details
 
-# Install dependencies
-npm install
+- **Network Name**: Sepolia Testnet
+- **Chain ID**: 11155111
+- **RPC URL**: https://rpc.sepolia.org
+- **Block Explorer**: https://sepolia.etherscan.io
+- **Currency Symbol**: ETH (test)
+- **Faucet**: https://sepoliafaucet.com
 
-# Compile contracts
-npx hardhat compile
+### Transaction Flow
 
-# Run tests
-npx hardhat test
+- **Payment Method**: Direct ETH transfers via MetaMask (no smart contracts)
+- **Platform Wallet**: Configurable in `.env` files (specify your own wallet address)
+- **Transaction Verification**: Ethers.js validates confirmations on Sepolia
+- **Gas Fees**: Paid by user (typically 0.0001-0.001 test ETH)
 
-# Deploy to Sepolia
-npx hardhat run scripts/deploy.js --network sepolia
+### Payment Process
 
-# Verify on Etherscan
-npx hardhat verify --network sepolia <CONTRACT_ADDRESS>
-```
+1. **User selects tickets** and quantity (max 5 per wallet)
+2. **Frontend calculates** total price in ETH
+3. **MetaMask popup** requests payment approval
+4. **User confirms** transaction with gas fee
+5. **Ethers.js monitors** transaction on Sepolia blockchain
+6. **Backend validates** transaction hash via Sepolia RPC
+7. **Ticket ownership** recorded in MongoDB database
+8. **QR code generated** for event entry verification
+9. **Transaction visible** on [Sepolia Etherscan](https://sepolia.etherscan.io) forever
+
+### Why Not Smart Contracts?
+
+This MVP uses **direct wallet transfers** instead of deploying smart contracts:
+- ⚡ **Faster development** - No Solidity coding needed
+- 💰 **Lower gas fees** - Simple transfers cost less than contract interactions
+- 🔄 **Easier iteration** - Backend logic can be updated without redeployment
+- 📊 **MongoDB flexibility** - Complex ticket logic handled in database
+
+Future versions may include NFT-based tickets (ERC-721) for advanced features like royalties and on-chain verification.
 
 ---
 
 ## 🗂️ Project Structure
 
 ```
-ticketDapp/
+eventchain/
 ├── backend/                 # Node.js API server
 │   ├── src/
 │   │   ├── config/         # Database, CORS, environment
@@ -525,12 +578,6 @@ ticketDapp/
 │       ├── styles/         # Global CSS, Tailwind
 │       └── main.jsx        # Entry point
 │
-├── contracts/               # Smart contracts
-│   ├── contracts/          # Solidity files
-│   ├── scripts/            # Deploy scripts
-│   ├── test/               # Contract tests
-│   └── hardhat.config.js   # Hardhat configuration
-│
 ├── mongo-seed/             # Database seed data
 │   ├── events.json         # 190 sample events
 │   ├── tickets.json        # 570 ticket types
@@ -552,14 +599,13 @@ ticketDapp/
 
 ## 🐳 Docker Services
 
-The application runs as 4 containerized services:
+The application runs as 3 containerized services:
 
 | Service | Port | Purpose |
 |---------|------|---------|
 | **frontend** | 3000 | React app (Vite dev server) |
 | **backend** | 4001 | Express API server |
 | **mongodb** | 27018 | MongoDB database |
-| **hardhat** | 8545 | Local Ethereum node |
 
 ### Useful Commands
 
@@ -722,13 +768,14 @@ furnished to do so, subject to the following conditions:
 
 ## 🙏 Acknowledgments
 
-- **OpenZeppelin** - Secure smart contract libraries
-- **Hardhat** - Ethereum development environment
+- **Ethers.js** - Ethereum library for blockchain interaction
 - **MetaMask** - Web3 wallet integration
-- **Etherscan** - Blockchain explorer
+- **Etherscan** - Blockchain explorer and API
 - **Leaflet** - Interactive maps
-- **TailwindCSS** - UI framework
-- **MongoDB** - Database solution
+- **TailwindCSS** - Modern UI framework
+- **MongoDB** - Flexible NoSQL database
+- **Docker** - Containerization platform
+- **Vite** - Lightning-fast build tool
 
 ---
 
@@ -746,8 +793,8 @@ furnished to do so, subject to the following conditions:
 
 If you found this project helpful, please give it a ⭐️!
 
-[![GitHub stars](https://img.shields.io/github/stars/yourusername/ticketDapp?style=social)](https://github.com/yourusername/ticketDapp/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/yourusername/ticketDapp?style=social)](https://github.com/yourusername/ticketDapp/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/sezeryigitt/eventchain?style=social)](https://github.com/sezeryigitt/eventchain/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/sezeryigitt/eventchain?style=social)](https://github.com/sezeryigitt/eventchain/network/members)
 
 ---
 
