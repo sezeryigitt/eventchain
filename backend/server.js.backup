@@ -1,0 +1,590 @@
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
+const rateLimit = require("express-rate-limit");
+const { connectDB } = require("./src/db-mongo");
+const QRCode = require("qrcode");
+const { ethers } = require("ethers");
+const { toPublicId } = require("./src/utils/format");
+const {
+  isValidObjectId,
+  isValidEthereumAddress,
+  isValidTransactionHash,
+  isValidNumber,
+  escapeRegex,
+  isSafeString,
+  isValidDateString
+} = require("./src/utils/validate");
+
+const Event = require("./src/models/Event");
+const Ticket = require("./src/models/Ticket");
+const Purchase = require("./src/models/Purchase");
+const User = require("./src/models/User");
+
+const { buildEventQuery } = require("./src/services/eventService");
+const { processPurchase } = require("./src/services/purchaseService");
+const { findOrCreateUser, transferPurchase } = require("./src/services/userService");
+
+dotenv.config();
+
+const app = express();
+
+// CORS configuration - secure for production
+const allowedOrigins = process.env.ALLOWED_ORIGINS 
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:3000', 'http://localhost:5173'];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (mobile apps, curl, postman)
+      if (!origin) return callback(null, true);
+      
+      // In development (no NODE_ENV or NODE_ENV=development), allow all origins
+      const isDev = !process.env.NODE_ENV || process.env.NODE_ENV === 'development';
+      
+      if (isDev || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        console.warn(`CORS blocked origin: ${origin}`);
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+app.use(express.json());
+
+// Rate limiting configurations
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: { error: "too_many_requests", message: "Too many requests from this IP, please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const strictLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Limit each IP to 10 requests per windowMs for write operations
+  message: { error: "too_many_requests", message: "Too many requests from this IP, please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Apply general rate limiting to all API routes
+app.use("/api/", generalLimiter);
+
+const PORT = process.env.PORT || 4001;
+const clean = (v) => (v || "").trim();
+const BLOCKCHAIN_RPC_URL = clean(process.env.BLOCKCHAIN_RPC_URL);
+const CONTRACT_ADDRESS = clean(
+  process.env.CONTRACT_ADDRESS || process.env.VITE_CONTRACT_ADDRESS
+);
+const PRIVATE_KEY = clean(process.env.PRIVATE_KEY);
+
+app.get("/health", async (req, res) => {
+  try {
+    await Event.findOne().limit(1);
+    res.json({ ok: true, db: "up", type: "mongodb" });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: "db_down" });
+  }
+});
+
+app.get("/api/health", (req, res) => res.json({ ok: true }));
+
+app.get("/api/config", (req, res) => {
+  res.json({
+    CONTRACT_ADDRESS: CONTRACT_ADDRESS || null,
+  });
+});
+
+app.get("/api/test-state", async (req, res) => {
+  try {
+    const stateCode = req.query.state || "NY";
+    
+    // Validate and sanitize state code (should be 2 uppercase letters)
+    if (!isSafeString(stateCode, { maxLength: 2, allowSpaces: false, allowCommas: false })) {
+      return res.status(400).json({ error: "invalid_state_code" });
+    }
+    
+    const escapedStateCode = escapeRegex(stateCode);
+    const regexQuery = { city: { $regex: `, ${escapedStateCode}$` } };
+    const events = await Event.find(regexQuery).lean();
+    const cities = [...new Set(events.map(e => e.city))];
+    
+    res.json({
+      stateCode,
+      regex: `, ${escapedStateCode}$`,
+      totalEvents: events.length,
+      cities: cities.sort(),
+      sample: events.slice(0, 3).map(e => ({ title: e.title, city: e.city }))
+    });
+  } catch (error) {
+    console.error("Test state error:", error);
+    res.status(500).json({ error: "test_state_failed" });
+  }
+});
+
+// Helper function to calculate date range based on filter
+function calculateDateRange(range) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  switch (range) {
+    case "this-weekend":
+      const dayOfWeek = today.getDay();
+      const daysUntilSaturday = (6 - dayOfWeek + 7) % 7;
+      const saturday = new Date(today);
+      saturday.setDate(today.getDate() + daysUntilSaturday);
+
+      const sunday = new Date(saturday);
+      sunday.setDate(saturday.getDate() + 1);
+      sunday.setHours(23, 59, 59, 999);
+
+      return {
+        startDate: saturday.toISOString(),
+        endDate: sunday.toISOString(),
+      };
+
+    case "this-month":
+      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+      const lastDay = new Date(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        0,
+        23,
+        59,
+        59,
+        999
+      );
+
+      return {
+        startDate: firstDay.toISOString(),
+        endDate: lastDay.toISOString(),
+      };
+
+    default:
+      return { startDate: null, endDate: null };
+  }
+}
+
+app.get("/api/events", async (req, res) => {
+  try {
+    const {
+      city,
+      category,
+      subcategory,
+      dateRange,
+      startDate,
+      endDate,
+      minPrice,
+      maxPrice,
+      featured,
+    } = req.query;
+
+    // Validate dateRange
+    const validDateRanges = ["all", "this-weekend", "this-month"];
+    if (dateRange && !validDateRanges.includes(dateRange)) {
+      return res.status(400).json({
+        error: "invalid_date_range",
+        message: "Invalid date range parameter",
+        valid_values: validDateRanges,
+      });
+    }
+
+    // Validate price ranges
+    if (minPrice && !isValidNumber(minPrice, { min: 0, max: 999999 })) {
+      return res.status(400).json({ error: "invalid_min_price" });
+    }
+    if (maxPrice && !isValidNumber(maxPrice, { min: 0, max: 999999 })) {
+      return res.status(400).json({ error: "invalid_max_price" });
+    }
+
+    // Validate date strings
+    if (startDate && !isValidDateString(startDate)) {
+      return res.status(400).json({ error: "invalid_start_date" });
+    }
+    if (endDate && !isValidDateString(endDate)) {
+      return res.status(400).json({ error: "invalid_end_date" });
+    }
+
+    // Build query using service layer
+    const query = await buildEventQuery({
+      city,
+      category,
+      subcategory,
+      dateRange,
+      startDate,
+      endDate,
+      minPrice,
+      maxPrice,
+      featured,
+      calculateDateRange
+    });
+
+    const events = await Event.find(query)
+      .sort({ is_featured: -1, date: 1, created_at: -1 })
+      .lean();
+
+    const formattedEvents = events.map(toPublicId);
+    res.json(formattedEvents);
+  } catch (e) {
+    if (e.status) {
+      return res.status(e.status).json({
+        error: e.error,
+        message: e.message,
+        valid_cities: e.valid_cities,
+      });
+    }
+    console.error("Events API error:", e);
+    res
+      .status(500)
+      .json({ error: "events_list_failed", message: "Failed to fetch events" });
+  }
+});
+
+app.get("/api/cities", async (req, res) => {
+  try {
+    const cities = await Event.distinct("city", {
+      city: { $ne: null, $ne: "" },
+    });
+    res.json(cities.sort());
+  } catch (e) {
+    console.error("Cities list error:", e);
+    res.status(500).json({ error: "cities_list_failed" });
+  }
+});
+
+app.get("/api/categories", async (req, res) => {
+  try {
+    const categories = await Event.distinct("category", {
+      category: { $ne: null, $ne: "" },
+    });
+    res.json(categories.sort());
+  } catch (e) {
+    console.error("Categories list error:", e);
+    res.status(500).json({ error: "categories_list_failed" });
+  }
+});
+
+app.get("/api/subcategories", async (req, res) => {
+  try {
+    const { category } = req.query;
+
+    const query = {
+      subcategory: { $ne: null, $ne: "" },
+    };
+
+    if (category && category !== "all") {
+      query.category = category;
+    }
+
+    const subcategories = await Event.distinct("subcategory", query);
+    res.json(subcategories.sort());
+  } catch (e) {
+    console.error("Subcategories list error:", e);
+    res.status(500).json({ error: "subcategories_list_failed" });
+  }
+});
+
+
+app.get("/api/events/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({ error: "invalid_event_id" });
+    }
+
+    const event = await Event.findById(id).lean();
+
+    if (!event) {
+      return res.status(404).json(null);
+    }
+
+    res.json(toPublicId(event));
+  } catch (e) {
+    console.error("Event get error:", e);
+    res.status(500).json({ error: "event_get_failed" });
+  }
+});
+
+app.get("/api/events/:id/tickets", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({ error: "invalid_event_id" });
+    }
+
+    const tickets = await Ticket.find({ event_id: id })
+      .sort({ created_at: -1 })
+      .lean();
+
+    const formattedTickets = tickets.map((ticket) => ({
+      ...ticket,
+      id: ticket._id.toString(),
+      event_id: ticket.event_id.toString(),
+      _id: undefined,
+    }));
+
+    res.json(formattedTickets);
+  } catch (e) {
+    console.error("Event tickets error:", e);
+    res.status(500).json({ error: "event_tickets_failed" });
+  }
+});
+
+app.get("/api/tickets", async (req, res) => {
+  try {
+    const tickets = await Ticket.find()
+      .populate("event_id", "title ticket_image_url")
+      .sort({ created_at: -1 })
+      .lean();
+
+    const formattedTickets = tickets.map((ticket) => {
+      const base = toPublicId(ticket);
+      return {
+        ...base,
+        event_id: ticket.event_id?._id?.toString() || ticket.event_id,
+        event_title: ticket.event_id?.title,
+        ticket_image_url: ticket.event_id?.ticket_image_url,
+      };
+    });
+
+    res.json(formattedTickets);
+  } catch (e) {
+    console.error("Tickets list error:", e);
+    res.status(500).json({ error: "tickets_list_failed" });
+  }
+});
+
+app.get("/api/purchases", async (req, res) => {
+  try {
+    const buyer = (req.query.buyer || "").trim();
+
+    // Validate buyer address format if provided
+    if (buyer && !isValidEthereumAddress(buyer)) {
+      return res.status(400).json({ error: "invalid_buyer_address" });
+    }
+
+    const query = buyer ? { buyer_address: buyer.toLowerCase() } : {};
+
+    const purchases = await Purchase.find(query)
+      .populate({
+        path: "ticket_id",
+        populate: { path: "event_id" },
+      })
+      .sort({ purchase_date: -1 })
+      .lean();
+
+    const formattedPurchases = purchases.map((purchase) => {
+      const base = toPublicId(purchase);
+      return {
+        ...base,
+        ticket_id: purchase.ticket_id?._id?.toString() || purchase.ticket_id,
+        ticket_name: purchase.ticket_id?.name,
+        ticket_description: purchase.ticket_id?.description,
+        price_eth: purchase.ticket_id?.price_eth,
+        event_id: purchase.ticket_id?.event_id?._id?.toString(),
+        event_title: purchase.ticket_id?.event_id?.title,
+        event_date: purchase.ticket_id?.event_id?.date,
+        event_venue: purchase.ticket_id?.event_id?.venue,
+        event_image_url: purchase.ticket_id?.event_id?.ticket_image_url,
+      };
+    });
+
+    res.json(formattedPurchases);
+  } catch (e) {
+    console.error("Purchases list error:", e);
+    res.status(500).json({ error: "purchases_list_failed" });
+  }
+});
+
+app.get("/api/purchases/:id/qr", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({ error: "invalid_purchase_id" });
+    }
+
+    const purchase = await Purchase.findById(id).lean();
+
+    if (!purchase) {
+      return res.status(404).json({ error: "not_found" });
+    }
+
+    let payload = purchase.qr_code_data;
+    if (!payload) {
+      payload = JSON.stringify({
+        ticket_id: purchase.ticket_id.toString(),
+        buyer_address: purchase.buyer_address,
+        transaction_hash: purchase.transaction_hash,
+      });
+      await Purchase.findByIdAndUpdate(id, { qr_code_data: payload });
+    }
+
+    const buf = await QRCode.toBuffer(payload, { type: "png" });
+    res.setHeader("Content-Type", "image/png");
+    return res.send(buf);
+  } catch (e) {
+    console.error("QR generation error:", e);
+    res.status(500).json({ error: "qr_failed" });
+  }
+});
+
+app.post("/api/purchases", strictLimiter, async (req, res) => {
+  try {
+    const { ticket_id, buyer_address, transaction_hash, quantity } =
+      req.body || {};
+
+    // Validate required fields
+    if (!ticket_id || !buyer_address || !transaction_hash) {
+      return res.status(400).json({ error: "missing_fields" });
+    }
+
+    // Validate ObjectId format
+    if (!isValidObjectId(ticket_id)) {
+      return res.status(400).json({ error: "invalid_ticket_id" });
+    }
+
+    // Validate Ethereum address format
+    if (!isValidEthereumAddress(buyer_address)) {
+      return res.status(400).json({ error: "invalid_buyer_address" });
+    }
+
+    // Validate transaction hash format
+    if (!isValidTransactionHash(transaction_hash)) {
+      return res.status(400).json({ error: "invalid_transaction_hash" });
+    }
+
+    // Validate quantity
+    if (quantity && !isValidNumber(quantity, { min: 1, max: 5 })) {
+      return res.status(400).json({ error: "invalid_quantity" });
+    }
+
+    // Process purchase using service layer
+    const result = await processPurchase(
+      { ticket_id, buyer_address, transaction_hash, quantity },
+      { rpcUrl: BLOCKCHAIN_RPC_URL, contractAddress: CONTRACT_ADDRESS }
+    );
+
+    res.status(201).json(result);
+  } catch (e) {
+    if (e.status) {
+      return res.status(e.status).json({
+        error: e.error,
+        message: e.message,
+        already_purchased: e.already_purchased
+      });
+    }
+    console.error("Purchase creation error:", e);
+    res.status(500).json({ error: "purchase_failed" });
+  }
+});
+
+app.post("/api/users/connect", strictLimiter, async (req, res) => {
+  try {
+    const { wallet_address } = req.body;
+    
+    if (!wallet_address) {
+      return res.status(400).json({ error: "wallet_address_required" });
+    }
+
+    // Validate Ethereum address format
+    if (!isValidEthereumAddress(wallet_address)) {
+      return res.status(400).json({ error: "invalid_wallet_address" });
+    }
+
+    const user = await findOrCreateUser(wallet_address);
+    res.json(toPublicId(user));
+  } catch (e) {
+    console.error("User connect error:", e);
+    res.status(500).json({ error: "user_connect_failed" });
+  }
+});
+
+app.get("/api/users", async (req, res) => {
+  try {
+    const users = await User.find()
+      .sort({ last_seen: -1 })
+      .limit(100)
+      .lean();
+
+
+    const formatted = users.map(u => ({
+      ...toPublicId(u),
+      address: u.wallet_address,
+      name: `${u.wallet_address.slice(0, 6)}...${u.wallet_address.slice(-4)}`
+    }));
+    
+    res.json(formatted);
+  } catch (e) {
+    console.error("Error in /api/users:", e);
+    res.status(500).json({ error: "users_fetch_failed" });
+  }
+});
+
+app.post("/api/transfer", strictLimiter, async (req, res) => {
+  try {
+    const { purchaseId, recipient, currentOwner } = req.body;
+
+    if (!purchaseId || !recipient) {
+      return res.status(400).json({ error: "missing_parameters" });
+    }
+
+    // Validate ObjectId format
+    if (!isValidObjectId(purchaseId)) {
+      return res.status(400).json({ error: "invalid_purchase_id" });
+    }
+
+    // Validate Ethereum address format
+    if (!isValidEthereumAddress(recipient)) {
+      return res.status(400).json({ error: "invalid_recipient_address" });
+    }
+
+    // Validate current owner if provided (for ownership verification)
+    if (currentOwner && !isValidEthereumAddress(currentOwner)) {
+      return res.status(400).json({ error: "invalid_owner_address" });
+    }
+
+    // Transfer purchase using service layer
+    const purchase = await transferPurchase(purchaseId, recipient, currentOwner);
+
+    res.json({ 
+      success: true, 
+      message: "Transfer completed",
+      purchase: toPublicId(purchase)
+    });
+  } catch (e) {
+    if (e.status) {
+      return res.status(e.status).json({ error: e.error });
+    }
+    console.error("Transfer error:", e);
+    res.status(500).json({ error: "transfer_failed" });
+  }
+});
+
+app.get("/", (req, res) => {
+  res.json({ name: "Ticket_Dapp API", database: "MongoDB" });
+});
+
+async function startServer() {
+  try {
+    await connectDB();
+
+    app.listen(PORT, "0.0.0.0", () => {
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+}
+
+startServer();

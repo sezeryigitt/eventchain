@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: eventchain-backend
+    env: node
+    region: frankfurt  # or oregon, singapore
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4001
+      - key: MONGODB_URI
+        sync: false  # Set in Render dashboard
+      - key: BLOCKCHAIN_RPC_URL
+        value: https://rpc.sepolia.org
+      - key: PLATFORM_WALLET_ADDRESS
+        sync: false  # Set in Render dashboard
+      - key: ALLOWED_ORIGINS
+        sync: false  # Set in Render dashboard (e.g., https://eventchain.vercel.app)
+    healthCheckPath: /api/health

@@ -1,7 +1,7 @@
 {
-  "name": "ticketdapp",
+  "name": "eventchain",
   "version": "1.0.0",
-  "description": "Decentralized Ticket Platform",
+  "description": "EventChain - Decentralized Event Ticket Platform",
   "private": true,
   "scripts": {
     "setup": "node setup.js",
@@ -9,7 +9,8 @@
     "up:watch": "npm run setup && docker-compose up --build",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
-    "docker:logs": "docker-compose logs -f"
+    "docker:logs": "docker-compose logs -f",
+    "seed:atlas": "node scripts/seed-atlas.js"
   },
   "keywords": ["blockchain", "tickets", "dapp"],
   "author": "",
