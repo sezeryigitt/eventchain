@@ -98,21 +98,49 @@ Eğer hala sorun varsa:
 1. `package-lock.json` dosyasını sil
 2. Yeniden commit & push yap
 
-### ❌ "404 Not Found" Hatası (Route değiştirirken)
+### ❌ "404 Not Found" Hatası (Refresh yapınca)
 
-**Sebep**: SPA routing yapılandırması eksik
+**Sebep**: Vercel SPA routing'i doğru handle etmiyor
 
-**Çözüm**: `vercel.json` dosyasında `rewrites` bölümü mevcut olmalı:
+**Bu Sorunun Belirtileri**:
+- İlk yüklemede site açılıyor
+- Veriler gelmiyor
+- Refresh yapınca 404 hatası
+- Vercel URL'den tekrar tıklayınca döngü devam ediyor
+
+**Çözüm 1**: Root `vercel.json` dosyasını kontrol et:
 ```json
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|json))",
+      "dest": "/$1"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
     }
   ]
 }
 ```
+
+**Çözüm 2**: Frontend `vercel.json` şöyle olmalı:
+```json
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/" }
+  ]
+}
+```
+
+**Önemli**: `rewrites` yerine `routes` kullanılırsa static dosyalar da yönlendirilir, bu yüzden önce static asset exception'ları tanımlanmalı!
 
 ### ❌ API Bağlantı Hatası (CORS)
 
@@ -127,6 +155,48 @@ const allowedOrigins = [
 ];
 ```
 
+### ❌ Veriler Gelmiyor / API Çağırları Başarısız
+
+**Sebep**: Environment variables eksik veya yanlış
+
+**Çözüm Adımları**:
+
+1. **Vercel Dashboard'da Environment Variables kontrol et**:
+   - Settings > Environment Variables
+   - `VITE_API_BASE_URL` eklenmiş olmalı
+   - Değer: `https://your-backend.onrender.com` (sonunda `/` olmadan)
+   - **Production**, **Preview** VE **Development** için seçili olmalı
+
+2. **Browser Console'da kontrol et** (F12):
+   ```javascript
+   // Console'a yaz:
+   console.log(import.meta.env.VITE_API_BASE_URL)
+   // Çıktı: backend URL'i görünmeli
+   // Eğer undefined görünüyorsa, env variables eklenmemiş demektir
+   ```
+
+3. **Network Tab'da API çağırlarını kontrol et**:
+   - F12 > Network tab
+   - Sayfa yeniden yükle
+   - API çağırları `localhost:4001`'e gidiyorsa -> Env variables yanlış
+   - API çağırları backend URL'ine gidiyor ama 404/500 dönüyorsa -> Backend sorunu
+
+4. **Backend CORS Kontrol et**:
+   ```javascript
+   // Backend CORS config'de Vercel domain'i eklenmiş olmalı:
+   const allowedOrigins = [
+     'http://localhost:5173',
+     'https://your-project.vercel.app',
+     'https://*.vercel.app'  // Tüm preview deployments için
+   ];
+   ```
+
+5. **Redeploy yap**:
+   - Vercel Dashboard > Deployments
+   - En son deployment'a tıkla
+   - ... menüsünden "Redeploy" seç
+   - "Use existing Build Cache" seçeneğini **DEVRE DIŞI BIRAK**
+
 ### ❌ Environment Variables Yüklenmiyor
 
 **Sebep**: Vite environment variables `VITE_` prefix'i ile başlamalı
@@ -134,7 +204,8 @@ const allowedOrigins = [
 **Çözüm**:
 1. Tüm değişkenlerin `VITE_` ile başladığından emin ol
 2. Vercel Dashboard'da değişkenleri tekrar kontrol et
-3. Yeni deployment başlat (Deployments > ... > Redeploy)
+3. **Önemli**: Environment'ları değiştirdikten sonra mutlaka redeploy yap
+4. Redeploy yaparken cache'i temizle
 
 ### ⚠️ Build Başarılı Ama Sayfa Boş
 
