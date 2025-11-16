@@ -46,7 +46,7 @@ export default function MyTickets() {
             type="no-wallet"
             action={connect}
             actionLabel="Connect Wallet"
-            secondaryAction={() => window.location.href = '/map'}
+            secondaryAction={() => window.location.href = '/all-events'}
             secondaryActionLabel="Browse Events"
           />
         </div>

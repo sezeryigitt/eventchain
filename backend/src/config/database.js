@@ -1,13 +1,13 @@
 const mongoose = require('mongoose');
 
-const DOCKER_URI = 'mongodb://mongodb:27017/ticketDapp';
-const DEFAULT_URI = 'mongodb://localhost:27017/ticketDapp';
+const DOCKER_URI = 'mongodb://mongodb:27017/eventchain';
+const DEFAULT_URI = 'mongodb://localhost:27017/eventchain';
 const ENV_URI = (process.env.MONGODB_URI || '').trim();
 const CANDIDATE_URIS = Array.from(new Set([
   ENV_URI || DOCKER_URI,
   DOCKER_URI,
   DEFAULT_URI,
-  'mongodb://127.0.0.1:27017/ticketDapp'
+  'mongodb://127.0.0.1:27017/eventchain'
 ]));
 
 let isConnected = false;

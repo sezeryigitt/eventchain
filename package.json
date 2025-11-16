@@ -1,7 +1,7 @@
 {
-  "name": "ticketdapp",
+  "name": "eventchain",
   "version": "1.0.0",
-  "description": "Decentralized Ticket Platform",
+  "description": "EventChain - Decentralized Event Ticket Platform",
   "private": true,
   "scripts": {
     "setup": "node setup.js",

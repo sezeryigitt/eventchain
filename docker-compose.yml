@@ -4,9 +4,9 @@ services:
   # MongoDB Database
   mongodb:
     image: mongo:8.0
-    container_name: ticketdapp-mongodb
+    container_name: eventchain-mongodb
     environment:
-      MONGO_INITDB_DATABASE: ticketDapp
+      MONGO_INITDB_DATABASE: eventchain
     volumes:
       # Persist MongoDB data on the host so changes from Compass survive container recreations
       - ./data/mongodb:/data/db
@@ -19,7 +19,7 @@ services:
     networks:
       - ticketapp-network
     healthcheck:
-      test: echo 'db.runCommand(\"ping\").ok' | mongosh localhost:27017/ticketDapp --quiet
+      test: echo 'db.runCommand(\"ping\").ok' | mongosh localhost:27017/eventchain --quiet
       interval: 10s
       timeout: 5s
       retries: 5
@@ -28,13 +28,13 @@ services:
   # Backend API
   backend:
     build: ./backend
-    container_name: ticketdapp-backend
+    container_name: eventchain-backend
     depends_on:
       mongodb:
         condition: service_healthy
     env_file: .env
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/ticketDapp
+      MONGODB_URI: mongodb://mongodb:27017/eventchain
       NODE_ENV: development
       PORT: 4001
     volumes:
@@ -48,7 +48,7 @@ services:
   # Frontend React App
   frontend:
     build: ./frontend
-    container_name: ticketdapp-frontend
+    container_name: eventchain-frontend
     depends_on:
       - backend
     env_file: .env

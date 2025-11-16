@@ -608,12 +608,6 @@ function CalendarContent() {
                             >
                               Outlook
                             </button>
-                            <button
-                              onClick={() => addToCalendar({ title: selectedEvent.title, description: selectedEvent.description, date: selectedEvent.date, venue: selectedEvent.venue }, 'apple')}
-                              className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                            >
-                              Apple
-                            </button>
                           </div>
                           
                           {/* Tickets Section */}

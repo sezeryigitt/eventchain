@@ -68,9 +68,12 @@ export function WalletProvider({ children }) {
       
       // Save user to database
       try {
-        await client.post('/api/users/connect', { wallet_address: addr });
+        console.log('Saving user to database:', addr);
+        const response = await client.post('/api/users/connect', { wallet_address: addr });
+        console.log('User saved successfully:', response.data);
       } catch (err) {
         console.error('Failed to save user:', err);
+        console.error('Error details:', err.response?.data || err.message);
       }
       
       if (Number(network.chainId) !== TARGET_CHAIN_ID) {

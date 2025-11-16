@@ -6,7 +6,7 @@ const Event = require('./src/models/Event');
 async function testDatabase() {
   try {
     // Connect to MongoDB
-    const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/ticketDapp';
+    const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/eventchain';
     console.log('🔌 Connecting to MongoDB:', MONGODB_URI);
     
     await mongoose.connect(MONGODB_URI);

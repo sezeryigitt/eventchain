@@ -87,47 +87,72 @@ export function addToCalendar(
         url.searchParams.set("dates", `${toGoogle(start)}/${toGoogle(end)}`);
         break;
       case "outlook":
-        const toOutlook = (t) =>
-          `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(
-            t.getUTCDate()
-          )}T${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}:00`;
-        url = new URL("https://outlook.live.com/calendar/0/deeplink/compose");
-        url.searchParams.set("subject", title || "Event");
-        url.searchParams.set(
-          "body",
-          `${description || ""}\n\nLocation: ${venue || ""}`
-        );
-        url.searchParams.set("startdt", toOutlook(start));
-        url.searchParams.set("enddt", toOutlook(end));
-        break;
-      case "apple":
-        const toIcs = (t) => t.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-        const uid = `${Date.now()}-${Math.random().toString(36).slice(2)}@ticketdapp.local`;
-        const dtstamp = toIcs(new Date());
+        // Outlook Desktop - Download ICS file (Windows will auto-open in Outlook)
+        const toIcsOutlook = (t) => t.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+        const uidOutlook = `${Date.now()}-${Math.random().toString(36).slice(2)}@eventchain.local`;
+        const dtstampOutlook = toIcsOutlook(new Date());
 
-        const icsContent = [
+        // Clean text for ICS format
+        const cleanIcsText = (text) => {
+          if (!text) return "";
+          return String(text)
+            .replace(/\\/g, "\\\\")
+            .replace(/;/g, "\\;")
+            .replace(/,/g, "\\,")
+            .replace(/\n/g, "\\n")
+            .replace(/\r/g, "");
+        };
+
+        const icsContentOutlook = [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
+          "PRODID:-//EventChain//Calendar//EN",
           "CALSCALE:GREGORIAN",
           "METHOD:PUBLISH",
-          "PRODID:-//TicketDapp//Calendar//EN",
           "BEGIN:VEVENT",
-          `UID:${uid}`,
-          `DTSTAMP:${dtstamp}`,
-          `DTSTART:${toIcs(start)}`,
-          `DTEND:${toIcs(end)}`,
-          `SUMMARY:${esc(title || "Event")}`,
-          `DESCRIPTION:${esc(description || "")}`,
-          `LOCATION:${esc(venue || "")}`,
+          `UID:${uidOutlook}`,
+          `DTSTAMP:${dtstampOutlook}`,
+          `DTSTART:${toIcsOutlook(start)}`,
+          `DTEND:${toIcsOutlook(end)}`,
+          `SUMMARY:${cleanIcsText(title || "Event")}`,
+          `DESCRIPTION:${cleanIcsText(description || "")}`,
+          `LOCATION:${cleanIcsText(venue || "")}`,
+          "STATUS:CONFIRMED",
+          "SEQUENCE:0",
+          "TRANSP:OPAQUE",
           "END:VEVENT",
-          "END:VCALENDAR",
+          "END:VCALENDAR"
         ].join("\r\n");
 
-        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-        const previewUrl = URL.createObjectURL(blob);
-        window.open(previewUrl, "_blank");
-        setTimeout(() => URL.revokeObjectURL(previewUrl), 5000);
-        toast.success("Opening in Apple Calendar");
+        // Download ICS file with proper MIME type
+        const blobOutlook = new Blob([icsContentOutlook], { 
+          type: "text/calendar;charset=utf-8;" 
+        });
+        
+        // Create user-friendly filename
+        const safeFileName = (title || "Event")
+          .replace(/[^a-z0-9\s-]/gi, '') // Remove special chars
+          .replace(/\s+/g, '-')           // Replace spaces with hyphens
+          .toLowerCase()
+          .substring(0, 50);              // Limit length
+        
+        const linkOutlook = document.createElement("a");
+        linkOutlook.href = URL.createObjectURL(blobOutlook);
+        linkOutlook.download = `${safeFileName}.ics`;
+        linkOutlook.style.display = "none";
+        document.body.appendChild(linkOutlook);
+        linkOutlook.click();
+        
+        // Cleanup
+        setTimeout(() => {
+          document.body.removeChild(linkOutlook);
+          URL.revokeObjectURL(linkOutlook.href);
+        }, 100);
+        
+        toast.success("Calendar file downloaded - Double-click to open in Outlook", {
+          duration: 5000,
+          icon: "📅"
+        });
         return;
       default:
         throw new Error("Unknown calendar type");

@@ -6,7 +6,7 @@ echo "⏳ Waiting for MongoDB to be ready..."
 sleep 5
 
 # Auto-seed database if data files exist
-if [ -f "data/ticketDapp.events.json" ]; then
+if [ -f "data/eventchain.events.json" ]; then
   echo "🌱 Found seed data files, checking if database needs seeding..."
   npm run seed || echo "⚠️  Seeding skipped or failed (database may already have data)"
 else

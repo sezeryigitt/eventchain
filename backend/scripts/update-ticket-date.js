@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Event = require('../src/features/events/event.model');
 
-const MONGODB_URI = 'mongodb://localhost:27018/ticketDapp';
+const MONGODB_URI = 'mongodb://localhost:27018/eventchain';
 
 const dateUpdates = [
   { "title": "Cirque du Soleil: Crystal", "date": "2026-03-15T19:30:00.000Z" },

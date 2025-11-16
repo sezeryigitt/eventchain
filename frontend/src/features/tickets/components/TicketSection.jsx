@@ -5,7 +5,6 @@ import ClockIcon from '../../../shared/components/icons/ClockIcon';
 import MapPinIcon from '../../../shared/components/icons/MapPinIcon';
 import CalendarIcon from '../../../shared/components/icons/CalendarIcon';
 import OutlookIcon from "../../../shared/components/icons/OutlookIcon";
-import AppleIcon from "../../../shared/components/icons/AppleIcon";
 import TicketTypeRow from "./TicketTypeRow";
 
 const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
@@ -146,23 +145,6 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
                                 >
                                   <OutlookIcon className="text-blue-500" />
                                   Outlook
-                                </button>
-                                <button
-                                  onClick={() =>
-                                    addToCalendar(
-                                      {
-                                        title: ev.title,
-                                        description: "",
-                                        date: ev.date,
-                                        venue: ev.venue,
-                                      },
-                                      "apple"
-                                    )
-                                  }
-                                  className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
-                                >
-                                  <AppleIcon className="text-blue-500" />
-                                  Apple Calendar
                                 </button>
                               </div>
                             </div>

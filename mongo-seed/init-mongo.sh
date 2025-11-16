@@ -12,7 +12,7 @@
   echo "MongoDB is ready. Starting data import..."
   
   # Restore the database dump
-  mongorestore --host localhost --db ticketDapp /docker-entrypoint-initdb.d/seed/ &> /dev/null
+  mongorestore --host localhost --db eventchain /docker-entrypoint-initdb.d/seed/ &> /dev/null
   
   echo "Database seeding completed successfully!"
 ) &

@@ -308,7 +308,7 @@ cp frontend/.env.example frontend/.env
 **Backend (.env)**
 ```env
 PORT=4001
-MONGODB_URI=mongodb://mongodb:27017/ticketDapp  # Internal Docker network
+MONGODB_URI=mongodb://mongodb:27017/eventchain  # Internal Docker network
 BLOCKCHAIN_RPC_URL=https://rpc.sepolia.org
 PLATFORM_WALLET_ADDRESS=<your_platform_wallet_address>
 ```
@@ -623,10 +623,10 @@ docker-compose down
 docker-compose up --build -d [service_name]
 
 # Access MongoDB shell
-docker exec -it ticketdapp-mongodb mongosh ticketDapp
+docker exec -it eventchain-mongodb mongosh eventchain
 
 # Database backup
-docker exec ticketdapp-mongodb mongodump --out=/dump
+docker exec eventchain-mongodb mongodump --out=/dump
 
 # Restart single service
 docker-compose restart [service_name]
