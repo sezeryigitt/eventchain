@@ -465,17 +465,20 @@ Add these in Render dashboard Environment tab:
 2. Add New... → **Project**
 3. Import Git Repository: `sezeryigitt/eventchain`
 4. Framework Preset: **Vite**
-5. Root Directory: `frontend`
-6. Build Command: `npm run build`
-7. Output Directory: `dist`
+5. **Root Directory**: `./` (Leave blank or use root - monorepo config is in root `vercel.json`)
+6. Build Command: `cd frontend && npm install && npm run build` (auto-detected from `vercel.json`)
+7. Output Directory: `frontend/dist` (auto-detected)
+
+> ⚠️ **Important**: Root dizinde `vercel.json` dosyası mevcut, Vercel otomatik olarak monorepo yapılandırmasını algılayacaktır.
 
 #### 3.2 Environment Variables
 
-Add these in Vercel project settings:
+Add these in Vercel project settings **(Production, Preview, Development için hepsini seçin)**:
 
 | Key | Value | Example |
 |-----|-------|----------|
-| `VITE_API_BASE_URL` | Your Render backend URL | https://eventchain-backend.onrender.com |
+| `VITE_API_BASE_URL` | Your Render backend URL (NO trailing slash) | https://eventchain-backend.onrender.com |
+| `VITE_CONTRACT_ADDRESS` | Smart contract address (if any) | 0x5FbDB2315678... |
 | `VITE_PLATFORM_WALLET` | Your Ethereum wallet | 0x6a512989fDb... |
 
 > 📝 **Tip:** Use `.env.production.example` file in `frontend/` folder as reference
@@ -486,6 +489,22 @@ Add these in Vercel project settings:
 2. Wait 2-3 minutes for build
 3. Your live URL: `https://eventchain.vercel.app`
 4. **Important:** Copy this URL for backend CORS configuration
+
+#### 3.3.1 Troubleshooting Common Issues
+
+**❌ Problem: 404 on page refresh**
+- **Cause**: SPA routing not configured
+- **Solution**: Root `vercel.json` has correct `routes` configuration (already fixed)
+
+**❌ Problem: Data not loading / API calls fail**
+- **Cause**: Environment variables not set correctly
+- **Solution**: 
+  1. Check Vercel Dashboard > Settings > Environment Variables
+  2. Ensure `VITE_API_BASE_URL` is set for all environments
+  3. **Redeploy** with cache disabled: Deployments > ... > Redeploy (uncheck "Use existing Build Cache")
+  4. Open browser console (F12) and check: `console.log(import.meta.env.VITE_API_BASE_URL)`
+
+**📚 Full Troubleshooting Guide**: See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)
 
 #### 3.4 Update Backend CORS
 
