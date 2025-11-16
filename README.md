@@ -26,6 +26,7 @@
 - [Screenshots](#-screenshots)
 - [Architecture](#-architecture)
 - [Getting Started](#-getting-started)
+- [Production Deployment](#-production-deployment)
 - [Usage Guide](#-usage-guide)
 - [API Documentation](#-api-documentation)
 - [Blockchain Integration](#-blockchain-integration)
@@ -332,6 +333,265 @@ docker-compose logs -f
 ```
 
 </details>
+
+---
+
+## 🚀 Production Deployment
+
+Deploy EventChain to production using **Vercel** (frontend), **Render** (backend), and **MongoDB Atlas** (database).
+
+### Prerequisites
+
+1. **GitHub Account** - Code repository
+2. **Vercel Account** - [vercel.com](https://vercel.com) (free tier)
+3. **Render Account** - [render.com](https://render.com) (free tier)
+4. **MongoDB Atlas Account** - [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas) (free tier)
+5. **MetaMask Wallet** - For platform wallet address
+
+---
+
+### Step 1: Setup MongoDB Atlas
+
+#### 1.1 Create Cluster
+
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register)
+2. Create a **Free M0 Cluster**
+   - Provider: AWS, Azure, or Google Cloud
+   - Region: Choose closest to your users
+   - Cluster Name: `eventchain-cluster`
+
+#### 1.2 Create Database User
+
+1. Database Access → Add New Database User
+2. Authentication Method: **Password**
+3. Username: `eventchain-admin`
+4. Password: Generate secure password (save it!)
+5. Database User Privileges: **Read and write to any database**
+
+#### 1.3 Whitelist IP Address
+
+1. Network Access → Add IP Address
+2. **Allow Access from Anywhere**: `0.0.0.0/0` (for Render/Vercel access)
+3. Or add specific IPs for better security
+
+#### 1.4 Get Connection String
+
+1. Database → Connect → Connect your application
+2. Driver: **Node.js**
+3. Copy connection string:
+   ```
+   mongodb+srv://eventchain-admin:<password>@eventchain-cluster.xxxxx.mongodb.net/eventchain?retryWrites=true&w=majority
+   ```
+4. Replace `<password>` with your actual password
+
+#### 1.5 Seed Database
+
+```bash
+# Set your Atlas connection string
+export MONGODB_URI="mongodb+srv://eventchain-admin:YOUR_PASSWORD@cluster.mongodb.net/eventchain"
+
+# Upload seed data
+npm run seed:atlas
+```
+
+**Expected output:**
+```
+🌱 Starting MongoDB Atlas seeding...
+⏳ Uploading data to MongoDB Atlas...
+✅ Database seeding completed successfully!
+
+📊 Imported data:
+   - Events: 190
+   - Tickets: 570
+   - Users: 2
+   - Purchases: 0 (clean start)
+```
+
+---
+
+### Step 2: Deploy Backend to Render
+
+#### 2.1 Connect Repository
+
+1. Go to [Render Dashboard](https://dashboard.render.com)
+2. New → **Web Service**
+3. Connect your GitHub repository: `sezeryigitt/eventchain`
+4. Name: `eventchain-backend`
+5. Root Directory: `backend`
+6. Environment: **Node**
+7. Build Command: `npm install`
+8. Start Command: `npm start`
+9. Plan: **Free**
+
+#### 2.2 Environment Variables
+
+Add these in Render dashboard Environment tab:
+
+| Key | Value | Example |
+|-----|-------|----------|
+| `NODE_ENV` | `production` | production |
+| `PORT` | `4001` | 4001 |
+| `MONGODB_URI` | Your Atlas connection string | mongodb+srv://... |
+| `BLOCKCHAIN_RPC_URL` | `https://rpc.sepolia.org` | https://rpc.sepolia.org |
+| `PLATFORM_WALLET_ADDRESS` | Your Ethereum wallet | 0x6a512989fDb... |
+| `ALLOWED_ORIGINS` | Your Vercel frontend URL | https://eventchain.vercel.app |
+
+> 📝 **Tip:** Use `.env.production.example` file in `backend/` folder as reference
+
+#### 2.3 Deploy
+
+1. Click **Create Web Service**
+2. Wait 5-10 minutes for build & deployment
+3. Your backend URL: `https://eventchain-backend.onrender.com`
+4. Test health endpoint: `https://eventchain-backend.onrender.com/api/health`
+
+**Expected response:**
+```json
+{
+  "status": "healthy",
+  "timestamp": "2025-01-16T10:00:00.000Z",
+  "database": "connected",
+  "uptime": 123
+}
+```
+
+---
+
+### Step 3: Deploy Frontend to Vercel
+
+#### 3.1 Import Project
+
+1. Go to [Vercel Dashboard](https://vercel.com/dashboard)
+2. Add New... → **Project**
+3. Import Git Repository: `sezeryigitt/eventchain`
+4. Framework Preset: **Vite**
+5. Root Directory: `frontend`
+6. Build Command: `npm run build`
+7. Output Directory: `dist`
+
+#### 3.2 Environment Variables
+
+Add these in Vercel project settings:
+
+| Key | Value | Example |
+|-----|-------|----------|
+| `VITE_API_BASE_URL` | Your Render backend URL | https://eventchain-backend.onrender.com |
+| `VITE_PLATFORM_WALLET` | Your Ethereum wallet | 0x6a512989fDb... |
+
+> 📝 **Tip:** Use `.env.production.example` file in `frontend/` folder as reference
+
+#### 3.3 Deploy
+
+1. Click **Deploy**
+2. Wait 2-3 minutes for build
+3. Your live URL: `https://eventchain.vercel.app`
+4. **Important:** Copy this URL for backend CORS configuration
+
+#### 3.4 Update Backend CORS
+
+1. Go back to **Render dashboard** → eventchain-backend
+2. Environment → Edit `ALLOWED_ORIGINS`
+3. Add your Vercel URL: `https://eventchain.vercel.app`
+4. Save changes (triggers automatic redeploy)
+
+---
+
+### Step 4: Final Configuration
+
+#### 4.1 Update Platform Wallet
+
+Make sure both frontend and backend use the **same wallet address**:
+
+- Render `PLATFORM_WALLET_ADDRESS` = Vercel `VITE_PLATFORM_WALLET`
+- This is where ticket payments will be sent
+
+#### 4.2 Test MetaMask Connection
+
+1. Open your Vercel URL
+2. Click "Connect Wallet"
+3. Approve MetaMask connection
+4. Switch to Sepolia Testnet
+5. Get test ETH from [Google Cloud Faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia)
+
+#### 4.3 Test Full Purchase Flow
+
+1. Browse events on your live site
+2. Select a ticket
+3. Click "Buy Now"
+4. Approve MetaMask transaction
+5. Check "My Tickets" for purchased ticket
+6. Verify transaction on [Sepolia Etherscan](https://sepolia.etherscan.io)
+
+---
+
+### ✅ Production Checklist
+
+- [ ] MongoDB Atlas cluster created and seeded
+- [ ] Backend deployed on Render with all env vars
+- [ ] Frontend deployed on Vercel with all env vars
+- [ ] CORS configured with Vercel URL
+- [ ] Platform wallet address matches in both services
+- [ ] Health endpoint returns 200 OK
+- [ ] MetaMask connects successfully
+- [ ] Test purchase completes successfully
+- [ ] Transactions visible on Sepolia Etherscan
+- [ ] Custom domain configured (optional)
+
+---
+
+### 🔧 Troubleshooting
+
+<details>
+<summary>Backend health check fails</summary>
+
+- Check Render logs for errors
+- Verify MongoDB Atlas IP whitelist includes `0.0.0.0/0`
+- Test connection string with `mongosh`
+- Ensure database user has correct permissions
+</details>
+
+<details>
+<summary>CORS errors on frontend</summary>
+
+- Verify `ALLOWED_ORIGINS` in Render includes exact Vercel URL
+- Check no trailing slash in URLs
+- Redeploy backend after changing env vars
+- Check browser console for exact origin mismatch
+</details>
+
+<details>
+<summary>MetaMask transaction fails</summary>
+
+- Ensure Sepolia testnet is selected
+- Check wallet has sufficient test ETH
+- Verify platform wallet address is correct
+- Check backend API is reachable from frontend
+</details>
+
+<details>
+<summary>Render free tier sleeps after inactivity</summary>
+
+- Free tier services sleep after 15 minutes of inactivity
+- First request after sleep takes 30-60 seconds
+- Upgrade to paid tier ($7/month) for always-on
+- Or use UptimeRobot to ping every 14 minutes
+</details>
+
+---
+
+### 💰 Cost Breakdown
+
+| Service | Plan | Cost | Limits |
+|---------|------|------|--------|
+| **Vercel** | Hobby | Free | 100 GB bandwidth/month |
+| **Render** | Free | Free | 750 hours/month, sleeps after 15min idle |
+| **MongoDB Atlas** | M0 | Free | 512 MB storage, shared CPU |
+| **Total** | - | **$0/month** | Perfect for portfolio/demo |
+
+**Upgrade Path:**
+- Render Standard: $7/month (always-on, more resources)
+- Vercel Pro: $20/month (unlimited bandwidth)
+- MongoDB M10: $0.08/hour (~$57/month, dedicated cluster)
 
 ---
 
