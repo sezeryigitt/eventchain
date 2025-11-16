@@ -23,11 +23,13 @@ Thumbs.db
 
 # Builds
 build/
-dist/
 coverage/
 **/build/
-**/dist/
 **/coverage/
+
+# Dist - kept for Vercel (excluded in .vercelignore)
+# dist/
+# **/dist/
 
 # Hardhat
 contracts/artifacts/
