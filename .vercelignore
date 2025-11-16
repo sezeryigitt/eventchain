@@ -1,0 +1,68 @@
+# Backend services (not needed for frontend deployment)
+backend/
+contracts/
+scripts/
+mongo-seed/
+
+# Data directories
+data/
+mongodb-backup/
+mongodb-backup-rollback/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files (use Vercel dashboard for env vars)
+.env
+.env.local
+.env.development
+.env.test
+
+# Dependencies (will be installed by Vercel)
+node_modules/
+**/node_modules/
+
+# Lock files (npm ci will be used)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build outputs (generated during build)
+dist/
+build/
+coverage/
+**/dist/
+**/build/
+**/coverage/
+
+# Docker files
+docker-compose.yml
+**/Dockerfile
+**/.dockerignore
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation images (optional, can be large)
+docs/screenshots/
+
+# Database exports/backups
+*.json
+!package.json
+!**/package.json
