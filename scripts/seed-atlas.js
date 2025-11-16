@@ -13,7 +13,6 @@
 
 const { execSync } = require('child_process');
 const path = require('path');
-require('dotenv').config();
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const SEED_PATH = path.join(__dirname, '..', 'mongo-seed', 'eventchain');
