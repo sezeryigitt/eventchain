@@ -40,9 +40,32 @@ async function root(req, res) {
   res.json({ name: "Ticket_Dapp API", database: "MongoDB" });
 }
 
+/**
+ * GET /debug/events-count
+ * Debug endpoint to count events
+ */
+async function debugEventsCount(req, res, next) {
+  try {
+    const count = await Event.countDocuments();
+    const sample = await Event.findOne().lean();
+    res.json({ 
+      count, 
+      sampleEvent: sample ? { 
+        id: sample._id, 
+        title: sample.title,
+        city: sample.city,
+        category: sample.category
+      } : null 
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 module.exports = {
   healthCheck,
   apiHealth,
   getConfig,
-  root
+  root,
+  debugEventsCount
 };
