@@ -17,8 +17,9 @@ const corsOptions = {
       return callback(null, true);
     }
     
-    // Check Vercel preview URLs (wildcard support)
-    if (origin.match(/^https:\/\/eventchain.*\.vercel\.app$/)) {
+    // Check Vercel preview and deployment URLs (wildcard support)
+    // Matches: eventchain-*.vercel.app and eventchain-*-sezers-projects-*.vercel.app
+    if (origin.match(/^https:\/\/eventchain(-[a-z0-9-]+)?.*\.vercel\.app$/)) {
       return callback(null, true);
     }
     
