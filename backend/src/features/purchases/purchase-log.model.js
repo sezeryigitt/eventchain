@@ -21,8 +21,7 @@ const purchaseLogSchema = new mongoose.Schema({
   transaction_hash: {
     type: String,
     required: true,
-    unique: true,
-    index: true
+    unique: true
   },
   quantity: {
     type: Number,
@@ -91,6 +90,5 @@ const purchaseLogSchema = new mongoose.Schema({
 // Index for efficient queries
 purchaseLogSchema.index({ buyer_address: 1, attempt_date: -1 });
 purchaseLogSchema.index({ status: 1, attempt_date: -1 });
-purchaseLogSchema.index({ transaction_hash: 1 }, { unique: true });
 
 module.exports = mongoose.model('PurchaseLog', purchaseLogSchema);

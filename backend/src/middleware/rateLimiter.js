@@ -9,8 +9,7 @@ const generalLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  // Use standardized IP from X-Forwarded-For header (Render/proxy)
-  standardizeIp: true,
+  skipSuccessfulRequests: false, // Count all requests
 });
 
 const strictLimiter = rateLimit({
@@ -22,8 +21,7 @@ const strictLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  // Use standardized IP from X-Forwarded-For header (Render/proxy)
-  standardizeIp: true,
+  skipSuccessfulRequests: false, // Count all requests
 });
 
 module.exports = { generalLimiter, strictLimiter };
