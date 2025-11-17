@@ -9,6 +9,9 @@ const config = require("./config/environment");
 
 const app = express();
 
+// Trust proxy - Required for Render/Heroku to get real client IPs
+app.set('trust proxy', 1);
+
 // CORS
 app.use(cors(corsOptions));
 
