@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "seed": "node scripts/seed-mongodb.js"
+    "seed": "node scripts/seed-mongodb.js",
+    "extract-images": "node scripts/extract-image-urls.js",
+    "migrate-images": "node scripts/migrate-images-to-s3.js"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.932.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "ethers": "^6.13.2",
