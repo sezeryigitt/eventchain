@@ -49,16 +49,9 @@ async function buildCityQuery(city) {
     city: { $ne: null, $ne: "" },
   });
 
-  if (!validCities.includes(city)) {
-    throw {
-      status: 400,
-      error: "invalid_city_parameter",
-      message: "The specified city does not exist in our database",
-      valid_cities: validCities.sort(),
-    };
-  }
-
-  return city;
+  // Use case-insensitive partial match instead of exact match
+  const escapedCity = escapeRegex(city);
+  return { $regex: new RegExp(escapedCity, 'i') };
 }
 
 /**

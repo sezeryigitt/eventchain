@@ -8,12 +8,22 @@ const corsOptions = {
     // In development (no NODE_ENV or NODE_ENV=development), allow all origins
     const isDev = config.NODE_ENV === 'development';
     
-    if (isDev || config.ALLOWED_ORIGINS.includes(origin)) {
-      callback(null, true);
-    } else {
-      console.warn(`CORS blocked origin: ${origin}`);
-      callback(new Error('Not allowed by CORS'));
+    if (isDev) {
+      return callback(null, true);
     }
+    
+    // Check exact match in allowed origins
+    if (config.ALLOWED_ORIGINS.includes(origin)) {
+      return callback(null, true);
+    }
+    
+    // Check Vercel preview URLs (wildcard support)
+    if (origin.match(/^https:\/\/eventchain.*\.vercel\.app$/)) {
+      return callback(null, true);
+    }
+    
+    console.warn(`CORS blocked origin: ${origin}`);
+    callback(new Error('Not allowed by CORS'));
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
