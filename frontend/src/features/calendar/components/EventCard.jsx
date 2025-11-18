@@ -45,10 +45,14 @@ const EventCard = memo(({ event }) => {
     >
       {/* Event Image */}
       {event.ticket_image_url && (
-        <div className="relative h-32 sm:h-40 overflow-hidden bg-gray-100">
+        <div className="relative h-32 sm:h-40 overflow-hidden bg-gray-100" style={{ aspectRatio: '16/9' }}>
           <img
             src={`${event.ticket_image_url}${event.ticket_image_url.includes('?') ? '&' : '?'}t=${event.updated_at || Date.now()}`}
             alt={event.title}
+            width="400"
+            height="225"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
             onError={(e) => {
               e.target.style.display = 'none';

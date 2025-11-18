@@ -1,12 +1,107 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EventChain - Blockchain Ticketing Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    
+    <!-- Primary Meta Tags -->
+    <title>EventChain - Blockchain Ticketing Platform | Secure NFT Event Tickets</title>
+    <meta name="title" content="EventChain - Blockchain Ticketing Platform | Secure NFT Event Tickets" />
+    <meta name="description" content="Discover and purchase verified event tickets on the blockchain. EventChain offers secure, transparent, and fraud-proof ticketing for concerts, sports, theater, and festivals across the USA." />
+    <meta name="keywords" content="blockchain tickets, NFT tickets, event ticketing, crypto tickets, secure tickets, concert tickets, sports tickets" />
+    <meta name="author" content="EventChain" />
+    <meta name="theme-color" content="#3b82f6" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://eventchain.io/" />
+    <meta property="og:title" content="EventChain - Blockchain Ticketing Platform" />
+    <meta property="og:description" content="Discover and purchase verified event tickets on the blockchain. Secure, transparent, and fraud-proof ticketing." />
+    <meta property="og:image" content="https://eventchain.io/og-image.jpg" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://eventchain.io/" />
+    <meta property="twitter:title" content="EventChain - Blockchain Ticketing Platform" />
+    <meta property="twitter:description" content="Discover and purchase verified event tickets on the blockchain." />
+    <meta property="twitter:image" content="https://eventchain.io/twitter-image.jpg" />
+    
+    <!-- Performance Optimization -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" as="style" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" /></noscript>
+    
+    <!-- DNS Prefetch for external resources -->
+    <link rel="dns-prefetch" href="https://nominatim.openstreetmap.org" />
+    <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
+    
+    <!-- Preload critical assets -->
+    <link rel="modulepreload" href="/src/main.jsx" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "EventChain",
+      "description": "Blockchain-based event ticketing platform",
+      "applicationCategory": "Entertainment",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "category": "Event Tickets"
+      }
+    }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg">
+      Skip to main content
+    </a>
+    
+    <!-- Loading indicator to reduce CLS -->
+    <div id="root">
+      <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: #f8fafc;">
+        <div style="text-align: center;">
+          <div style="width: 48px; height: 48px; margin: 0 auto 16px; border: 4px solid #e2e8f0; border-top-color: #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+          <p style="color: #64748b; font-family: system-ui, -apple-system, sans-serif; font-size: 14px;">Loading EventChain...</p>
+        </div>
+      </div>
+      <style>
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      </style>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('SW registered:', reg))
+            .catch(err => console.log('SW registration failed:', err));
+        });
+      }
+    </script>
+    
+    <!-- No-JS fallback -->
+    <noscript>
+      <div style="padding: 2rem; text-align: center; font-family: system-ui;">
+        <h1>JavaScript Required</h1>
+        <p>EventChain requires JavaScript to function. Please enable JavaScript in your browser settings.</p>
+      </div>
+    </noscript>
   </body>
 </html>

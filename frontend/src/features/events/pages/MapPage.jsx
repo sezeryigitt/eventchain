@@ -322,26 +322,26 @@ export default function MapPage() {
             "radial-gradient(ellipse at top left, rgba(59,130,246,0.12), transparent 55%), radial-gradient(ellipse at bottom right, rgba(16,185,129,0.12), transparent 55%)",
         }}
       />
-      <main className="relative z-[1] mx-auto max-w-[1800px] px-4 pb-8 sm:px-6 lg:px-8">
+      <main className="relative z-[1] mx-auto max-w-[1800px] px-4 pb-6 sm:pb-8 sm:px-6 lg:px-8">
         
         {/* Header with Search and Filters */}
-        <header className="mb-6 space-y-4">
+        <header className="mb-4 sm:mb-6 space-y-3 sm:space-y-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl flex items-center gap-3">
-              <span className="text-2xl">🗺️</span>
-              Explore {cityLabel}
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 flex items-center gap-2 sm:gap-3">
+              <span className="text-xl sm:text-2xl">🗺️</span>
+              <span>Explore {cityLabel}</span>
             </h1>
-            <p className="mt-2 text-base text-slate-600">
+            <p className="mt-1 sm:mt-2 text-sm sm:text-base text-slate-600">
               {totalMappableEvents} {totalMappableEvents === 1 ? 'event' : 'events'} on the map
             </p>
           </div>
 
           {/* Search and Filter Bar */}
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl border border-slate-200 p-4 shadow-lg">
-            <div className="flex flex-col lg:flex-row gap-4">
+          <div className="bg-white/80 backdrop-blur-md rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-lg">
+            <div className="flex flex-col lg:flex-row gap-3 sm:gap-4">
               {/* Search */}
               <div className="flex-1 relative">
-                <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <input
@@ -349,7 +349,7 @@ export default function MapPage() {
                   placeholder="Search events, venues..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 sm:pl-12 pr-4 py-2.5 sm:py-3 text-sm sm:text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -364,17 +364,17 @@ export default function MapPage() {
               </div>
 
               {/* Category Filter */}
-              <div className="flex gap-2 overflow-x-auto pb-2 lg:pb-0">
+              <div className="flex gap-2 overflow-x-auto pb-2 lg:pb-0 -mx-3 sm:mx-0 px-3 sm:px-0 scrollbar-hide">
                 {categories.map(cat => {
                   const icon = cat !== 'All' ? getCategoryIcon(cat) : null
                   return (
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
-                      className={`px-4 py-2 rounded-xl font-medium transition-all whitespace-nowrap flex items-center gap-2 ${
+                      className={`px-3 sm:px-4 py-2 rounded-lg sm:rounded-xl text-sm sm:text-base font-medium transition-all whitespace-nowrap flex items-center gap-1.5 sm:gap-2 flex-shrink-0 ${
                         selectedCategory === cat
                           ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 active:bg-slate-300'
                       }`}
                     >
                       {icon && <span>{icon.icon}</span>}
@@ -387,12 +387,12 @@ export default function MapPage() {
               {/* Filter Toggle */}
               <button
                 onClick={() => setShowFilters(!showFilters)}
-                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl font-medium hover:bg-slate-200 transition-all flex items-center gap-2"
+                className="px-3 sm:px-4 py-2 bg-slate-100 text-slate-700 rounded-lg sm:rounded-xl text-sm sm:text-base font-medium hover:bg-slate-200 active:bg-slate-300 transition-all flex items-center gap-2 flex-shrink-0"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                 </svg>
-                Filters
+                <span className="hidden sm:inline">Filters</span>
               </button>
             </div>
 
@@ -421,14 +421,14 @@ export default function MapPage() {
           </div>
         </header>
 
-        <section className="flex flex-col lg:flex-row gap-6">
-          <div className={`flex-1 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl min-h-[460px] lg:min-h-[580px] ${selectedEvent ? 'lg:pr-0' : ''}`}>
+        <section className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+          <div className={`flex-1 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-xl min-h-[400px] sm:min-h-[460px] lg:min-h-[580px] ${selectedEvent ? 'lg:pr-0' : ''}`}>
             {error && (
-              <div className="border-b border-red-100 bg-red-50 px-5 py-4 text-sm text-red-700">
+              <div className="border-b border-red-100 bg-red-50 px-4 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm text-red-700">
                 {error}
               </div>
             )}
-            <div className={`relative h-full min-h-[420px] ${selectedEvent ? 'lg:min-h-[640px]' : 'lg:min-h-[560px]'}`}>
+            <div className={`relative h-full min-h-[380px] sm:min-h-[420px] ${selectedEvent ? 'lg:min-h-[640px]' : 'lg:min-h-[560px]'}`}>
               <Suspense fallback={<MapLoadingSkeleton />}>
                 <EventMap
                   events={filteredEvents}

@@ -496,7 +496,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gray-200">
       <div className="relative">
-      <div className="relative h-[500px] overflow-hidden">
+      <div className="relative h-[400px] sm:h-[450px] md:h-[500px] overflow-hidden">
         <div className="absolute inset-0">
           <img 
             src={cityData.image} 
@@ -507,8 +507,8 @@ export default function Home() {
         </div>
 
         <div className="relative h-full flex items-center">
-          <div className="w-full px-6 lg:px-8">
-            <nav className="flex items-center gap-2 text-white/80 text-sm mb-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
+            <nav className="flex items-center gap-2 text-white/80 text-xs sm:text-sm mb-4 sm:mb-6">
               <Link to="/" className="hover:text-white transition-colors">Home</Link>
               <span>/</span>
               <button
@@ -521,22 +521,22 @@ export default function Home() {
               <span className="text-white font-medium">{isStateSelection ? 'All Events' : 'Events'}</span>
             </nav>
 
-            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-4 sm:mb-6 tracking-tight leading-tight">
               {cityNameOnly.toUpperCase()} - {isStateSelection ? 'ALL EVENTS' : 'EVENTS'}
             </h1>
 
-            <p className="text-lg md:text-xl text-white/90 max-w-3xl leading-relaxed mb-8">
+            <p className="text-sm sm:text-base md:text-lg lg:text-xl text-white/90 max-w-3xl leading-relaxed mb-6 sm:mb-8">
               {cityData.description}
             </p>
 
-            <div className="flex flex-wrap gap-6 text-white items-center">
-              <div className="flex items-center gap-3 px-4 py-2.5 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
-                <svg className="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="flex flex-wrap gap-3 sm:gap-6 text-white items-center">
+              <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
                 <div>
-                  <div className="text-sm font-bold">Blockchain Secured</div>
-                  <div className="text-xs text-white/80">Verified & Immutable Tickets</div>
+                  <div className="text-xs sm:text-sm font-bold">Blockchain Secured</div>
+                  <div className="text-xs text-white/80 hidden sm:block">Verified & Immutable Tickets</div>
                 </div>
               </div>
             </div>
@@ -545,32 +545,32 @@ export default function Home() {
       </div>
 
       <div className="bg-white border-b border-gray-200 sticky top-16 z-[45]">
-        <div className="w-full px-6 lg:px-8">
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between py-3 gap-3 sm:gap-0">
+            <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
               <button
                 onClick={() => setShowMobileFilters(!showMobileFilters)}
-                className="lg:hidden flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium text-gray-700 transition-all"
+                className="lg:hidden flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium text-gray-700 transition-all flex-shrink-0"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                 </svg>
-                Filters
+                <span className="hidden xs:inline">Filters</span>
               </button>
               
-              <div>
-                <p className="text-sm text-gray-700">
-                  <span className="font-semibold text-gray-900">{filteredAndSortedEvents.length}</span> events found
-                  {searchQuery && <span className="text-gray-500 ml-1">for "{searchQuery}"</span>}
+              <div className="flex-1 sm:flex-none">
+                <p className="text-xs sm:text-sm text-gray-700">
+                  <span className="font-semibold text-gray-900">{filteredAndSortedEvents.length}</span> events
+                  {searchQuery && <span className="text-gray-500 ml-1 hidden sm:inline">for "{searchQuery}"</span>}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer"
+                className="flex-1 sm:flex-none px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer"
               >
                 <option value="popular">Popular</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -614,10 +614,10 @@ export default function Home() {
       </div>
       </div>
 
-      <div className="w-full px-6 lg:px-8 py-8">
-        <div className="flex gap-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="flex gap-4 lg:gap-6">
           <aside className={`
-            fixed inset-y-0 left-0 z-50 w-80 bg-white shadow-2xl transform transition-transform duration-300 lg:relative lg:z-auto lg:w-1/4 lg:shadow-none lg:transform-none lg:block
+            fixed inset-y-0 left-0 z-50 w-[280px] sm:w-80 bg-white shadow-2xl transform transition-transform duration-300 lg:relative lg:z-auto lg:w-1/4 lg:shadow-none lg:transform-none lg:block
             ${
               showMobileFilters
                 ? 'translate-x-0'
@@ -849,7 +849,7 @@ export default function Home() {
             />
           )}
 
-          <div className="flex-1 lg:w-3/4">
+          <div className="flex-1 lg:w-3/4 min-w-0">
         {loading ? (
           <LoadingState 
             message={isBackendStarting ? "Backend başlatılıyor, lütfen bekleyin..." : "Loading events..."}
@@ -868,7 +868,7 @@ export default function Home() {
             secondaryActionLabel="Change City"
           />
         ) : (
-          <div className={`grid ${viewMode === 'list' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-6`}>
+          <div className={`grid ${viewMode === 'list' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-4 sm:gap-5 lg:gap-6`}>
             {filteredAndSortedEvents.slice(0, 12).map(event => {
               const minPrice = event.min_price || event.ticket_price || null
               const priceDisplay = minPrice ? `From ${minPrice} ETH` : 'Price TBA'
@@ -882,10 +882,10 @@ export default function Home() {
               <Link
                 key={event.id || event._id}
                 to={`/events/${event.id || event._id}`}
-                className={`group bg-white/80 backdrop-blur border border-white/60 rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 ${viewMode === 'list' ? 'md:flex md:items-stretch' : ''}`}
+                className={`group bg-white/80 backdrop-blur border border-white/60 rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 ${viewMode === 'list' ? 'md:flex md:items-stretch' : ''}`}
                 style={{ overflow: 'visible' }}
               >
-                <div className={`relative overflow-hidden rounded-t-3xl ${viewMode === 'list' ? 'md:w-72 md:h-56 md:flex-shrink-0 md:rounded-l-3xl md:rounded-tr-none' : 'h-56'}`}>
+                <div className={`relative overflow-hidden rounded-t-2xl sm:rounded-t-3xl ${viewMode === 'list' ? 'md:w-72 md:h-56 md:flex-shrink-0 md:rounded-l-3xl md:rounded-tr-none' : 'h-48 sm:h-56'}`}>
                   <img
                     src={event.ticket_image_url || 'https://placehold.co/600x400/2563EB/FFFFFF?text=Event'}
                     alt={event.title}
@@ -893,30 +893,30 @@ export default function Home() {
                     loading="lazy"
                   />
                   {/* Blockchain Badge */}
-                  <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-500/90 backdrop-blur-sm rounded-full shadow-lg">
-                    <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 bg-emerald-500/90 backdrop-blur-sm rounded-full shadow-lg">
+                    <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
                     <span className="text-xs font-bold text-white">Verified</span>
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
-                    <p className="text-sm font-semibold uppercase tracking-wide mb-1">{event.category || 'Event'}</p>
-                    <h3 className="text-xl font-bold leading-tight line-clamp-2">{event.title}</h3>
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 sm:p-4 text-white">
+                    <p className="text-xs sm:text-sm font-semibold uppercase tracking-wide mb-1">{event.category || 'Event'}</p>
+                    <h3 className="text-base sm:text-xl font-bold leading-tight line-clamp-2">{event.title}</h3>
                   </div>
                 </div>
-                <div className={`p-6 space-y-3 ${viewMode === 'list' ? 'md:flex-1' : ''}`}>
-                  <div className="flex items-center gap-2 text-gray-600 text-sm">
+                <div className={`p-4 sm:p-6 space-y-2 sm:space-y-3 ${viewMode === 'list' ? 'md:flex-1' : ''}`}>
+                  <div className="flex items-center gap-2 text-gray-600 text-xs sm:text-sm">
                     <svg className="w-4 h-4 flex-shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span className="font-medium">{formatEventDate(event.date)} · {formatEventTime(event.date)}</span>
+                    <span className="font-medium truncate">{formatEventDate(event.date)} · {formatEventTime(event.date)}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-gray-600 text-sm">
+                  <div className="flex items-center gap-2 text-gray-600 text-xs sm:text-sm">
                     <svg className="w-4 h-4 flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                    <span className="line-clamp-1">{event.venue || 'TBA'}</span>
+                    <span className="line-clamp-1 min-w-0">{event.venue || 'TBA'}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
                     <div className="flex items-center gap-2">

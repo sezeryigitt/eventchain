@@ -66,28 +66,28 @@ export default function MyTickets() {
         }}
       />
 
-      <div className="w-full px-6 lg:px-8 py-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header Section */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Tickets</h1>
-          <p className="text-gray-600">
+        <div className="mb-4 sm:mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">My Tickets</h1>
+          <p className="text-sm sm:text-base text-gray-600">
             Manage and view all your purchased tickets in one place.
           </p>
         </div>
 
         {/* Premium Filter Bar with Enhanced UX */}
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-200 p-6 mb-6 shadow-sm">
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm">
           {/* Primary Navigation Row */}
-          <div className="flex flex-col xl:flex-row items-start xl:items-center gap-6 mb-6">
+          <div className="flex flex-col xl:flex-row items-start xl:items-center gap-4 sm:gap-6 mb-4 sm:mb-6">
             {/* Search Section - Enhanced */}
-            <div className="flex-1 min-w-0">
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <div className="flex-1 min-w-0 w-full">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">
                 Search Events & Tickets
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <div className="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none">
                   <svg
-                    className="h-5 w-5 text-blue-500"
+                    className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -101,7 +101,7 @@ export default function MyTickets() {
                   </svg>
                 </div>
                 <input
-                  className="block w-full pl-12 pr-4 py-3 border-2 border-blue-200 rounded-xl text-sm placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200"
+                  className="block w-full pl-10 sm:pl-12 pr-4 py-2.5 sm:py-3 border-2 border-blue-200 rounded-xl text-xs sm:text-sm placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200"
                   placeholder="Search by event name, venue, or ticket type..."
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
@@ -110,21 +110,21 @@ export default function MyTickets() {
             </div>
 
             {/* Quick Stats */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4 w-full xl:w-auto justify-around xl:justify-start">
               <div className="text-center">
-                <div className="text-2xl font-bold text-slate-700">
+                <div className="text-xl sm:text-2xl font-bold text-slate-700">
                   {cleanItems.length}
                 </div>
                 <div className="text-xs text-slate-500">Total Tickets</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-emerald-600">
+                <div className="text-xl sm:text-2xl font-bold text-emerald-600">
                   {sections.upcoming.length}
                 </div>
                 <div className="text-xs text-slate-500">Upcoming</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-slate-400">
+                <div className="text-xl sm:text-2xl font-bold text-slate-400">
                   {sections.past.length}
                 </div>
                 <div className="text-xs text-slate-500">Past Events</div>
@@ -133,19 +133,19 @@ export default function MyTickets() {
           </div>
 
           {/* View Mode & Filter Controls */}
-          <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-4 xl:gap-6">
+          <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-3 sm:gap-4 xl:gap-6">
             {/* Enhanced View Mode Toggle */}
             <div className="flex items-center gap-1 p-1 bg-slate-100/50 rounded-xl border border-slate-200 w-full xl:w-auto">
               <button
                 onClick={() => setViewMode("cards")}
-                className={`flex-1 xl:flex-none px-4 sm:px-6 py-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
+                className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
                   viewMode === "cards"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
                     : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
                 }`}
               >
                 <svg
-                  className="w-5 h-5"
+                  className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -162,14 +162,14 @@ export default function MyTickets() {
               </button>
               <button
                 onClick={() => setViewMode("calendar")}
-                className={`flex-1 xl:flex-none px-4 sm:px-6 py-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
+                className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
                   viewMode === "calendar"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
                     : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
                 }`}
               >
                 <svg
-                  className="w-5 h-5"
+                  className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -187,11 +187,11 @@ export default function MyTickets() {
             {/* Smart Filters */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 sm:flex-none">
-                <label className="text-sm font-semibold text-gray-700 whitespace-nowrap">
+                <label className="text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
                   Status:
                 </label>
                 <select
-                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >

@@ -13,11 +13,14 @@ export const WalletContext = React.createContext({
   connect: async () => {},
   disconnect: () => {},
   switchToTargetChain: async () => {},
+  showSetupGuide: false,
+  setShowSetupGuide: () => {},
 })
 
 export function WalletProvider({ children }) {
   const [address, setAddress] = React.useState(null)
   const [chainId, setChainId] = React.useState(null)
+  const [showSetupGuide, setShowSetupGuide] = React.useState(false)
 
   const isConnected = !!address
   const isSepolia = chainId === TARGET_CHAIN_ID
@@ -35,7 +38,7 @@ export function WalletProvider({ children }) {
     if (typeof window !== 'undefined' && window.ethereum) {
       return new ethers.BrowserProvider(window.ethereum)
     }
-    toast.error('MetaMask not found')
+    // Don't show error toast here, let connect() handle it
     return null
   }, [])
 
@@ -58,7 +61,11 @@ export function WalletProvider({ children }) {
 
   const connect = React.useCallback(async () => {
     const provider = getProvider()
-    if (!provider) return
+    if (!provider) {
+      // MetaMask not found - show setup guide
+      setShowSetupGuide(true)
+      return
+    }
     try {
       const accounts = await provider.send('eth_requestAccounts', [])
       const network = await provider.getNetwork()
@@ -148,7 +155,9 @@ toast.error('Wrong network. Please switch to Sepolia Testnet to proceed.')
     connect,
     disconnect,
     switchToTargetChain,
-  }), [address, isConnected, chainId, isSepolia, connect, disconnect, switchToTargetChain])
+    showSetupGuide,
+    setShowSetupGuide,
+  }), [address, isConnected, chainId, isSepolia, connect, disconnect, switchToTargetChain, showSetupGuide])
 
   return (
     <WalletContext.Provider value={value}>{children}</WalletContext.Provider>

@@ -387,21 +387,21 @@ export default function CitySelectionModal() {
       onClick={handleBackdropClick}
       className="fixed inset-0 bg-gradient-to-br from-gray-900/90 to-slate-900/90 z-[9999] flex items-center justify-center p-4 backdrop-blur-sm"
     >
-      <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full p-8 max-h-[90vh] overflow-y-auto relative">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto relative">
         {/* Close Button */}
         <button
           onClick={handleClose}
-          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all z-10"
           aria-label="Close"
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
         
         {/* Header */}
-        <div className="mb-6 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl mb-4">
+        <div className="mb-4 sm:mb-6 text-center">
+          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl mb-3 sm:mb-4">
             <svg
               className="w-8 h-8 text-white"
               fill="none"
@@ -422,25 +422,25 @@ export default function CitySelectionModal() {
               />
             </svg>
           </div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-2">
             Choose Your City
           </h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
             Select a city to discover amazing events
           </p>
 
           {/* Search Bar */}
-          <div className="max-w-2xl mx-auto mb-4">
+          <div className="max-w-2xl mx-auto mb-3 sm:mb-4">
             <div className="relative">
               <input
                 type="text"
                 placeholder="Search state or city..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-5 py-3.5 pl-12 text-lg border-2 border-gray-300 rounded-xl focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all outline-none"
+                className="w-full px-4 sm:px-5 py-2.5 sm:py-3.5 pl-10 sm:pl-12 text-sm sm:text-base md:text-lg border-2 border-gray-300 rounded-xl focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all outline-none"
               />
               <svg
-                className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -456,11 +456,11 @@ export default function CitySelectionModal() {
           </div>
 
           {/* Quick Actions */}
-          <div className="flex items-center justify-center gap-3 flex-wrap">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-3">
             <button
               onClick={handleUseMyLocation}
               disabled={gettingLocation}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm sm:text-base font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {gettingLocation ? (
                 <>
@@ -480,12 +480,12 @@ export default function CitySelectionModal() {
             
             <button
               onClick={() => selectCity('STATE:New York, NY')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all border border-gray-300"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all border border-gray-300"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
-              Skip for Now (New York)
+              <span>Skip for Now (New York)</span>
             </button>
           </div>
         </div>
@@ -504,27 +504,27 @@ export default function CitySelectionModal() {
                 <p className="text-gray-400 text-sm mt-2">Try a different search term</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-4">
                 {filteredStates.map((state) => {
                   if (!hasStateCities(state)) return null;
 
                   return (
                     <div
                       key={state.code}
-                      className="group border-2 border-gray-200 rounded-xl overflow-hidden hover:border-green-400 hover:shadow-lg transition-all duration-300 hover:scale-[1.02]"
+                      className="group border-2 border-gray-200 rounded-xl overflow-hidden hover:border-green-400 hover:shadow-lg transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                     >
                       {/* State Header - Neutralized */}
-                      <div className="w-full bg-gray-50 px-4 py-3 border-b border-gray-200">
+                      <div className="w-full bg-gray-50 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-200">
                         <div className="flex items-center gap-2 mb-2">
-                          <span className="text-2xl">{state.icon}</span>
-                          <span className="font-bold text-base text-gray-900">
+                          <span className="text-xl sm:text-2xl">{state.icon}</span>
+                          <span className="font-bold text-sm sm:text-base text-gray-900">
                             {state.name}
                           </span>
                         </div>
                         {/* View All State Events Link - Green */}
                         <button
                           onClick={() => selectCity(`STATE:${state.name}, ${state.code}`)}
-                          className="flex items-center gap-2 text-sm font-semibold text-green-600 hover:text-green-700 hover:underline underline-offset-2 transition-all group/state"
+                          className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 hover:underline underline-offset-2 transition-all group/state"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -537,7 +537,7 @@ export default function CitySelectionModal() {
                       </div>
 
                       {/* Regions List - Clickable region buttons with green */}
-                      <div className="p-3 space-y-1 bg-white">
+                      <div className="p-2 sm:p-3 space-y-1 bg-white">
                         <p className="text-xs text-gray-900 font-semibold px-2 mb-2 uppercase tracking-wide">Or select a specific city:</p>
                         {state.regions.map((region) => {
                           const fullCity = `${region.city}, ${state.code}`;
@@ -545,7 +545,7 @@ export default function CitySelectionModal() {
                             <button
                               key={region.name}
                               onClick={() => selectCity(fullCity)}
-                              className="w-full text-left px-3 py-2 rounded-lg hover:bg-green-50 transition-all duration-200 text-sm font-medium text-green-600 hover:text-green-700 hover:underline hover:underline-offset-2 hover:translate-x-1 flex items-center gap-2 group"
+                              className="w-full text-left px-2 sm:px-3 py-2 rounded-lg hover:bg-green-50 active:bg-green-100 transition-all duration-200 text-xs sm:text-sm font-medium text-green-600 hover:text-green-700 hover:underline hover:underline-offset-2 hover:translate-x-1 flex items-center gap-2 group touch-manipulation"
                             >
                               <svg className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -576,17 +576,17 @@ export default function CitySelectionModal() {
             {/* Other Cities */}
             {(showAll || searchQuery) && filteredOtherCities.length > 0 && (
               <div className="mt-6 pt-6 border-t border-gray-200">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">
+                <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 sm:mb-4">
                   {searchQuery ? 'More Cities' : 'Other States'}
                 </h3>
-                <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
                   {filteredOtherCities.map((fullCity) => {
                     const cityName = fullCity.split(",")[0];
                     return (
                       <button
                         key={fullCity}
                         onClick={() => selectCity(fullCity)}
-                        className="px-3 py-2 bg-gray-50 hover:bg-green-50 hover:text-green-700 hover:border-green-300 hover:underline hover:underline-offset-2 border border-gray-200 rounded-lg transition-all duration-200 text-sm font-medium text-gray-700 text-center hover:scale-105"
+                        className="px-2 sm:px-3 py-2 bg-gray-50 hover:bg-green-50 active:bg-green-100 hover:text-green-700 hover:border-green-300 border border-gray-200 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium text-gray-700 text-center hover:scale-105 active:scale-100 touch-manipulation"
                       >
                         {cityName}
                       </button>

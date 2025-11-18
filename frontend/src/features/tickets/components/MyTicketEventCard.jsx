@@ -43,10 +43,14 @@ export default function MyTicketEventCard({ event, tickets, apiBase }) {
     <article className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-all duration-200">
       {/* Event Image */}
       {event.ticket_image_url && (
-        <div className="relative h-32 overflow-hidden bg-gray-100">
+        <div className="relative h-32 overflow-hidden bg-gray-100" style={{ aspectRatio: '16/9' }}>
           <img
             src={`${event.ticket_image_url}${event.ticket_image_url.includes('?') ? '&' : '?'}t=${Date.now()}`}
             alt={event.title}
+            width="400"
+            height="225"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => {
               e.target.style.display = 'none';
@@ -107,7 +111,8 @@ export default function MyTicketEventCard({ event, tickets, apiBase }) {
                   const qrUrl = `${apiBase}/api/purchases/${type.tickets[0].id}/qr`;
                   window.open(qrUrl, '_blank', 'noopener,noreferrer');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-xs shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 hover:from-amber-500 hover:to-yellow-600"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg font-semibold text-xs shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 hover:from-amber-500 hover:to-yellow-600 touch-target"
+                aria-label={`View QR code for ${type.name} ticket`}
               >
                 <QrIcon className="w-3.5 h-3.5" />
                 <span>QR</span>
