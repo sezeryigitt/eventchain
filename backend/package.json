@@ -8,7 +8,10 @@
     "start": "node server.js",
     "seed": "node scripts/seed-mongodb.js",
     "extract-images": "node scripts/extract-image-urls.js",
-    "migrate-images": "node scripts/migrate-images-to-s3.js"
+    "migrate-images": "node scripts/migrate-images-to-s3.js",
+    "retry-failed": "node scripts/retry-failed-images.js",
+    "replace-images": "node scripts/replace-event-images.js",
+    "upload-local": "node scripts/upload-local-images.js"
   },
   "engines": {
     "node": ">=20"
@@ -21,7 +24,8 @@
     "express": "^4.19.2",
     "express-rate-limit": "^8.2.0",
     "mongoose": "^8.0.0",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.7"

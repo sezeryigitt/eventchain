@@ -229,6 +229,8 @@ export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
+  const [isBackendStarting, setIsBackendStarting] = useState(false)
+  const [retryCount, setRetryCount] = useState(0)
   const [mainCategory, setMainCategory] = useState('all')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [categories, setCategories] = useState([])
@@ -347,15 +349,73 @@ export default function Home() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [showDatePicker])
 
+  // Backend retry event listener
+  useEffect(() => {
+    const handleBackendRetry = (event) => {
+      const { retryCount: currentRetry, maxRetries } = event.detail
+      setIsBackendStarting(true)
+      setRetryCount(currentRetry)
+      console.log(`🔄 UI güncellendi: Deneme ${currentRetry}/${maxRetries}`)
+    }
+
+    const handleBackendReady = () => {
+      setIsBackendStarting(false)
+      setRetryCount(0)
+      setLoading(false)
+      console.log('✅ Backend hazır!')
+    }
+
+    const handleBackendFailed = () => {
+      setIsBackendStarting(false)
+      setRetryCount(0)
+      console.error('❌ Backend başlatılamadı')
+    }
+
+    window.addEventListener('backend-retry', handleBackendRetry)
+    window.addEventListener('backend-ready', handleBackendReady)
+    window.addEventListener('backend-failed', handleBackendFailed)
+
+    return () => {
+      window.removeEventListener('backend-retry', handleBackendRetry)
+      window.removeEventListener('backend-ready', handleBackendReady)
+      window.removeEventListener('backend-failed', handleBackendFailed)
+    }
+  }, [])
+
   const loadEvents = async (city) => {
     try {
       setLoading(true)
+      
+      // Check if this is potentially a cold start (first request)
+      const isFirstRequest = events.length === 0
+      if (isFirstRequest) {
+        console.log('🔵 İlk yükleme başlatılıyor... (Cold start olasılığı var)')
+      }
+      
       const response = await client.get('/api/events', {
         params: { city }
       })
+      
       setEvents(response.data || [])
+      setIsBackendStarting(false)
+      setRetryCount(0)
+      
+      console.log(`✅ ${response.data?.length || 0} event yüklendi`)
     } catch (error) {
       console.error('Failed to load events:', error)
+      
+      // Check if this is a cold start error
+      const isColdStartError = 
+        error.code === 'ECONNABORTED' || 
+        error.code === 'ERR_NETWORK' ||
+        !error.response ||
+        (error.response && error.response.status >= 500)
+      
+      if (isColdStartError) {
+        console.warn('⚠️ Cold start algılandı, retry mekanizması devrede...')
+        setIsBackendStarting(true)
+        // Retry mekanizması otomatik çalışacak (axios interceptor)
+      }
       
       // If city is invalid, clear it and show city selection modal
       if (error.response?.status === 400 && error.response?.data?.error === 'invalid_city_parameter') {
@@ -366,7 +426,11 @@ export default function Home() {
 
       setEvents([])
     } finally {
-      setLoading(false)
+      // Only set loading to false if backend is not starting
+      // (if backend is starting, keep loading state active)
+      if (!isBackendStarting) {
+        setLoading(false)
+      }
     }
   }
 
@@ -787,7 +851,12 @@ export default function Home() {
 
           <div className="flex-1 lg:w-3/4">
         {loading ? (
-          <LoadingState message="Loading events..." />
+          <LoadingState 
+            message={isBackendStarting ? "Backend başlatılıyor, lütfen bekleyin..." : "Loading events..."}
+            subMessage={isBackendStarting && retryCount > 0 ? `Deneme ${retryCount}/3...` : ''}
+            isBackendStarting={isBackendStarting}
+            fullScreen={true}
+          />
         ) : filteredAndSortedEvents.length === 0 ? (
           <EmptyState
             type="no-results"

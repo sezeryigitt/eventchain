@@ -1,8 +1,10 @@
 export default function LoadingState({
   type = 'spinner', 
   message = 'Loading...', 
+  subMessage = '',
   size = 'md',
-  fullScreen = false 
+  fullScreen = false,
+  isBackendStarting = false
 }) {
   const sizes = {
     sm: 'h-8 w-8',
@@ -12,8 +14,24 @@ export default function LoadingState({
 
   const Spinner = () => (
     <div className={`flex flex-col items-center justify-center ${fullScreen ? 'min-h-screen' : 'py-20'}`}>
-      <div className={`animate-spin rounded-full border-b-4 border-blue-600 ${sizes[size]}`}></div>
-      {message && <p className="mt-4 text-gray-600 text-sm">{message}</p>}
+      <div className={`animate-spin rounded-full border-b-4 ${isBackendStarting ? 'border-orange-500' : 'border-blue-600'} ${sizes[size]}`}></div>
+      {message && (
+        <div className="mt-6 text-center">
+          <p className={`text-lg font-medium ${isBackendStarting ? 'text-orange-600' : 'text-gray-700'}`}>
+            {message}
+          </p>
+          {subMessage && (
+            <p className="mt-2 text-sm text-gray-500 animate-pulse">
+              {subMessage}
+            </p>
+          )}
+          {isBackendStarting && (
+            <p className="mt-3 text-xs text-gray-400 max-w-md mx-auto">
+              💡 İlk yüklemede backend sunucusu başlatılıyor. Bu işlem ~30 saniye sürebilir.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 

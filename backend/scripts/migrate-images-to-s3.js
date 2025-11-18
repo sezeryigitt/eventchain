@@ -16,7 +16,11 @@ const s3Client = new S3Client({
 });
 
 const BUCKET_NAME = process.env.S3_BUCKET_NAME || 'eventchain-images';
-const S3_BASE_URL = `https://${BUCKET_NAME}.s3.amazonaws.com`;
+const AWS_REGION = process.env.AWS_REGION || 'us-east-1';
+// Use region-specific endpoint for S3
+const S3_BASE_URL = AWS_REGION === 'us-east-1' 
+  ? `https://${BUCKET_NAME}.s3.amazonaws.com`
+  : `https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com`;
 
 /**
  * Download image from URL
