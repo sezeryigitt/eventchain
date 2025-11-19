@@ -91,7 +91,7 @@ export default defineConfig({
   },
   // Optimize dependencies
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom'],
-    exclude: ['leaflet', 'react-leaflet'], // Lazy load these
+    include: ['react', 'react-dom', 'react-router-dom', 'leaflet'],
+    exclude: [],
   },
 })
