@@ -316,6 +316,69 @@ export default function Navbar() {
                   <span>My Tickets</span>
                 </div>
               </NavLink>
+
+              {/* Wallet section in mobile */}
+              <div className="pt-3 mt-3 border-t border-gray-200">
+                {!isConnected ? (
+                  <button
+                    onClick={() => {
+                      connect();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg font-semibold text-sm transition-all flex items-center gap-2 justify-center shadow-md"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                    <span>Connect Wallet</span>
+                  </button>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="px-4 py-3 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                          </svg>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-gray-500 font-medium">Connected</p>
+                          <p className="text-sm font-semibold text-gray-900 truncate">{address?.slice(0, 8)}...{address?.slice(-6)}</p>
+                        </div>
+                        <div className={`px-2 py-1 rounded-md ${isSepolia ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'} text-xs font-medium`}>
+                          {isSepolia ? 'Sepolia' : 'Wrong Net'}
+                        </div>
+                      </div>
+                    </div>
+                    {!isSepolia && (
+                      <button
+                        onClick={() => {
+                          switchToTargetChain();
+                          setMobileMenuOpen(false);
+                        }}
+                        className="w-full px-4 py-2.5 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-lg text-sm font-medium transition-all flex items-center gap-2 justify-center border border-yellow-200"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        Switch to Sepolia
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        disconnect();
+                        setMobileMenuOpen(false);
+                      }}
+                      className="w-full px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-sm font-medium transition-all flex items-center gap-2 justify-center border border-red-200"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                      Disconnect Wallet
+                    </button>
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
         )}
