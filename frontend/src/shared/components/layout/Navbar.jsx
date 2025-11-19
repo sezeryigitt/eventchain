@@ -4,7 +4,6 @@ import { WalletContext } from '../../../features/wallet/context/WalletContext';
 import { useCity } from '../../../features/city/context/CityContext';
 import { useSearch } from '../../../features/search/context/SearchContext';
 import SearchDropdown from '../../../features/search/components/SearchDropdown';
-import DarkModeToggle from '../../components/ui/DarkModeToggle';
 
 export default function Navbar() {
   const { address, isConnected, isSepolia, connect, disconnect, switchToTargetChain } = React.useContext(WalletContext);
@@ -35,12 +34,12 @@ export default function Navbar() {
   const navLinkClass = ({ isActive }) =>
     `relative px-3 py-2 text-sm font-semibold transition-all duration-200 ${
       isActive 
-        ? 'text-blue-600 dark:text-blue-400' 
-        : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400'
+        ? 'text-blue-600' 
+        : 'text-gray-700 hover:text-blue-600'
     }`;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-[1200] glass-premium border-b">
+    <header className="fixed top-0 left-0 right-0 z-[1200] bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link to="/" className="flex items-center flex-shrink-0">
@@ -50,7 +49,7 @@ export default function Navbar() {
                   <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <span className="text-xl font-bold text-gray-900 dark:text-white">EventChain</span>
+              <span className="text-xl font-bold text-gray-900">EventChain</span>
             </div>
           </Link>
 
@@ -70,7 +69,6 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
-            <DarkModeToggle />
             <div className="relative" ref={searchInputRef}>
               <div className="relative">
                 <input
@@ -171,7 +169,7 @@ export default function Navbar() {
 
                 {profileMenuOpen && (
                   <div 
-                    className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-200 dark:border-slate-700 py-2 animate-slideDown"
+                    className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 animate-slideDown"
                     role="menu"
                     aria-label="Wallet options"
                   >
@@ -239,7 +237,7 @@ export default function Navbar() {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 min-h-[44px] min-w-[44px] text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors touch-target"
+            className="lg:hidden p-2 min-h-[44px] min-w-[44px] text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors touch-target"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -257,7 +255,7 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <div 
             id="mobile-menu" 
-            className="lg:hidden py-4 animate-slideDown border-t border-gray-100 dark:border-slate-700"
+            className="lg:hidden py-4 animate-slideDown border-t border-gray-100"
             role="navigation"
             aria-label="Mobile navigation"
           >
@@ -273,7 +271,7 @@ export default function Navbar() {
                     }}
                     onFocus={() => setIsDropdownOpen(true)}
                     placeholder="Search events..."
-                    className="w-full pl-10 pr-4 py-2.5 min-h-[44px] bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full pl-10 pr-4 py-2.5 min-h-[44px] bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                     aria-label="Search events"
                     role="searchbox"
                   />
