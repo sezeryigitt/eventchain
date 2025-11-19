@@ -4,6 +4,7 @@ import { WalletContext } from '../../../features/wallet/context/WalletContext';
 import { useCity } from '../../../features/city/context/CityContext';
 import { useSearch } from '../../../features/search/context/SearchContext';
 import SearchDropdown from '../../../features/search/components/SearchDropdown';
+import DarkModeToggle from '../../components/ui/DarkModeToggle';
 
 export default function Navbar() {
   const { address, isConnected, isSepolia, connect, disconnect, switchToTargetChain } = React.useContext(WalletContext);
@@ -69,6 +70,7 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
+            <DarkModeToggle />
             <div className="relative" ref={searchInputRef}>
               <div className="relative">
                 <input
