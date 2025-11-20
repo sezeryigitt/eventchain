@@ -592,9 +592,9 @@ export default function EventDetail() {
                               <button
                                 onClick={() => updateTicketQuantity(ticket.id, quantity - 1)}
                                 disabled={quantity <= 0}
-                                className="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 hover:border-blue-500 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center"
+                                className="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 hover:border-blue-500 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center group"
                               >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 text-slate-600 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M20 12H4" />
                                 </svg>
                               </button>
@@ -606,9 +606,9 @@ export default function EventDetail() {
                               <button
                                 onClick={() => updateTicketQuantity(ticket.id, quantity + 1)}
                                 disabled={quantity >= Math.min(remaining, maxAllowed)}
-                                className="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 hover:border-blue-500 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center"
+                                className="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 hover:border-blue-500 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center group"
                               >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 text-slate-600 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
                                 </svg>
                               </button>
