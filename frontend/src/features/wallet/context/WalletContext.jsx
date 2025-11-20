@@ -21,6 +21,7 @@ export function WalletProvider({ children }) {
   const [address, setAddress] = React.useState(null)
   const [chainId, setChainId] = React.useState(null)
   const [showSetupGuide, setShowSetupGuide] = React.useState(false)
+  const connectingRef = React.useRef(false)
 
   const isConnected = !!address
   const isSepolia = chainId === TARGET_CHAIN_ID
@@ -60,12 +61,20 @@ export function WalletProvider({ children }) {
   }, [getProvider])
 
   const connect = React.useCallback(async () => {
+    // Prevent duplicate connection requests
+    if (connectingRef.current) {
+      console.log('Connection already in progress...');
+      return;
+    }
+
     const provider = getProvider()
     if (!provider) {
       // MetaMask not found - show setup guide
       setShowSetupGuide(true)
       return
     }
+
+    connectingRef.current = true;
     try {
       const accounts = await provider.send('eth_requestAccounts', [])
       const network = await provider.getNetwork()
@@ -89,7 +98,12 @@ export function WalletProvider({ children }) {
         toast.success('Wallet connected')
       }
     } catch (err) {
-      toast.error('Connection rejected')
+      // Ignore if user already has a pending request
+      if (err?.code !== -32002) {
+        toast.error('Connection rejected')
+      }
+    } finally {
+      connectingRef.current = false;
     }
   }, [getProvider])
 
