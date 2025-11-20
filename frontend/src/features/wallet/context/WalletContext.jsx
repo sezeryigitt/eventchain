@@ -84,7 +84,7 @@ export function WalletProvider({ children }) {
       }
       
       if (Number(network.chainId) !== TARGET_CHAIN_ID) {
-toast.error('Wrong network. Please switch to Sepolia Testnet.')
+        toast.error('Wrong network. Please switch to Sepolia Testnet.')
       } else {
         toast.success('Wallet connected')
       }
@@ -102,15 +102,15 @@ toast.error('Wrong network. Please switch to Sepolia Testnet.')
     if (!provider) return
     try {
       await provider.send('wallet_switchEthereumChain', [{ chainId: TARGET_CHAIN_PARAMS.chainId }])
-toast.success('Switched to Sepolia')
+      toast.success('Switched to Sepolia')
       const network = await provider.getNetwork()
       setChainId(Number(network.chainId))
     } catch (err) {
       // If the chain is not added to MetaMask, add it
-      if (err && (err.code === 4902 || err?.message?.includes('Unrecognized chain ID'))) {
+      if (err && (err?.code === 4902 || err?.message?.includes('Unrecognized chain ID'))) {
         try {
           await provider.send('wallet_addEthereumChain', [TARGET_CHAIN_PARAMS])
-toast.success('Sepolia added. Switching...')
+          toast.success('Sepolia added. Switching...')
           await provider.send('wallet_switchEthereumChain', [{ chainId: TARGET_CHAIN_PARAMS.chainId }])
           const network = await provider.getNetwork()
           setChainId(Number(network.chainId))
@@ -133,7 +133,7 @@ toast.success('Sepolia added. Switching...')
         const parsed = typeof cid === 'string' ? parseInt(cid, 16) : Number(cid)
         setChainId(parsed)
         if (parsed !== TARGET_CHAIN_ID) {
-toast.error('Wrong network. Please switch to Sepolia Testnet to proceed.')
+          toast.error('Wrong network. Please switch to Sepolia Testnet to proceed.')
         }
       }
       window.ethereum.on('accountsChanged', handlerAccounts)

@@ -108,34 +108,30 @@ const CalendarGrid = memo(({
 
     // Ensure index is within bounds
     if (newIndex >= 0 && newIndex < 42) {
-      const targetDate = calendarDays[newIndex];
-      // Navigate to any date, but prefer current month dates
-      const targetElement = document.querySelector(`[data-day-index="${newIndex}"]`);
-      if (targetElement) {
-        const button = targetElement.querySelector('[role="button"]');
-        if (button) {
-          button.focus();
-        }
+      // Find all buttons in the grid and focus the target one
+      const gridButtons = document.querySelectorAll('[role="grid"] button');
+      if (gridButtons[newIndex]) {
+        gridButtons[newIndex].focus();
       }
     }
   }, [calendarDays, isCurrentMonth]);
 
   return (
-    <div className="bg-white">
+    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6">
       {/* Day headers */}
       <div 
-        className="grid grid-cols-7 gap-1 lg:gap-2 mb-3"
+        className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-3"
         role="row"
       >
         {dayHeaders.map((day, index) => (
           <div
             key={day}
             role="columnheader"
-            className="text-center text-xs sm:text-sm lg:text-base font-bold text-gray-800 py-2 lg:py-3 bg-gradient-to-b from-gray-50 to-gray-100 rounded-lg"
+            className="text-center text-[10px] sm:text-xs lg:text-sm font-bold text-gray-700 py-1.5 sm:py-2 lg:py-3 bg-gradient-to-b from-gray-50 to-gray-100 rounded-md sm:rounded-lg"
             aria-label={dayHeadersFull[index]}
           >
             {/* Show abbreviated on mobile, full on larger screens */}
-            <span className="sm:hidden" aria-hidden="true">{day}</span>
+            <span className="sm:hidden" aria-hidden="true">{day.slice(0, 2)}</span>
             <span className="hidden sm:inline lg:hidden" aria-hidden="true">{day}</span>
             <span className="hidden lg:inline" aria-hidden="true">{dayHeadersFull[index]}</span>
           </div>
@@ -144,7 +140,7 @@ const CalendarGrid = memo(({
 
       {/* Calendar grid - 7x6 days */}
       <div 
-        className="grid grid-cols-7 gap-1 lg:gap-2"
+        className="grid grid-cols-7 gap-1 sm:gap-2"
         role="grid"
         aria-label={`Calendar for ${currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`}
         aria-describedby="calendar-instructions"
@@ -155,21 +151,15 @@ const CalendarGrid = memo(({
           const inCurrentMonth = isCurrentMonth(date);
 
           return (
-            <div
+            <CalendarDay
               key={date.toISOString()}
-              role="gridcell"
-              data-day-index={index}
-              onKeyDown={(e) => handleKeyDown(e, index)}
-            >
-              <CalendarDay
-                date={date}
-                events={dateEvents}
-                isCurrentMonth={inCurrentMonth}
-                isSelected={isSelected}
-                onSelect={() => onDateSelect(date)}
-                tabIndex={inCurrentMonth && index === 0 ? 0 : -1}
-              />
-            </div>
+              date={date}
+              events={dateEvents}
+              isCurrentMonth={inCurrentMonth}
+              isSelected={isSelected}
+              onSelect={() => onDateSelect(date)}
+              tabIndex={inCurrentMonth && index === 0 ? 0 : -1}
+            />
           );
         })}
       </div>
