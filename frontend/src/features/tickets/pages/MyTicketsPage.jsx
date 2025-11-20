@@ -111,23 +111,23 @@ export default function MyTickets() {
 
             {/* Quick Stats */}
             <div className="flex items-center gap-3 sm:gap-4 w-full xl:w-auto justify-around xl:justify-start">
-              <div className="text-center">
+              <div className="text-center min-w-[70px]">
                 <div className="text-xl sm:text-2xl font-bold text-gray-900">
                   {cleanItems.length}
                 </div>
-                <div className="text-xs font-medium text-gray-600">Total Tickets</div>
+                <div className="text-[10px] sm:text-xs font-medium text-gray-600 whitespace-nowrap">Total Tickets</div>
               </div>
-              <div className="text-center">
+              <div className="text-center min-w-[70px]">
                 <div className="text-xl sm:text-2xl font-bold text-emerald-600">
                   {sections.upcoming.length}
                 </div>
-                <div className="text-xs font-medium text-gray-600">Upcoming</div>
+                <div className="text-[10px] sm:text-xs font-medium text-gray-600 whitespace-nowrap">Upcoming</div>
               </div>
-              <div className="text-center">
+              <div className="text-center min-w-[70px]">
                 <div className="text-xl sm:text-2xl font-bold text-gray-600">
                   {sections.past.length}
                 </div>
-                <div className="text-xs font-medium text-gray-600">Past Events</div>
+                <div className="text-[10px] sm:text-xs font-medium text-gray-600 whitespace-nowrap">Past Events</div>
               </div>
             </div>
           </div>
@@ -191,14 +191,14 @@ export default function MyTickets() {
                   Status:
                 </label>
                 <select
-                  className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto min-w-[160px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >
                   <option value="all">All Statuses</option>
                   <option value="upcoming">Upcoming Events</option>
                   <option value="past">Past Events</option>
-                  <option value="refunded">Canceled/Refunded</option>
+                  <option value="refunded">Canceled / Refunded</option>
                 </select>
               </div>
 
@@ -207,7 +207,7 @@ export default function MyTickets() {
                   Sort:
                 </label>
                 <select
-                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto min-w-[140px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                 >
