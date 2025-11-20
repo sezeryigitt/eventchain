@@ -81,7 +81,7 @@ export default function MyTickets() {
           <div className="flex flex-col xl:flex-row items-start xl:items-center gap-4 sm:gap-6 mb-4 sm:mb-6">
             {/* Search Section - Enhanced */}
             <div className="flex-1 min-w-0 w-full">
-              <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
                 Search Events & Tickets
               </label>
               <div className="relative">
@@ -112,22 +112,22 @@ export default function MyTickets() {
             {/* Quick Stats */}
             <div className="flex items-center gap-3 sm:gap-4 w-full xl:w-auto justify-around xl:justify-start">
               <div className="text-center">
-                <div className="text-xl sm:text-2xl font-bold text-slate-700">
+                <div className="text-xl sm:text-2xl font-bold text-gray-900">
                   {cleanItems.length}
                 </div>
-                <div className="text-xs text-slate-500">Total Tickets</div>
+                <div className="text-xs font-medium text-gray-600">Total Tickets</div>
               </div>
               <div className="text-center">
                 <div className="text-xl sm:text-2xl font-bold text-emerald-600">
                   {sections.upcoming.length}
                 </div>
-                <div className="text-xs text-slate-500">Upcoming</div>
+                <div className="text-xs font-medium text-gray-600">Upcoming</div>
               </div>
               <div className="text-center">
-                <div className="text-xl sm:text-2xl font-bold text-slate-400">
+                <div className="text-xl sm:text-2xl font-bold text-gray-600">
                   {sections.past.length}
                 </div>
-                <div className="text-xs text-slate-500">Past Events</div>
+                <div className="text-xs font-medium text-gray-600">Past Events</div>
               </div>
             </div>
           </div>
@@ -187,7 +187,7 @@ export default function MyTickets() {
             {/* Smart Filters */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 sm:flex-none">
-                <label className="text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+                <label className="text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap">
                   Status:
                 </label>
                 <select
@@ -203,7 +203,7 @@ export default function MyTickets() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 sm:flex-none">
-                <label className="text-sm font-semibold text-gray-700 whitespace-nowrap">
+                <label className="text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap">
                   Sort:
                 </label>
                 <select

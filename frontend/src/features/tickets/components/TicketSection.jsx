@@ -41,14 +41,14 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
 
   return (
     <div className="mb-8">
-      <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+      <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-gray-900">
         <span
           className={`inline-block h-2.5 w-2.5 rounded-full ${styles.dot}`}
         ></span>
         {title}
       </h3>
       {groups.length === 0 ? (
-        <div className="rounded-md border bg-white p-4 text-gray-500">
+        <div className="rounded-md border border-gray-200 bg-white p-4 text-gray-700 font-medium">
           No tickets.
         </div>
       ) : (

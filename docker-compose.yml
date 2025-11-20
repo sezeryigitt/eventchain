@@ -1,40 +1,12 @@
-﻿version: '3.9'
+version: '3.9'
 
 services:
-  # MongoDB Database
-  mongodb:
-    image: mongo:8.0
-    container_name: eventchain-mongodb
-    environment:
-      MONGO_INITDB_DATABASE: eventchain
-    volumes:
-      # Persist MongoDB data on the host so changes from Compass survive container recreations
-      - ./data/mongodb:/data/db
-      # Seed data for initial database setup
-      - ./mongo-seed:/docker-entrypoint-initdb.d/seed:ro
-      - ./mongo-seed/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
-    ports:
-      - '27018:27017'
-    restart: unless-stopped
-    networks:
-      - ticketapp-network
-    healthcheck:
-      test: echo 'db.runCommand(\"ping\").ok' | mongosh localhost:27017/eventchain --quiet
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 40s
-
   # Backend API
   backend:
     build: ./backend
     container_name: eventchain-backend
-    depends_on:
-      mongodb:
-        condition: service_healthy
     env_file: .env
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/eventchain
       NODE_ENV: development
       PORT: 4001
     volumes:
@@ -55,6 +27,8 @@ services:
     environment:
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
+      # Docker içinde backend service name ile bağlan
+      VITE_API_BASE_URL: http://backend:4001
     ports:
       - '3000:5173'
     volumes:

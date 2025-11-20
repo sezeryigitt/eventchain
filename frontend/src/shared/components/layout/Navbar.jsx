@@ -150,7 +150,7 @@ export default function Navbar() {
                     </svg>
                   </div>
                   <div className="flex flex-col items-start">
-                    <span className="text-xs text-gray-500 font-medium">Connected</span>
+                    <span className="text-xs text-gray-600 font-medium">Connected</span>
                     <span className="text-sm font-semibold text-gray-900">{address?.slice(0, 6)}...{address?.slice(-4)}</span>
                   </div>
                   <div className="flex items-center gap-1 px-2 py-1 bg-white rounded-md border border-gray-200">
@@ -164,8 +164,8 @@ export default function Navbar() {
 
                 {profileMenuOpen && (
                   <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 animate-slideDown">
-                    <div className="px-4 py-3 border-b border-gray-100">
-                      <p className="text-xs text-gray-500 mb-2">Wallet Address</p>
+                  <div className="px-4 py-3 border-b border-gray-100">
+                      <p className="text-xs text-gray-600 font-medium mb-2">Wallet Address</p>
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(address);
@@ -189,7 +189,7 @@ export default function Navbar() {
                         </svg>
                         <div>
                           <p className="text-sm font-medium text-gray-900">Switch Network</p>
-                          <p className="text-xs text-gray-500">Change to Sepolia Testnet</p>
+                          <p className="text-xs text-gray-600">Change to Sepolia Testnet</p>
                         </div>
                       </button>
                     )}
@@ -204,7 +204,7 @@ export default function Navbar() {
                       </svg>
                       <div className="flex-1">
                         <span className="text-sm font-semibold text-blue-600">My Tickets</span>
-                        <p className="text-xs text-gray-500 mt-0.5">View your purchased tickets</p>
+                        <p className="text-xs text-gray-600 mt-0.5">View your purchased tickets</p>
                       </div>
                     </Link>
 

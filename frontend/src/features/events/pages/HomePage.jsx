@@ -561,7 +561,7 @@ export default function Home() {
               <div className="flex-1 sm:flex-none">
                 <p className="text-xs sm:text-sm text-gray-700">
                   <span className="font-semibold text-gray-900">{filteredAndSortedEvents.length}</span> events
-                  {searchQuery && <span className="text-gray-500 ml-1 hidden sm:inline">for "{searchQuery}"</span>}
+                  {searchQuery && <span className="text-gray-600 ml-1 hidden sm:inline">for "{searchQuery}"</span>}
                 </p>
               </div>
             </div>
@@ -905,13 +905,13 @@ export default function Home() {
                   </div>
                 </div>
                 <div className={`p-4 sm:p-6 space-y-2 sm:space-y-3 ${viewMode === 'list' ? 'md:flex-1' : ''}`}>
-                  <div className="flex items-center gap-2 text-gray-600 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2 text-gray-700 text-xs sm:text-sm">
                     <svg className="w-4 h-4 flex-shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span className="font-medium truncate">{formatEventDate(event.date)} · {formatEventTime(event.date)}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-gray-600 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2 text-gray-700 text-xs sm:text-sm">
                     <svg className="w-4 h-4 flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -926,7 +926,7 @@ export default function Home() {
                       <div className="flex flex-col">
                         <div className="flex items-center gap-1.5">
                           <span className={`font-bold text-sm ${
-                            minPrice ? 'bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent' : 'text-gray-500'
+                            minPrice ? 'bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent' : 'text-gray-600'
                           }`}>{priceDisplay}</span>
                           <div className="relative group/tooltip">
                             <button
@@ -957,7 +957,7 @@ export default function Home() {
                           </div>
                         </div>
                         {priceUsd && (
-                          <span className="text-xs text-gray-500">≈ {priceUsd}</span>
+                          <span className="text-xs text-gray-600">≈ {priceUsd}</span>
                         )}
                       </div>
                     </div>
