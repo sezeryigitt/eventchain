@@ -86,7 +86,7 @@ export default function CategoryFilter({
   return (
     <div className="space-y-1.5">
       <div>
-        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+        <label className="block text-xs font-semibold text-slate-900 mb-1.5">
           Event Category
         </label>
         <div className="flex flex-wrap gap-1.5">
@@ -123,7 +123,7 @@ export default function CategoryFilter({
 
       {currentCategory.subcategories.length > 0 && (
         <div className="subcategory-dropdown-container">
-          <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-900 mb-1.5">
             Subcategory
           </label>
           

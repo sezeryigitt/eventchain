@@ -270,35 +270,21 @@ export default function WalletSetupGuideModal({ show, onClose, onComplete }) {
               <li className="flex items-start gap-3">
                 <span className="flex-shrink-0 w-6 h-6 bg-yellow-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
                 <div>
-                  <p className="font-medium">Visit a Sepolia faucet</p>
-                  <div className="mt-2 space-y-2">
+                  <p className="font-medium">Visit a Sepolia Faucet</p>
+                  <div className="mt-2">
                     <a 
-                      href="https://sepoliafaucet.com" 
+                      href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="block px-3 py-2 bg-white dark:bg-slate-800 border border-yellow-300 dark:border-yellow-700 rounded-lg hover:bg-yellow-50 dark:hover:bg-slate-700 transition-colors"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-medium text-gray-900 dark:text-white">sepoliafaucet.com</span>
+                        <span className="font-medium text-gray-900 dark:text-white">Google Cloud Sepolia Faucet</span>
                         <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                         </svg>
                       </div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Recommended - Simple & fast</p>
-                    </a>
-                    <a 
-                      href="https://www.alchemy.com/faucets/ethereum-sepolia" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="block px-3 py-2 bg-white dark:bg-slate-800 border border-yellow-300 dark:border-yellow-700 rounded-lg hover:bg-yellow-50 dark:hover:bg-slate-700 transition-colors"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium text-gray-900 dark:text-white">Alchemy Sepolia Faucet</span>
-                        <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Alternative option</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Instant & reliable - Powered by Google</p>
                     </a>
                   </div>
                 </div>
