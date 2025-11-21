@@ -46,9 +46,19 @@ function EventMap({
   const [mapError, setMapError] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mapInstance, setMapInstance] = useState(null);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
 
-  const isMobile = useMemo(() => {
-    return window.innerWidth < 768;
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const cityCoords = useMemo(() => {
@@ -200,15 +210,15 @@ function EventMap({
   const mapOptions = useMemo(() => ({
     zoomControl: !isMobile,
     dragging: true,
-    touchZoom: true,
+    touchZoom: isMobile ? 'center' : true,
     doubleClickZoom: true,
-    scrollWheelZoom: true,
+    scrollWheelZoom: !isMobile,
     wheelDebounceTime: 100,
     wheelPxPerZoomLevel: 60,
-    keyboard: true,
+    keyboard: !isMobile,
     keyboardPanDelta: 80,
-    tap: true,
-    tapTolerance: 15,
+    tap: isMobile,
+    tapTolerance: isMobile ? 20 : 15,
     bounceAtZoomLimits: true,
     inertia: true,
     inertiaDeceleration: isMobile ? 3000 : 3400,
@@ -216,15 +226,27 @@ function EventMap({
     zoomAnimation: true,
     zoomAnimationThreshold: 4,
     fadeAnimation: true,
-    markerZoomAnimation: true
+    markerZoomAnimation: true,
+    preferCanvas: isMobile
   }), [isMobile]);
+
+  useEffect(() => {
+    if (!mapInstance) return;
+
+    // Ensure Leaflet map correctly sizes itself, especially on mobile and when toggling fullscreen
+    const resizeId = setTimeout(() => {
+      mapInstance.invalidateSize();
+    }, 0);
+
+    return () => clearTimeout(resizeId);
+  }, [mapInstance, isMobile, isFullscreen, selectedCity]);
 
   return (
     <div 
       className={`event-map-container relative ${
         isFullscreen 
           ? 'event-map-container-fullscreen fixed inset-x-0 bottom-0 top-[64px] sm:top-[80px] z-[900]' 
-          : 'relative w-full h-full min-h-[400px] sm:min-h-[460px] md:min-h-[520px] lg:min-h-[620px] xl:min-h-[680px]' 
+          : 'relative w-full h-full min-h-[500px] sm:min-h-[520px] md:min-h-[580px] lg:min-h-[640px] xl:min-h-[700px]' 
       }`}
       role="application"
       aria-label={`Interactive event map showing ${validEvents.length} events in ${selectedCity}`}
@@ -312,8 +334,11 @@ function EventMap({
         zoom={mapZoom}
         className={`w-full h-full shadow-lg ${isMobile ? 'rounded-none' : 'rounded-lg'} ${isFullscreen ? 'pointer-events-auto event-map-container-inner' : ''}`}
         {...mapOptions}
-        whenCreated={setMapInstance}
-        ref={setMapInstance}
+        ref={(map) => {
+          if (map && !mapInstance) {
+            setMapInstance(map);
+          }
+        }}
         aria-label="Map view"
         role="region"
       >
