@@ -187,11 +187,11 @@ export default function MyTickets() {
             {/* Smart Filters */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 sm:flex-none">
-                <label className="text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap">
+                <label className="text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">
                   Status:
                 </label>
                 <select
-                  className="w-full sm:w-auto min-w-[160px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto min-w-[160px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >
@@ -203,11 +203,11 @@ export default function MyTickets() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 sm:flex-none">
-                <label className="text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap">
+                <label className="text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">
                   Sort:
                 </label>
                 <select
-                  className="w-full sm:w-auto min-w-[140px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto min-w-[140px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                 >
