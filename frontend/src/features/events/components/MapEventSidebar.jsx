@@ -91,7 +91,7 @@ export default function MapEventSidebar({
       <aside
         className={`fixed inset-y-0 right-0 z-50 w-full max-w-md transform bg-white shadow-2xl transition-transform duration-300 ease-in-out sm:max-w-lg lg:relative lg:z-auto lg:flex lg:flex-col lg:w-[380px] lg:max-w-none lg:rounded-3xl lg:border lg:border-slate-200 lg:bg-white/90 lg:shadow-xl ${
           isOpen
-            ? "translate-x-0 lg:translate-x-0"
+            ? "lg:translate-x-0"
             : "translate-x-full lg:translate-x-0 lg:hidden"
         }`}
         role="dialog"

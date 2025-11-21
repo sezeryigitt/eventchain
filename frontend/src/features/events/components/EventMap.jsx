@@ -236,10 +236,33 @@ function EventMap({
     // Ensure Leaflet map correctly sizes itself, especially on mobile and when toggling fullscreen
     const resizeId = setTimeout(() => {
       mapInstance.invalidateSize();
-    }, 0);
+    }, 100);
 
     return () => clearTimeout(resizeId);
   }, [mapInstance, isMobile, isFullscreen, selectedCity]);
+
+  // Additional invalidateSize on mount to fix initial render issue
+  useEffect(() => {
+    if (!mapInstance) return;
+    
+    // Force immediate resize on mount
+    mapInstance.invalidateSize();
+    
+    // Additional resize after a short delay to catch any late parent sizing
+    const mountResizeId = setTimeout(() => {
+      mapInstance.invalidateSize();
+    }, 50);
+    
+    // Final resize to ensure proper sizing
+    const finalResizeId = setTimeout(() => {
+      mapInstance.invalidateSize();
+    }, 200);
+
+    return () => {
+      clearTimeout(mountResizeId);
+      clearTimeout(finalResizeId);
+    };
+  }, [mapInstance]);
 
   return (
     <div 
@@ -333,10 +356,18 @@ function EventMap({
         center={mapCenter}
         zoom={mapZoom}
         className={`w-full h-full shadow-lg ${isMobile ? 'rounded-none' : 'rounded-lg'} ${isFullscreen ? 'pointer-events-auto event-map-container-inner' : ''}`}
+        style={{ height: '100%', width: '100%' }}
         {...mapOptions}
         ref={(map) => {
           if (map && !mapInstance) {
             setMapInstance(map);
+          }
+        }}
+        whenReady={(mapEvent) => {
+          // Invalidate size immediately when map is ready
+          if (mapEvent?.target) {
+            setTimeout(() => mapEvent.target.invalidateSize(), 0);
+            setTimeout(() => mapEvent.target.invalidateSize(), 100);
           }
         }}
         aria-label="Map view"

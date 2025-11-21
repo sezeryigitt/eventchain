@@ -32,6 +32,14 @@ export default function MapPage() {
 
   const handleEventSelect = (rawEventId) => {
     const eventId = rawEventId || null
+    
+    // On mobile (< 1024px = lg breakpoint), don't open sidebar when clicking markers
+    const isMobileView = window.innerWidth < 1024;
+    if (isMobileView && eventId) {
+      // Don't set selected event ID on mobile - sidebar won't open
+      return;
+    }
+    
     setSelectedEventId(eventId)
     if (eventId) {
       loadTicketsForEvent(eventId)
@@ -440,7 +448,7 @@ export default function MapPage() {
               </Suspense>
               {!selectedEvent && (
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-white via-white/80 to-transparent p-4 lg:hidden">
-                  <p className="text-sm text-slate-600 text-center">Tap any event pin to see details</p>
+                  <p className="text-sm text-slate-600 text-center">Tap any event pin for quick info</p>
                 </div>
               )}
             </div>
