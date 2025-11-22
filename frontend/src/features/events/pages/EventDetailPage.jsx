@@ -182,6 +182,7 @@ export default function EventDetail() {
     const selectedTickets = getSelectedTickets()
     const walletContext = { isConnected, isSepolia, connect, switchToTargetChain }
 
+    console.log('🎫 Starting purchase flow...')
     const result = await executePurchaseFlow(
       selectedTickets,
       getTicketQuantity,
@@ -193,7 +194,10 @@ export default function EventDetail() {
       tickets
     )
 
+    console.log('🎫 Purchase flow result:', result)
+    
     if (result.success && result.details) {
+      console.log('✅ Purchase successful! Opening modal...')
       // Update purchased ticket counts locally first (optimistic update)
       setPurchasedTicketCounts(prev => {
         const updated = { ...prev }

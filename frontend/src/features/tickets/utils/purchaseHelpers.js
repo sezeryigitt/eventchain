@@ -236,21 +236,27 @@ export const executePurchaseFlow = async (
     let lastTxHash = ''
     let lastLoadingToast = null
 
+    console.log('🔄 Processing', selectedTickets.length, 'ticket type(s)...')
+
     for (const ticket of selectedTickets) {
       const quantity = getTicketQuantity(ticket.id)
       totalTickets += quantity
       totalAmount += parseFloat(ticket.price_eth || 0) * quantity
       
+      console.log('💳 Processing blockchain transaction for ticket:', ticket.id)
       const txResult = await processBlockchainTransaction(ticket, quantity)
       lastLoadingToast = txResult.loadingToast
       
       if (!txResult.success) {
+        console.error('❌ Blockchain transaction failed:', txResult.error)
         handlePurchaseError(txResult.error)
         return { success: false }
       }
 
       lastTxHash = txResult.tx.hash
+      console.log('✅ Transaction hash:', lastTxHash)
 
+      console.log('💾 Recording purchase in backend...')
       const recordResult = await recordPurchaseInBackend(
         ticket.id,
         address,
@@ -259,6 +265,7 @@ export const executePurchaseFlow = async (
       )
 
       if (!recordResult.success) {
+        console.error('❌ Backend recording failed:', recordResult.error)
         if (lastLoadingToast) toast.dismiss(lastLoadingToast)
         handlePurchaseError(recordResult.error, recordResult.errorType)
         
@@ -268,6 +275,8 @@ export const executePurchaseFlow = async (
         
         return { success: false }
       }
+      
+      console.log('✅ Backend recording successful')
     }
 
     const purchaseData = {
@@ -277,7 +286,9 @@ export const executePurchaseFlow = async (
       transactionHash: lastTxHash
     }
 
+    console.log('🎉 Purchase complete! Data:', purchaseData)
     await handlePurchaseSuccess(setTicketQuantities, loadPurchasedTicketCounts, purchaseData, tickets)
+    console.log('✅ Returning success result')
     return { success: true, details: purchaseData }
   } catch (error) {
     handlePurchaseError(error?.message || 'Purchase failed')
