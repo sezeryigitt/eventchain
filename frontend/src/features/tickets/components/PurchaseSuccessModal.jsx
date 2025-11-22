@@ -48,7 +48,7 @@ export default function PurchaseSuccessModal({
   const { totalTickets, totalAmount, eventTitle } = purchaseDetails || {};
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -103,19 +103,19 @@ export default function PurchaseSuccessModal({
           </div>
 
           {/* Success Icon */}
-          <div className="relative mb-4 animate-in zoom-in duration-500" style={{ animationDelay: '0.2s' }}>
+          <div className="relative mb-4 animate-scale-in" style={{ animationDelay: '0.2s' }}>
             <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-full shadow-lg">
-              <svg className="w-14 h-14 text-emerald-500 animate-in zoom-in duration-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ animationDelay: '0.4s' }}>
+              <svg className="w-14 h-14 text-emerald-500 animate-scale-in" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ animationDelay: '0.4s' }}>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
               </svg>
             </div>
           </div>
 
           {/* Success Message */}
-          <h2 className="relative text-3xl font-bold text-white mb-2 animate-in slide-in-from-bottom duration-500" style={{ animationDelay: '0.3s' }}>
+          <h2 className="relative text-3xl font-bold text-white mb-2 animate-slide-up" style={{ animationDelay: '0.3s' }}>
             🎉 Congratulations!
           </h2>
-          <p className="relative text-white/90 text-lg animate-in slide-in-from-bottom duration-500" style={{ animationDelay: '0.4s' }}>
+          <p className="relative text-white/90 text-lg animate-slide-up" style={{ animationDelay: '0.4s' }}>
             Your purchase was successful!
           </p>
         </div>
@@ -123,7 +123,7 @@ export default function PurchaseSuccessModal({
         {/* Content */}
         <div className="px-6 sm:px-8 py-6 space-y-5">
           {/* Purchase Summary */}
-          <div className="animate-in slide-in-from-bottom duration-500" style={{ animationDelay: '0.5s' }}>
+          <div className="animate-slide-up" style={{ animationDelay: '0.5s' }}>
             <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 sm:p-5 border-2 border-blue-200">
               <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2 text-base">
                 <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,7 +155,7 @@ export default function PurchaseSuccessModal({
 
           {/* Transaction Info */}
           {transactionHash && (
-            <div className="animate-in slide-in-from-bottom duration-500" style={{ animationDelay: '0.6s' }}>
+            <div className="animate-slide-up" style={{ animationDelay: '0.6s' }}>
               <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center shadow-sm">
@@ -186,7 +186,7 @@ export default function PurchaseSuccessModal({
           )}
 
           {/* Info Messages */}
-          <div className="space-y-2.5 animate-in slide-in-from-bottom duration-500" style={{ animationDelay: '0.7s' }}>
+          <div className="space-y-2.5 animate-slide-up" style={{ animationDelay: '0.7s' }}>
             <div className="flex items-start gap-3 text-sm text-gray-700 bg-blue-50/50 rounded-lg p-3">
               <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
@@ -202,7 +202,7 @@ export default function PurchaseSuccessModal({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-2 animate-in slide-in-from-bottom duration-500" style={{ animationDelay: '0.8s' }}>
+          <div className="flex flex-col sm:flex-row gap-3 pt-2 animate-slide-up" style={{ animationDelay: '0.8s' }}>
             <Link
               to="/mytickets"
               className="flex-1 py-3 px-4 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl text-center flex items-center justify-center gap-2"
