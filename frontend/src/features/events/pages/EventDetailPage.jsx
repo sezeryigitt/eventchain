@@ -858,7 +858,13 @@ export default function EventDetail() {
       {/* Purchase Success Modal */}
       <PurchaseSuccessModal
         isOpen={showSuccessModal}
-        onClose={() => setShowSuccessModal(false)}
+        onClose={() => {
+          setShowSuccessModal(false)
+          // Reload ticket counts after modal is closed
+          if (tickets.length > 0) {
+            loadPurchasedTicketCounts(tickets)
+          }
+        }}
         purchaseDetails={successDetails}
         transactionHash={successDetails?.transactionHash}
         eventId={id}

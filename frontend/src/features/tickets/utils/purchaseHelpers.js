@@ -191,10 +191,13 @@ export const handlePurchaseSuccess = async (setTicketQuantities, loadPurchasedTi
   // Don't show a toast here - the success modal is more celebratory and informative
   // The modal will show all purchase details with animations
   
+  // Clear ticket quantities
   setTicketQuantities({})
-  // Don't reload ticket counts here - it causes state updates that prevent modal from opening
-  // Ticket counts will be reloaded after modal is shown or when user navigates away
-  // This prevents state reset that would close the success modal
+  
+  // DON'T reload anything here - any state update will cause re-render
+  // and prevent the success modal from opening properly
+  // Modal will handle its own updates after it's displayed
+  
   return purchaseData
 }
 
