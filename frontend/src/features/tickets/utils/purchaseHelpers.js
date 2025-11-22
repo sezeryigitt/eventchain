@@ -38,9 +38,11 @@ export const validatePurchase = (isConnected, isSepolia, connect, switchToTarget
  * @returns {Promise<Object>} Transaction result { success: boolean, tx: Object, error: string }
  */
 export const processBlockchainTransaction = async (ticket, quantity) => {
+  const loadingToast = toast.loading('Processing payment...')
+  
   try {
     if (!window.ethereum) {
-      throw new Error('Wallet not detected')
+      throw new Error('Wallet not detected. Please install MetaMask or another Web3 wallet.')
     }
 
     const provider = new ethers.BrowserProvider(window.ethereum)
@@ -52,23 +54,38 @@ export const processBlockchainTransaction = async (ticket, quantity) => {
     const priceWei = ethers.parseEther(String(ticket.price_eth || 0))
     const totalPrice = priceWei * BigInt(quantity)
     
-    toast.loading('Processing payment...')
-    
     // Simple ETH transfer to platform wallet
     const tx = await signer.sendTransaction({
       to: platformWallet,
       value: totalPrice
     })
     
+    toast.loading('Waiting for transaction confirmation...', { id: loadingToast })
     await tx.wait()
     
+    toast.dismiss(loadingToast)
     return { success: true, tx, error: null }
   } catch (error) {
     console.error('Payment transaction error:', error)
+    toast.dismiss(loadingToast)
+    
+    // Better error messages
+    let errorMessage = 'Payment failed'
+    
+    if (error?.code === 'ACTION_REJECTED' || error?.code === 4001) {
+      errorMessage = 'Transaction rejected by user'
+    } else if (error?.message?.includes('insufficient funds')) {
+      errorMessage = 'Insufficient funds for transaction + gas fees'
+    } else if (error?.message?.includes('user rejected')) {
+      errorMessage = 'Transaction cancelled by user'
+    } else if (error?.message) {
+      errorMessage = error.message
+    }
+    
     return { 
       success: false, 
       tx: null, 
-      error: error?.message || 'Payment failed' 
+      error: errorMessage 
     }
   }
 }
@@ -136,6 +153,13 @@ export const handlePurchaseError = (error, errorType = 'unknown') => {
  */
 export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData, purchaseData = {}) => {
   toast.dismiss()
+  
+  // Show success message
+  toast.success(
+    `🎉 Purchase successful! ${purchaseData.totalTickets} ticket(s) added to your wallet.`,
+    { duration: 5000 }
+  )
+  
   setTicketQuantities({})
   await loadEventData()
   return purchaseData
