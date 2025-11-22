@@ -105,12 +105,12 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
                           )}
                           {/* Enhanced Calendar Button */}
                           <div className="relative group">
-                            <button className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white text-slate-700 border-2 border-slate-300 hover:border-slate-400 hover:bg-slate-50 transition-all duration-200">
+                            <button className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white text-slate-800 border-2 border-slate-400 hover:border-slate-500 hover:bg-slate-50 transition-all duration-200 shadow-sm hover:shadow">
                               <CalendarIcon />
                               <span>Add to Calendar</span>
                             </button>
                             {/* Calendar Options Dropdown */}
-                            <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                            <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl border-2 border-slate-300 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
                               <div className="py-1">
                                 <button
                                   onClick={() =>

@@ -55,7 +55,7 @@ const CalendarHeader = memo(({
       <div className="flex items-center gap-2" role="group" aria-label="Calendar navigation controls">
         <button
           onClick={onPreviousMonth}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="Go to previous month"
         >
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -78,7 +78,7 @@ const CalendarHeader = memo(({
 
         <button
           onClick={onNextMonth}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="Go to next month"
         >
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

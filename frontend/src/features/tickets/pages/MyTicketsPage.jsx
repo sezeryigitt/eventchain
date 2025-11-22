@@ -135,13 +135,13 @@ export default function MyTickets() {
           {/* View Mode & Filter Controls */}
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-3 sm:gap-4 xl:gap-6">
             {/* Enhanced View Mode Toggle */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100/50 rounded-xl border border-slate-200 w-full xl:w-auto">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-300 w-full xl:w-auto">
               <button
                 onClick={() => setViewMode("cards")}
                 className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
                   viewMode === "cards"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-white/50"
                 }`}
               >
                 <svg
@@ -165,7 +165,7 @@ export default function MyTickets() {
                 className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
                   viewMode === "calendar"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-white/50"
                 }`}
               >
                 <svg
@@ -191,7 +191,7 @@ export default function MyTickets() {
                   Status:
                 </label>
                 <select
-                  className="w-full sm:w-auto min-w-[160px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto min-w-[160px] px-3 sm:px-4 py-2 sm:py-2.5 border-2 border-slate-300 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500 transition-all duration-200 bg-white shadow-sm"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >
@@ -207,7 +207,7 @@ export default function MyTickets() {
                   Sort:
                 </label>
                 <select
-                  className="w-full sm:w-auto min-w-[140px] px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all duration-200 bg-white"
+                  className="w-full sm:w-auto min-w-[140px] px-3 sm:px-4 py-2 sm:py-2.5 border-2 border-slate-300 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500 transition-all duration-200 bg-white shadow-sm"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                 >
