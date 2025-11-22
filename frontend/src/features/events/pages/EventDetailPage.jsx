@@ -188,13 +188,33 @@ export default function EventDetail() {
       walletContext,
       address,
       setTicketQuantities,
-      loadEventData,
-      event?.title || 'Event'
+      null,  // Don't reload ticket counts here - it causes state reset
+      event?.title || 'Event',
+      tickets
     )
 
     if (result.success && result.details) {
+      // Update purchased ticket counts locally first (optimistic update)
+      setPurchasedTicketCounts(prev => {
+        const updated = { ...prev }
+        selectedTickets.forEach(ticket => {
+          const quantity = getTicketQuantity(ticket.id)
+          updated[ticket.id] = (updated[ticket.id] || 0) + quantity
+        })
+        return updated
+      })
+      
+      // Show success modal first
       setSuccessDetails(result.details)
       setShowSuccessModal(true)
+      
+      // Reload ticket counts from API after modal is shown (non-blocking)
+      // This ensures modal opens immediately without state reset
+      setTimeout(() => {
+        if (tickets.length > 0) {
+          loadPurchasedTicketCounts(tickets)
+        }
+      }, 500)
     }
   }
 

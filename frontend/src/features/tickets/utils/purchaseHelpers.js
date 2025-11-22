@@ -179,11 +179,12 @@ export const handlePurchaseError = (error, errorType = 'unknown') => {
 /**
  * Complete purchase success flow
  * @param {Function} setTicketQuantities - State setter for ticket quantities
- * @param {Function} loadEventData - Function to reload event data
+ * @param {Function} loadPurchasedTicketCounts - Function to reload purchased ticket counts
  * @param {Object} purchaseData - Purchase data for modal display
+ * @param {Array} tickets - Tickets array for count reload
  * @returns {Object} Purchase details
  */
-export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData, purchaseData = {}) => {
+export const handlePurchaseSuccess = async (setTicketQuantities, loadPurchasedTicketCounts, purchaseData = {}, tickets = []) => {
   // Dismiss all toasts - success modal will show instead
   toast.dismiss()
   
@@ -191,7 +192,9 @@ export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData, 
   // The modal will show all purchase details with animations
   
   setTicketQuantities({})
-  await loadEventData()
+  // Don't reload ticket counts here - it causes state updates that prevent modal from opening
+  // Ticket counts will be reloaded after modal is shown or when user navigates away
+  // This prevents state reset that would close the success modal
   return purchaseData
 }
 
@@ -202,8 +205,9 @@ export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData, 
  * @param {Object} walletContext - Wallet context object
  * @param {string} address - Buyer wallet address
  * @param {Function} setTicketQuantities - State setter for ticket quantities
- * @param {Function} loadEventData - Function to reload event data
+ * @param {Function} loadPurchasedTicketCounts - Function to reload purchased ticket counts
  * @param {string} eventTitle - Event title for success modal
+ * @param {Array} tickets - Tickets array for count reload
  * @returns {Promise<Object>} Purchase result { success, details }
  */
 export const executePurchaseFlow = async (
@@ -212,8 +216,9 @@ export const executePurchaseFlow = async (
   walletContext,
   address,
   setTicketQuantities,
-  loadEventData,
-  eventTitle = ''
+  loadPurchasedTicketCounts,
+  eventTitle = '',
+  tickets = []
 ) => {
   const { isConnected, isSepolia, connect, switchToTargetChain } = walletContext
 
@@ -254,8 +259,8 @@ export const executePurchaseFlow = async (
         if (lastLoadingToast) toast.dismiss(lastLoadingToast)
         handlePurchaseError(recordResult.error, recordResult.errorType)
         
-        if (recordResult.errorType === 'max_tickets_per_wallet') {
-          await loadEventData()
+        if (recordResult.errorType === 'max_tickets_per_wallet' && loadPurchasedTicketCounts) {
+          await loadPurchasedTicketCounts(tickets)
         }
         
         return { success: false }
@@ -269,7 +274,7 @@ export const executePurchaseFlow = async (
       transactionHash: lastTxHash
     }
 
-    await handlePurchaseSuccess(setTicketQuantities, loadEventData, purchaseData)
+    await handlePurchaseSuccess(setTicketQuantities, loadPurchasedTicketCounts, purchaseData, tickets)
     return { success: true, details: purchaseData }
   } catch (error) {
     handlePurchaseError(error?.message || 'Purchase failed')
