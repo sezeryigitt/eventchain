@@ -32,10 +32,10 @@ export default function PurchaseSuccessModal({
       // Show content after brief delay
       setTimeout(() => setShowContent(true), 200);
 
-      // Auto-close after 8 seconds
+      // Auto-close after 20 seconds (long enough to read and celebrate)
       const timer = setTimeout(() => {
         onClose();
-      }, 8000);
+      }, 20000);
 
       return () => clearTimeout(timer);
     } else {
