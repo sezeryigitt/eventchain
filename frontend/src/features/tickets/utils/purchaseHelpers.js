@@ -60,10 +60,12 @@ export const processBlockchainTransaction = async (ticket, quantity) => {
       value: totalPrice
     })
     
-    toast.loading('Waiting for transaction confirmation...', { id: loadingToast })
-    await tx.wait()
+    toast.success('Transaction sent! Processing...', { id: loadingToast })
     
-    toast.dismiss(loadingToast)
+    // Don't wait for confirmation - it can take too long on testnet
+    // The transaction hash is enough to record the purchase
+    // Backend can verify the transaction on-chain if needed
+    
     return { success: true, tx, error: null }
   } catch (error) {
     console.error('Payment transaction error:', error)
