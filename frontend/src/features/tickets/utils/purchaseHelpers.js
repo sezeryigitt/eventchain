@@ -38,7 +38,14 @@ export const validatePurchase = (isConnected, isSepolia, connect, switchToTarget
  * @returns {Promise<Object>} Transaction result { success: boolean, tx: Object, error: string }
  */
 export const processBlockchainTransaction = async (ticket, quantity) => {
-  const loadingToast = toast.loading('Processing payment...')
+  const loadingToast = toast.loading('💳 Processing payment...', {
+    duration: Infinity,
+    style: {
+      minWidth: '300px',
+      fontSize: '16px',
+      fontWeight: '600',
+    }
+  })
   
   try {
     if (!window.ethereum) {
@@ -60,13 +67,21 @@ export const processBlockchainTransaction = async (ticket, quantity) => {
       value: totalPrice
     })
     
-    toast.success('Transaction sent! Processing...', { id: loadingToast })
+    toast.loading('✅ Transaction sent! Confirming...', { 
+      id: loadingToast,
+      duration: Infinity,
+      style: {
+        minWidth: '300px',
+        fontSize: '16px',
+        fontWeight: '600',
+      }
+    })
     
     // Don't wait for confirmation - it can take too long on testnet
     // The transaction hash is enough to record the purchase
     // Backend can verify the transaction on-chain if needed
     
-    return { success: true, tx, error: null }
+    return { success: true, tx, error: null, loadingToast }
   } catch (error) {
     console.error('Payment transaction error:', error)
     toast.dismiss(loadingToast)
@@ -75,19 +90,20 @@ export const processBlockchainTransaction = async (ticket, quantity) => {
     let errorMessage = 'Payment failed'
     
     if (error?.code === 'ACTION_REJECTED' || error?.code === 4001) {
-      errorMessage = 'Transaction rejected by user'
+      errorMessage = '❌ Transaction rejected by user'
     } else if (error?.message?.includes('insufficient funds')) {
-      errorMessage = 'Insufficient funds for transaction + gas fees'
+      errorMessage = '❌ Insufficient funds for transaction + gas fees'
     } else if (error?.message?.includes('user rejected')) {
-      errorMessage = 'Transaction cancelled by user'
+      errorMessage = '❌ Transaction cancelled by user'
     } else if (error?.message) {
-      errorMessage = error.message
+      errorMessage = `❌ ${error.message}`
     }
     
     return { 
       success: false, 
       tx: null, 
-      error: errorMessage 
+      error: errorMessage,
+      loadingToast 
     }
   }
 }
@@ -140,9 +156,23 @@ export const handlePurchaseError = (error, errorType = 'unknown') => {
   toast.dismiss()
   
   if (errorType === 'max_tickets_per_wallet') {
-    toast.error(error, { duration: 7000 })
+    toast.error(error, { 
+      duration: 7000,
+      style: {
+        minWidth: '350px',
+        fontSize: '15px',
+        fontWeight: '500',
+      }
+    })
   } else {
-    toast.error(error)
+    toast.error(error, {
+      duration: 5000,
+      style: {
+        minWidth: '300px',
+        fontSize: '15px',
+        fontWeight: '500',
+      }
+    })
   }
 }
 
@@ -154,13 +184,11 @@ export const handlePurchaseError = (error, errorType = 'unknown') => {
  * @returns {Object} Purchase details
  */
 export const handlePurchaseSuccess = async (setTicketQuantities, loadEventData, purchaseData = {}) => {
+  // Dismiss all toasts - success modal will show instead
   toast.dismiss()
   
-  // Show success message
-  toast.success(
-    `🎉 Purchase successful! ${purchaseData.totalTickets} ticket(s) added to your wallet.`,
-    { duration: 5000 }
-  )
+  // Don't show a toast here - the success modal is more celebratory and informative
+  // The modal will show all purchase details with animations
   
   setTicketQuantities({})
   await loadEventData()
@@ -198,6 +226,7 @@ export const executePurchaseFlow = async (
     let totalTickets = 0
     let totalAmount = 0
     let lastTxHash = ''
+    let lastLoadingToast = null
 
     for (const ticket of selectedTickets) {
       const quantity = getTicketQuantity(ticket.id)
@@ -205,6 +234,8 @@ export const executePurchaseFlow = async (
       totalAmount += parseFloat(ticket.price_eth || 0) * quantity
       
       const txResult = await processBlockchainTransaction(ticket, quantity)
+      lastLoadingToast = txResult.loadingToast
+      
       if (!txResult.success) {
         handlePurchaseError(txResult.error)
         return { success: false }
@@ -220,6 +251,7 @@ export const executePurchaseFlow = async (
       )
 
       if (!recordResult.success) {
+        if (lastLoadingToast) toast.dismiss(lastLoadingToast)
         handlePurchaseError(recordResult.error, recordResult.errorType)
         
         if (recordResult.errorType === 'max_tickets_per_wallet') {
