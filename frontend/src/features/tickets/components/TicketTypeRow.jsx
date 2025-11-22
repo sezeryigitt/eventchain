@@ -17,7 +17,7 @@ import TicketGiftModal from "./modals/TicketGiftModal";
 import TicketGiftConfirmationModal from "./modals/TicketGiftConfirmationModal";
 
 // Three Dots Menu Icon
-const ThreeDotsIcon = ({ className = "w-5 h-5" }) => (
+const ThreeDotsIcon = ({ className = "w-5 h-5 text-slate-600" }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
     <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
   </svg>
@@ -211,10 +211,10 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
           {/* Secondary Actions: Three Dots Menu */}
           <div className="relative" ref={menuRef}>
             <button
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors z-10"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 transition-colors shadow-sm hover:shadow z-10"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              <ThreeDotsIcon />
+              <ThreeDotsIcon className="w-5 h-5 text-slate-700" />
             </button>
             
             {menuOpen && (
