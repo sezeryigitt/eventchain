@@ -534,7 +534,7 @@
 /* Event Marker Popup Styles */
 .event-marker-popup .leaflet-popup-content-wrapper {
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   padding: 0;
   overflow: hidden;
 }
@@ -542,10 +542,21 @@
 .event-marker-popup .leaflet-popup-content {
   margin: 0;
   width: auto !important;
+  min-width: 220px;
 }
 
 .event-marker-popup .leaflet-popup-tip {
   background: white;
+}
+
+.event-marker-popup .leaflet-popup-close-button {
+  color: #6b7280;
+  font-size: 20px;
+  padding: 4px 8px 0 0;
+}
+
+.event-marker-popup .leaflet-popup-close-button:hover {
+  color: #374151;
 }
 
 /* Mobile popup optimizations */

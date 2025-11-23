@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Marker, Popup } from 'react-leaflet';
+import { useNavigate } from 'react-router-dom';
 import { createMarkerIconByCategory } from '../../../shared/utils/markerIcons';
 
 /**
@@ -12,6 +13,7 @@ import { createMarkerIconByCategory } from '../../../shared/utils/markerIcons';
  */
 function EventMarker({ event = {}, onSelect = () => {}, isSelected = false, showPopup = false }) {
   const markerRef = useRef(null);
+  const navigate = useNavigate();
   
   const eventId = event?._id || event?.id || null;
   
@@ -127,28 +129,39 @@ function EventMarker({ event = {}, onSelect = () => {}, isSelected = false, show
             closeOnClick={false}
             className="event-marker-popup"
           >
-            <div className="p-2 min-w-[200px] max-w-[280px]">
-              <h3 className="font-bold text-sm mb-1 text-gray-900">{event.title}</h3>
+            <div className="p-3 min-w-[200px] max-w-[280px]">
+              <h3 className="font-bold text-sm mb-1.5 text-gray-900 line-clamp-2">{event.title}</h3>
               {event.venue && (
-                <p className="text-xs text-gray-600 mb-1">
-                  📍 {event.venue}
+                <p className="text-xs text-gray-600 mb-1 flex items-start gap-1">
+                  <span className="flex-shrink-0">📍</span>
+                  <span className="line-clamp-1">{event.venue}</span>
                 </p>
               )}
               {event.date && (
-                <p className="text-xs text-gray-600 mb-1">
-                  📅 {new Date(event.date).toLocaleDateString('en-US', { 
+                <p className="text-xs text-gray-600 mb-1 flex items-center gap-1">
+                  <span>📅</span>
+                  <span>{new Date(event.date).toLocaleDateString('en-US', { 
                     month: 'short', 
                     day: 'numeric',
                     hour: 'numeric',
                     minute: '2-digit'
-                  })}
+                  })}</span>
                 </p>
               )}
               {event.category && (
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-gray-500 mb-3">
                   {event.category}
                 </p>
               )}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/events/${eventId}`);
+                }}
+                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+              >
+                View Details & Buy Tickets
+              </button>
             </div>
           </Popup>
         )}
