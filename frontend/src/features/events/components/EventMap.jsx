@@ -297,7 +297,7 @@ function EventMap({
       className={`event-map-container relative ${
         isFullscreen 
           ? 'event-map-container-fullscreen fixed inset-x-0 bottom-0 top-[64px] sm:top-[80px] z-[900]' 
-          : 'relative w-full h-full min-h-[500px] sm:min-h-[520px] md:min-h-[580px] lg:min-h-[640px] xl:min-h-[700px]' 
+          : 'relative w-full h-full' 
       }`}
       role="application"
       aria-label={`Interactive event map showing ${validEvents.length} events in ${selectedCity}`}
@@ -394,8 +394,12 @@ function EventMap({
         whenReady={(mapEvent) => {
           // Invalidate size immediately when map is ready
           if (mapEvent?.target) {
+            mapEvent.target.invalidateSize();
             setTimeout(() => mapEvent.target.invalidateSize(), 0);
+            setTimeout(() => mapEvent.target.invalidateSize(), 50);
             setTimeout(() => mapEvent.target.invalidateSize(), 100);
+            setTimeout(() => mapEvent.target.invalidateSize(), 200);
+            setTimeout(() => mapEvent.target.invalidateSize(), 500);
           }
         }}
         aria-label="Map view"

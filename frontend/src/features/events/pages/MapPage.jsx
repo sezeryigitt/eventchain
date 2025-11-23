@@ -429,15 +429,16 @@ export default function MapPage() {
         </header>
 
         <section className="flex flex-col lg:flex-row gap-4 sm:gap-6">
-          <div className={`flex-1 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-xl min-h-[400px] sm:min-h-[460px] lg:min-h-[580px] ${selectedEvent ? 'lg:pr-0' : ''}`}>
+          <div className={`flex-1 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-xl ${selectedEvent ? 'lg:pr-0' : ''}`}>
             {error && (
               <div className="border-b border-red-100 bg-red-50 px-4 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm text-red-700">
                 {error}
               </div>
             )}
-            <div className={`relative h-full min-h-[380px] sm:min-h-[420px] ${selectedEvent ? 'lg:min-h-[640px]' : 'lg:min-h-[560px]'}`}>
+            <div className={`relative w-full ${selectedEvent ? 'h-[500px] sm:h-[520px] lg:h-[640px]' : 'h-[500px] sm:h-[520px] md:h-[580px] lg:h-[560px]'}`}>
               <Suspense fallback={<MapLoadingSkeleton />}>
                 <EventMap
+                  key={`map-${selectedCity}`}
                   events={filteredEvents}
                   selectedCity={selectedCity}
                   loading={loading}
