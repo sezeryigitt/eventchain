@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Marker } from 'react-leaflet';
+import { Marker, Popup } from 'react-leaflet';
 import { createMarkerIconByCategory } from '../../../shared/utils/markerIcons';
 
 /**
@@ -10,7 +10,7 @@ import { createMarkerIconByCategory } from '../../../shared/utils/markerIcons';
  * @param {Object} props
  * @param {Object} props.event - Event object with location, category, and other details
  */
-function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
+function EventMarker({ event = {}, onSelect = () => {}, isSelected = false, showPopup = false }) {
   const markerRef = useRef(null);
   
   const eventId = event?._id || event?.id || null;
@@ -119,7 +119,40 @@ function EventMarker({ event = {}, onSelect = () => {}, isSelected = false }) {
             }
           }
         }}
-      />
+      >
+        {showPopup && (
+          <Popup
+            closeButton={true}
+            autoClose={true}
+            closeOnClick={false}
+            className="event-marker-popup"
+          >
+            <div className="p-2 min-w-[200px] max-w-[280px]">
+              <h3 className="font-bold text-sm mb-1 text-gray-900">{event.title}</h3>
+              {event.venue && (
+                <p className="text-xs text-gray-600 mb-1">
+                  📍 {event.venue}
+                </p>
+              )}
+              {event.date && (
+                <p className="text-xs text-gray-600 mb-1">
+                  📅 {new Date(event.date).toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                  })}
+                </p>
+              )}
+              {event.category && (
+                <p className="text-xs text-gray-500 mt-2">
+                  {event.category}
+                </p>
+              )}
+            </div>
+          </Popup>
+        )}
+      </Marker>
     </>
   );
 }

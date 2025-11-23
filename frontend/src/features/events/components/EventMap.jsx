@@ -55,11 +55,17 @@ function EventMap({
 
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
+      // Invalidate map size when window resizes
+      if (mapInstance) {
+        setTimeout(() => {
+          mapInstance.invalidateSize();
+        }, 100);
+      }
     };
     
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [mapInstance]);
 
   const cityCoords = useMemo(() => {
     return getCityCoordinates(selectedCity);
@@ -264,6 +270,28 @@ function EventMap({
     };
   }, [mapInstance]);
 
+  // Use ResizeObserver to detect container size changes
+  useEffect(() => {
+    if (!mapInstance) return;
+    
+    const mapContainer = mapInstance.getContainer();
+    if (!mapContainer || !mapContainer.parentElement) return;
+
+    // Create a ResizeObserver to watch the map container's parent
+    const resizeObserver = new ResizeObserver(() => {
+      // Debounce the invalidateSize call
+      if (mapInstance) {
+        mapInstance.invalidateSize();
+      }
+    });
+
+    resizeObserver.observe(mapContainer.parentElement);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [mapInstance]);
+
   return (
     <div 
       className={`event-map-container relative ${
@@ -388,6 +416,7 @@ function EventMap({
             event={event}
             isSelected={selectedEventId === (event._id || event.id)}
             onSelect={handleEventSelect}
+            showPopup={isMobile}
           />
         ))}
       </MapContainer>

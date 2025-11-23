@@ -33,17 +33,16 @@ export default function MapPage() {
   const handleEventSelect = (rawEventId) => {
     const eventId = rawEventId || null
     
-    // On mobile (< 1024px = lg breakpoint), don't open sidebar when clicking markers
+    // On mobile (< 1024px = lg breakpoint), use popups instead of sidebar
     const isMobileView = window.innerWidth < 1024;
-    if (isMobileView && eventId) {
-      // Don't set selected event ID on mobile - sidebar won't open
-      return;
+    if (!isMobileView) {
+      // Only set selected event and load tickets on desktop
+      setSelectedEventId(eventId)
+      if (eventId) {
+        loadTicketsForEvent(eventId)
+      }
     }
-    
-    setSelectedEventId(eventId)
-    if (eventId) {
-      loadTicketsForEvent(eventId)
-    }
+    // On mobile, markers will show popups instead (handled in EventMarker)
   }
 
   const loadTicketsForEvent = async (eventId) => {

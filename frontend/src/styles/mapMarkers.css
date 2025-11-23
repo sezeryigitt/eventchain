@@ -530,3 +530,34 @@
     display: none;
   }
 }
+
+/* Event Marker Popup Styles */
+.event-marker-popup .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 0;
+  overflow: hidden;
+}
+
+.event-marker-popup .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+}
+
+.event-marker-popup .leaflet-popup-tip {
+  background: white;
+}
+
+/* Mobile popup optimizations */
+@media (max-width: 768px) {
+  .event-marker-popup .leaflet-popup-content-wrapper {
+    max-width: 280px;
+  }
+}
+
+/* Desktop popup optimizations */
+@media (min-width: 769px) {
+  .event-marker-popup .leaflet-popup-content-wrapper {
+    max-width: 320px;
+  }
+}
