@@ -117,7 +117,7 @@ const CalendarGrid = memo(({
   }, [calendarDays, isCurrentMonth]);
 
   return (
-    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6">
+    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6" style={{ minHeight: '770px' }}>
       {/* Day headers */}
       <div 
         className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-3"
@@ -127,7 +127,7 @@ const CalendarGrid = memo(({
           <div
             key={day}
             role="columnheader"
-            className="text-center text-[10px] sm:text-xs lg:text-sm font-bold text-gray-700 py-1.5 sm:py-2 lg:py-3 bg-gradient-to-b from-gray-50 to-gray-100 rounded-md sm:rounded-lg"
+            className="text-center text-[10px] sm:text-xs lg:text-sm font-bold text-slate-600 py-1.5 sm:py-2 lg:py-3 bg-gradient-to-b from-gray-50 to-gray-100 rounded-md sm:rounded-lg"
             aria-label={dayHeadersFull[index]}
           >
             {/* Show abbreviated on mobile, full on larger screens */}
@@ -138,30 +138,36 @@ const CalendarGrid = memo(({
         ))}
       </div>
 
-      {/* Calendar grid - 7x6 days */}
+      {/* Calendar grid - 7x6 days with proper ARIA structure */}
       <div 
-        className="grid grid-cols-7 gap-1 sm:gap-2"
         role="grid"
         aria-label={`Calendar for ${currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`}
         aria-describedby="calendar-instructions"
       >
-        {calendarDays.map((date, index) => {
-          const dateEvents = getEventsForDate(date);
-          const isSelected = selectedDate && isSameDay(date, selectedDate);
-          const inCurrentMonth = isCurrentMonth(date);
+        {/* Create 6 rows of 7 days each */}
+        {[0, 1, 2, 3, 4, 5].map((weekIndex) => (
+          <div key={weekIndex} role="row" className="grid grid-cols-7 gap-1 sm:gap-2 mb-1 sm:mb-2 last:mb-0">
+            {calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7).map((date, dayIndex) => {
+              const dateEvents = getEventsForDate(date);
+              const isSelected = selectedDate && isSameDay(date, selectedDate);
+              const inCurrentMonth = isCurrentMonth(date);
+              const globalIndex = weekIndex * 7 + dayIndex;
 
-          return (
-            <CalendarDay
-              key={date.toISOString()}
-              date={date}
-              events={dateEvents}
-              isCurrentMonth={inCurrentMonth}
-              isSelected={isSelected}
-              onSelect={() => onDateSelect(date)}
-              tabIndex={inCurrentMonth && index === 0 ? 0 : -1}
-            />
-          );
-        })}
+              return (
+                <div key={date.toISOString()} role="gridcell">
+                  <CalendarDay
+                    date={date}
+                    events={dateEvents}
+                    isCurrentMonth={inCurrentMonth}
+                    isSelected={isSelected}
+                    onSelect={() => onDateSelect(date)}
+                    tabIndex={inCurrentMonth && globalIndex === 0 ? 0 : -1}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
 
       {/* Screen reader instructions */}

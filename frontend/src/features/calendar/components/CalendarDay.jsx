@@ -34,18 +34,18 @@ const CalendarDay = memo(({
 
   // Determine visual state classes
   const getStateClasses = () => {
-    let classes = 'group relative flex h-full min-h-[80px] sm:min-h-[88px] lg:min-h-[100px] flex-col gap-1 sm:gap-2 rounded-lg sm:rounded-xl border bg-white p-2 sm:p-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2';
+    let classes = 'group relative flex h-full min-h-[80px] sm:min-h-[88px] lg:min-h-[100px] flex-col gap-1 sm:gap-2 rounded-lg sm:rounded-xl border bg-white p-2 sm:p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2';
 
     if (!isCurrentMonth) {
-      classes += ' border-transparent bg-slate-50 text-slate-400 opacity-50';
+      classes += ' border-slate-200 bg-slate-50 text-slate-400 opacity-50';
     } else if (isSelected) {
-      classes += ' border-blue-500 bg-blue-50 text-blue-900 shadow-lg ring-2 ring-blue-500';
+      classes += ' border-blue-300 bg-blue-50 text-blue-900 shadow-lg shadow-blue-200/50';
     } else if (isTodayDate) {
-      classes += ' border-blue-400 bg-sky-50 text-blue-900 shadow-md ring-1 ring-blue-300';
+      classes += ' border-blue-200 bg-sky-50 text-blue-900 shadow-md shadow-blue-100/50';
     } else if (hasEvents) {
-      classes += ' border-blue-200 hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-sm';
+      classes += ' border-slate-200 hover:shadow-md hover:shadow-blue-100/30 hover:bg-blue-50/40';
     } else {
-      classes += ' border-slate-200 hover:border-slate-300 hover:bg-slate-50';
+      classes += ' border-slate-200 hover:shadow-sm hover:shadow-slate-200/50 hover:bg-slate-50';
     }
 
     if (isCurrentMonth) {

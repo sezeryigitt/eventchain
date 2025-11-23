@@ -68,7 +68,10 @@ export default defineConfig({
           return `assets/[name]-[hash][extname]`;
         },
         chunkFileNames: 'assets/js/[name]-[hash].js',
-        entryFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: (chunkInfo) => {
+          // Always output .js files, never .jsx
+          return 'assets/js/[name]-[hash].js';
+        },
       },
     },
     // CSS code splitting

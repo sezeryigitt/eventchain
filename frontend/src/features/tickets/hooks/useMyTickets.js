@@ -5,20 +5,31 @@ import { groupByEvent } from '../../events/utils/event';
 
 export function useMyTickets(address) {
   const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('all'); // all | upcoming | past | refunded
   const [sort, setSort] = useState('date_asc'); // date_asc | date_desc | title_asc | title_desc
   const [viewMode, setViewMode] = useState('cards'); // cards | list | calendar
 
   useEffect(() => {
-    if (!address) return;
+    if (!address) {
+      setLoading(false);
+      return;
+    }
     let mounted = true;
+    setLoading(true);
     (async () => {
       try {
         const { data } = await client.get(`/api/purchases`, { params: { buyer: address } });
-        if (mounted) setItems(data || []);
+        if (mounted) {
+          setItems(data || []);
+          setLoading(false);
+        }
       } catch (e) {
-        toast.error('Failed to fetch purchases');
+        if (mounted) {
+          toast.error('Failed to fetch purchases');
+          setLoading(false);
+        }
       }
     })();
     return () => { mounted = false; };
@@ -81,6 +92,7 @@ export function useMyTickets(address) {
   const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4001';
 
   return {
+    loading,
     q,
     setQ,
     status,

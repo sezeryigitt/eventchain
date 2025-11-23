@@ -41,12 +41,12 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
 
   return (
     <div className="mb-8">
-      <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-gray-900">
+      <h2 className="text-lg font-semibold mb-3 flex items-center gap-2 text-gray-900">
         <span
           className={`inline-block h-2.5 w-2.5 rounded-full ${styles.dot}`}
         ></span>
         {title}
-      </h3>
+      </h2>
       {groups.length === 0 ? (
         <div className="rounded-md border border-gray-200 bg-white p-4 text-gray-700 font-medium">
           No tickets.
@@ -105,7 +105,10 @@ const TicketSection = ({ title, items, status, groupByEvent, apiBase }) => {
                           )}
                           {/* Enhanced Calendar Button */}
                           <div className="relative group">
-                            <button className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white text-slate-800 border-2 border-slate-400 hover:border-slate-500 hover:bg-slate-50 transition-all duration-200 shadow-sm hover:shadow">
+                            <button 
+                              aria-label="Add event to calendar"
+                              className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white text-slate-800 border-2 border-slate-400 hover:border-slate-500 hover:bg-slate-50 transition-all duration-200 shadow-sm hover:shadow"
+                            >
                               <CalendarIcon />
                               <span>Add to Calendar</span>
                             </button>

@@ -5,10 +5,12 @@ import TicketSection from "../components/TicketSection";
 import MyTicketsCalendar from "../../calendar/components/MyTicketsCalendar";
 import { useMyTickets } from '../hooks/useMyTickets';
 import EmptyState from '../../../shared/components/ui/EmptyState';
+import TicketSkeleton from '../components/TicketSkeleton';
 
 export default function MyTickets() {
   const { address, isConnected, connect } = React.useContext(WalletContext);
   const {
+    loading,
     q,
     setQ,
     status,
@@ -135,9 +137,11 @@ export default function MyTickets() {
           {/* View Mode & Filter Controls */}
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-3 sm:gap-4 xl:gap-6">
             {/* Enhanced View Mode Toggle */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-300 w-full xl:w-auto">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-300 w-full xl:w-auto" role="group" aria-label="View mode selection">
               <button
                 onClick={() => setViewMode("cards")}
+                aria-label="Switch to list view"
+                aria-pressed={viewMode === "cards"}
                 className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
                   viewMode === "cards"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
@@ -162,6 +166,8 @@ export default function MyTickets() {
               </button>
               <button
                 onClick={() => setViewMode("calendar")}
+                aria-label="Switch to calendar view"
+                aria-pressed={viewMode === "calendar"}
                 className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
                   viewMode === "calendar"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
@@ -187,10 +193,12 @@ export default function MyTickets() {
             {/* Smart Filters */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 sm:flex-none">
-                <label className="text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">
+                <label htmlFor="ticket-status" className="text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">
                   Status:
                 </label>
                 <select
+                  id="ticket-status"
+                  aria-label="Filter by ticket status"
                   className="w-full sm:w-auto min-w-[160px] px-3 sm:px-4 py-2 sm:py-2.5 border-2 border-slate-300 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500 transition-all duration-200 bg-white shadow-sm"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
@@ -203,10 +211,12 @@ export default function MyTickets() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 sm:flex-none">
-                <label className="text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">
+                <label htmlFor="ticket-sort" className="text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">
                   Sort:
                 </label>
                 <select
+                  id="ticket-sort"
+                  aria-label="Sort tickets by"
                   className="w-full sm:w-auto min-w-[140px] px-3 sm:px-4 py-2 sm:py-2.5 border-2 border-slate-300 rounded-lg text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500 transition-all duration-200 bg-white shadow-sm"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
@@ -222,7 +232,12 @@ export default function MyTickets() {
         </div>
 
         {/* Content - Calendar or List View */}
-        {viewMode === "calendar" ? (
+        {loading ? (
+          <>
+            <TicketSkeleton />
+            <TicketSkeleton />
+          </>
+        ) : viewMode === "calendar" ? (
           <MyTicketsCalendar tickets={cleanItems} apiBase={apiBase} />
         ) : (
           <>
