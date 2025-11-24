@@ -41,8 +41,8 @@ async function connectDB() {
         maxPoolSize: 10,
         minPoolSize: 2,
         socketTimeoutMS: 45000,
-        serverSelectionTimeoutMS: isProduction ? 10000 : 5000,
-        connectTimeoutMS: isProduction ? 10000 : 5000,
+        serverSelectionTimeoutMS: isProduction ? 30000 : 5000,
+        connectTimeoutMS: isProduction ? 30000 : 5000,
       });
       
       isConnected = true;
