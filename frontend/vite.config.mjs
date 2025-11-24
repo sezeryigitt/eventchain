@@ -14,14 +14,21 @@ export default defineConfig({
     assetsDir: 'assets',
     sourcemap: false,
     // Optimize chunk sizes
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 800,
     // Enable minification
     minify: 'terser',
+    target: 'es2015', // Better mobile browser support
     terserOptions: {
       compress: {
         drop_console: true, // Remove console.logs in production
         drop_debugger: true,
         pure_funcs: ['console.log', 'console.info', 'console.debug'],
+        passes: 2, // More aggressive compression for mobile
+        unsafe_arrows: true,
+        unsafe_methods: true,
+      },
+      mangle: {
+        safari10: true, // Better mobile Safari compatibility
       },
     },
     rollupOptions: {
@@ -34,13 +41,21 @@ export default defineConfig({
             if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
               return 'react-vendor';
             }
-            // Map libraries (heavy)
+            // Map libraries (heavy) - lazy load these
             if (id.includes('leaflet') || id.includes('react-leaflet')) {
               return 'map-vendor';
             }
             // Chart libraries
             if (id.includes('recharts') || id.includes('d3-')) {
               return 'chart-vendor';
+            }
+            // Toast notifications
+            if (id.includes('react-hot-toast')) {
+              return 'toast-vendor';
+            }
+            // Ethers (heavy crypto library)
+            if (id.includes('ethers')) {
+              return 'ethers-vendor';
             }
             // Other vendors
             return 'vendor';
@@ -94,7 +109,12 @@ export default defineConfig({
   },
   // Optimize dependencies
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', 'leaflet'],
-    exclude: [],
+    include: ['react', 'react-dom', 'react-router-dom'],
+    exclude: ['leaflet'], // Don't pre-bundle heavy deps, lazy load them instead
+  },
+  // Performance hints
+  esbuild: {
+    legalComments: 'none', // Remove comments for smaller builds
+    treeShaking: true,
   },
 })

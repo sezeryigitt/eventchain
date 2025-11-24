@@ -550,7 +550,8 @@ export default function Home() {
             <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
               <button
                 onClick={() => setShowMobileFilters(!showMobileFilters)}
-                className="lg:hidden flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium text-gray-700 transition-all flex-shrink-0"
+                className="lg:hidden flex items-center gap-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium text-gray-700 transition-all flex-shrink-0 min-h-[44px] min-w-[44px]"
+                aria-label="Toggle filters"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
@@ -570,7 +571,8 @@ export default function Home() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="flex-1 sm:flex-none px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer"
+                className="flex-1 sm:flex-none px-3 py-3 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer min-h-[44px]"
+                aria-label="Sort events"
               >
                 <option value="popular">Popular</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -582,7 +584,7 @@ export default function Home() {
               <div className="hidden md:flex items-center bg-gray-100 rounded-lg p-0.5">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded transition-all ${
+                  className={`p-2.5 rounded transition-all min-h-[44px] min-w-[44px] flex items-center justify-center ${
                     viewMode === 'grid' 
                       ? 'bg-white text-blue-600 shadow-sm' 
                       : 'text-gray-600 hover:text-gray-900'
@@ -595,7 +597,7 @@ export default function Home() {
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded transition-all ${
+                  className={`p-2.5 rounded transition-all min-h-[44px] min-w-[44px] flex items-center justify-center ${
                     viewMode === 'list' 
                       ? 'bg-white text-blue-600 shadow-sm' 
                       : 'text-gray-600 hover:text-gray-900'
@@ -629,7 +631,8 @@ export default function Home() {
                 <h2 className="text-lg font-bold text-gray-900">FILTERS</h2>
                 <button
                   onClick={() => setShowMobileFilters(false)}
-                  className="p-2 rounded-lg hover:bg-gray-100"
+                  className="p-3 rounded-lg hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  aria-label="Close filters"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -642,7 +645,7 @@ export default function Home() {
                 {hasActiveFilters && (
                   <button
                     onClick={clearAllFilters}
-                    className="text-xs text-red-600 hover:text-red-700 font-medium"
+                    className="text-xs text-red-600 hover:text-red-700 font-medium px-3 py-2 min-h-[44px] hover:bg-red-50 rounded-lg transition-colors"
                   >
                     Clear All
                   </button>
@@ -708,11 +711,12 @@ export default function Home() {
                   <div className="pt-2 relative date-picker-container">
                     <button
                       onClick={() => setShowDatePicker(!showDatePicker)}
-                      className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      className={`w-full flex items-center justify-center gap-2 px-3 py-3 rounded-lg text-sm font-medium transition-all min-h-[44px] ${
                         dateFilter === 'custom'
                           ? 'bg-blue-600 text-white'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
+                      aria-label="Pick custom date range"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -869,7 +873,7 @@ export default function Home() {
           />
         ) : (
           <div className={`grid ${viewMode === 'list' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-4 sm:gap-5 lg:gap-6`}>
-            {filteredAndSortedEvents.slice(0, 12).map(event => {
+            {filteredAndSortedEvents.slice(0, 12).map((event, index) => {
               const minPrice = event.min_price || event.ticket_price || null
               const priceDisplay = minPrice ? `From ${minPrice} ETH` : 'Price TBA'
               const priceUsd = minPrice ? new Intl.NumberFormat('en-US', {
@@ -890,7 +894,12 @@ export default function Home() {
                     src={event.ticket_image_url || 'https://placehold.co/600x400/2563EB/FFFFFF?text=Event'}
                     alt={event.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    width="600"
+                    height="400"
+                    srcSet={event.ticket_image_url ? `${event.ticket_image_url} 600w, ${event.ticket_image_url} 400w` : undefined}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                   />
                   {/* Blockchain Badge */}
                   <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 bg-emerald-500/90 backdrop-blur-sm rounded-full shadow-lg">

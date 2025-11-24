@@ -40,7 +40,7 @@ const EventCard = memo(({ event }) => {
 
   return (
     <article 
-      className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md active:shadow-lg transition-all duration-200 border border-gray-100 hover:border-blue-200 cursor-pointer"
+      className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md active:shadow-lg transition-all duration-200 border border-gray-100 hover:border-blue-200 cursor-pointer min-h-[44px]"
       aria-label={`Event: ${event.title}`}
     >
       {/* Event Image */}
@@ -53,6 +53,8 @@ const EventCard = memo(({ event }) => {
             height="225"
             loading="lazy"
             decoding="async"
+            fetchPriority="auto"
+            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
             onError={(e) => {
               e.target.style.display = 'none';
