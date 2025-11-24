@@ -30,8 +30,8 @@ services:
     environment:
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
-      # Docker içinde backend service name ile bağlan
-      VITE_API_BASE_URL: http://backend:4001
+      # Browser'dan backend'e erişim için localhost kullan
+      VITE_API_BASE_URL: http://localhost:4001
     ports:
       - '3000:5173'
     volumes:
