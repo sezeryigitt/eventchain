@@ -74,36 +74,36 @@ export default function MyTicketEventCard({ event, tickets, apiBase }) {
         </h3>
 
         {/* Event Details */}
-        <div className="space-y-1.5 text-sm text-gray-600 mb-3">
+        <div className="space-y-1.5 text-sm text-gray-700 mb-3">
           <div className="flex items-center gap-2">
-            <svg className="w-4 h-4 flex-shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 flex-shrink-0 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span className="font-medium">{formattedTime}</span>
+            <span className="font-semibold">{formattedTime}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <svg className="w-4 h-4 flex-shrink-0 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 flex-shrink-0 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span className="truncate">{event.venue}</span>
+            <span className="truncate font-medium">{event.venue}</span>
           </div>
         </div>
 
         {/* Ticket Types */}
-        <div className="space-y-2 border-t border-gray-100 pt-3">
-          <div className="text-xs font-semibold text-gray-700 mb-2">Your Tickets:</div>
+        <div className="space-y-2 border-t border-gray-200 pt-3">
+          <div className="text-xs font-bold text-gray-900 mb-2">Your Tickets:</div>
           {ticketsByType.map((type, idx) => (
-            <div key={idx} className="flex items-center justify-between bg-gray-50 rounded-lg p-2.5 border border-gray-200">
+            <div key={idx} className="flex items-center justify-between bg-gray-50 rounded-lg p-2.5 border border-gray-300">
               <div className="flex-1">
-                <div className="text-sm font-semibold text-gray-900">{type.name}</div>
-                <div className="text-xs text-gray-600">
+                <div className="text-sm font-bold text-gray-900">{type.name}</div>
+                <div className="text-xs text-gray-700 font-medium">
                   {type.tickets.length} {type.tickets.length === 1 ? 'ticket' : 'tickets'}
                 </div>
                 <div className="text-xs mt-0.5">
-                  <span className="font-bold text-gray-900">{type.price}</span> <span className="text-[10px] text-gray-600">ETH</span>
-                  <span className="text-blue-600 font-medium ml-1">{ethToUsd(type.price)}</span>
+                  <span className="font-bold text-gray-900">{type.price}</span> <span className="text-xs text-gray-700 font-medium">ETH</span>
+                  <span className="text-blue-700 font-bold ml-1">{ethToUsd(type.price)}</span>
                 </div>
               </div>
               <button

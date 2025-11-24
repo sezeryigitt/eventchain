@@ -117,17 +117,13 @@ const CalendarGrid = memo(({
   }, [calendarDays, isCurrentMonth]);
 
   return (
-    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6" style={{ minHeight: '770px' }}>
+    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6" style={{ minHeight: '770px', contain: 'layout' }}>
       {/* Day headers */}
-      <div 
-        className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-3"
-        role="row"
-      >
+      <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-3">
         {dayHeaders.map((day, index) => (
           <div
             key={day}
-            role="columnheader"
-            className="text-center text-[10px] sm:text-xs lg:text-sm font-bold text-slate-600 py-1.5 sm:py-2 lg:py-3 bg-gradient-to-b from-gray-50 to-gray-100 rounded-md sm:rounded-lg"
+            className="text-center text-xs sm:text-sm lg:text-base font-bold text-slate-700 py-2 sm:py-2 lg:py-3 bg-gradient-to-b from-gray-50 to-gray-100 rounded-md sm:rounded-lg"
             aria-label={dayHeadersFull[index]}
           >
             {/* Show abbreviated on mobile, full on larger screens */}

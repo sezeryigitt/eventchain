@@ -86,7 +86,7 @@ const EventCard = memo(({ event }) => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium border ${categoryColor}`}>
+            <span className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-xs font-medium border ${categoryColor}`}>
               {event.category}
             </span>
           </div>
