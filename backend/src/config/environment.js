@@ -9,6 +9,7 @@ const config = {
   // Blockchain
   BLOCKCHAIN_RPC_URL: clean(process.env.BLOCKCHAIN_RPC_URL),
   CONTRACT_ADDRESS: clean(process.env.CONTRACT_ADDRESS || process.env.VITE_CONTRACT_ADDRESS),
+  PLATFORM_WALLET_ADDRESS: clean(process.env.PLATFORM_WALLET_ADDRESS),
   PRIVATE_KEY: clean(process.env.PRIVATE_KEY),
   
   // CORS
