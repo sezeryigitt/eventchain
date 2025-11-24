@@ -45,24 +45,24 @@ module.exports = {
           '100%': { opacity: '1' },
         },
         slideUp: {
-          '0%': { transform: 'translateY(10px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
+          '0%': { transform: 'translate3d(0, 10px, 0)', opacity: '0' },
+          '100%': { transform: 'translate3d(0, 0, 0)', opacity: '1' },
         },
         slideIn: {
-          '0%': { transform: 'translateX(100%)', opacity: '0' },
-          '100%': { transform: 'translateX(0)', opacity: '1' },
+          '0%': { transform: 'translate3d(100%, 0, 0)', opacity: '0' },
+          '100%': { transform: 'translate3d(0, 0, 0)', opacity: '1' },
         },
         scaleIn: {
-          '0%': { transform: 'scale(0.95)', opacity: '0' },
-          '100%': { transform: 'scale(1)', opacity: '1' },
+          '0%': { transform: 'scale3d(0.95, 0.95, 1)', opacity: '0' },
+          '100%': { transform: 'scale3d(1, 1, 1)', opacity: '1' },
         },
         confettiFall: {
           '0%': { 
-            transform: 'translateY(0) rotate(0deg)',
+            transform: 'translate3d(0, 0, 0) rotate(0deg)',
             opacity: '1'
           },
           '100%': { 
-            transform: 'translateY(100vh) rotate(720deg)',
+            transform: 'translate3d(0, 100vh, 0) rotate(720deg)',
             opacity: '0'
           },
         },

@@ -9,6 +9,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: PORT
+        value: 4001
       - key: MONGODB_URI
         sync: false  # Set in Render dashboard
       - key: BLOCKCHAIN_RPC_URL

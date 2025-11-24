@@ -83,13 +83,13 @@ export default function MyTickets() {
           <div className="flex flex-col xl:flex-row items-start xl:items-center gap-4 sm:gap-6 mb-4 sm:mb-6">
             {/* Search Section - Enhanced */}
             <div className="flex-1 min-w-0 w-full">
-              <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
+              <label className="block text-sm sm:text-sm font-semibold text-gray-900 mb-2">
                 Search Events & Tickets
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none">
                   <svg
-                    className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500"
+                    className="h-5 w-5 sm:h-5 sm:w-5 text-blue-500"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -103,7 +103,7 @@ export default function MyTickets() {
                   </svg>
                 </div>
                 <input
-                  className="block w-full pl-10 sm:pl-12 pr-4 py-2.5 sm:py-3 border-2 border-blue-200 rounded-xl text-xs sm:text-sm placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200"
+                  className="block w-full pl-11 sm:pl-12 pr-4 py-3 sm:py-3 border-2 border-blue-200 rounded-xl text-base sm:text-sm placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200 min-h-[48px]"
                   placeholder="Search by event name, venue, or ticket type..."
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
@@ -117,19 +117,19 @@ export default function MyTickets() {
                 <div className="text-xl sm:text-2xl font-bold text-gray-900">
                   {cleanItems.length}
                 </div>
-                <div className="text-[10px] sm:text-xs font-medium text-gray-600 whitespace-nowrap">Total Tickets</div>
+                <div className="text-xs sm:text-xs font-medium text-gray-700 whitespace-nowrap">Total Tickets</div>
               </div>
               <div className="text-center min-w-[70px]">
                 <div className="text-xl sm:text-2xl font-bold text-emerald-600">
                   {sections.upcoming.length}
                 </div>
-                <div className="text-[10px] sm:text-xs font-medium text-gray-600 whitespace-nowrap">Upcoming</div>
+                <div className="text-xs sm:text-xs font-medium text-gray-700 whitespace-nowrap">Upcoming</div>
               </div>
               <div className="text-center min-w-[70px]">
                 <div className="text-xl sm:text-2xl font-bold text-gray-600">
                   {sections.past.length}
                 </div>
-                <div className="text-[10px] sm:text-xs font-medium text-gray-600 whitespace-nowrap">Past Events</div>
+                <div className="text-xs sm:text-xs font-medium text-gray-700 whitespace-nowrap">Past Events</div>
               </div>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function MyTickets() {
                 onClick={() => setViewMode("cards")}
                 aria-label="Switch to list view"
                 aria-pressed={viewMode === "cards"}
-                className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
+                className={`flex-1 xl:flex-none px-4 sm:px-4 md:px-6 py-3 sm:py-3 rounded-lg text-base sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 sm:gap-2 min-h-[48px] active:scale-95 ${
                   viewMode === "cards"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
                     : "text-slate-700 hover:text-slate-900 hover:bg-white/50"
@@ -168,7 +168,7 @@ export default function MyTickets() {
                 onClick={() => setViewMode("calendar")}
                 aria-label="Switch to calendar view"
                 aria-pressed={viewMode === "calendar"}
-                className={`flex-1 xl:flex-none px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 ${
+                className={`flex-1 xl:flex-none px-4 sm:px-4 md:px-6 py-3 sm:py-3 rounded-lg text-base sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 sm:gap-2 min-h-[48px] active:scale-95 ${
                   viewMode === "calendar"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-300"
                     : "text-slate-700 hover:text-slate-900 hover:bg-white/50"

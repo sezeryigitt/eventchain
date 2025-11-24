@@ -146,7 +146,7 @@ export default function DateRangePicker({
           {weekDays.map((day) => (
             <div
               key={day}
-              className="text-center text-[10px] font-semibold text-gray-600 py-1"
+              className="text-center text-xs font-semibold text-gray-700 py-1"
             >
               {day}
             </div>

@@ -2,6 +2,7 @@ const { ethers } = require("ethers");
 const Ticket = require("../tickets/ticket.model");
 const Purchase = require("./purchase.model");
 const PurchaseLog = require("./purchase-log.model");
+const config = require("../../config/environment");
 
 /**
  * Check if buyer has reached the maximum ticket limit
@@ -191,7 +192,7 @@ async function processPurchase(purchaseData, config, metadata = {}) {
       error_code: 'ticket_not_found',
       error_message: 'Ticket not found',
       amount_eth: 0,
-      platform_wallet: config.contractAddress?.toLowerCase(),
+      platform_wallet: config.PLATFORM_WALLET_ADDRESS?.toLowerCase(),
       ...metadata
     });
     
@@ -212,7 +213,7 @@ async function processPurchase(purchaseData, config, metadata = {}) {
     event_title: ticket.event_id?.title,
     event_date: ticket.event_id?.date,
     event_venue: ticket.event_id?.venue,
-    platform_wallet: config.contractAddress?.toLowerCase(),
+    platform_wallet: config.PLATFORM_WALLET_ADDRESS?.toLowerCase(),
     ...metadata
   };
 
@@ -252,10 +253,10 @@ async function processPurchase(purchaseData, config, metadata = {}) {
   const verificationResult = await verifyBlockchainTransaction({
     transactionHash: transaction_hash,
     buyerAddress: buyer_address,
-    contractAddress: config.contractAddress,
+    contractAddress: config.PLATFORM_WALLET_ADDRESS,
     ticketPriceEth: ticket.price_eth,
     quantity: qty,
-    rpcUrl: config.rpcUrl
+    rpcUrl: config.BLOCKCHAIN_RPC_URL
   });
 
   // Create purchase records

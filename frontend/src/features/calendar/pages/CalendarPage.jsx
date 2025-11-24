@@ -357,13 +357,13 @@ function CalendarContent() {
             <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
               Event Calendar
             </h1>
-            <div className="flex items-center gap-4 text-sm">
-              <span className="text-slate-600">
+            <div className="flex items-center gap-4 text-base sm:text-sm">
+              <span className="text-slate-700">
                 <span className="font-semibold text-blue-600">TOTAL EVENTS ({events.length})</span>
               </span>
               <span className="text-gray-400">•</span>
-              <span className="text-slate-600">
-                <span className="font-semibold text-emerald-600">
+              <span className="text-slate-700">
+                <span className="font-bold text-emerald-700">
                   THIS MONTH ({
                     events.filter(e => {
                       const eventDate = new Date(e.date);
@@ -375,7 +375,7 @@ function CalendarContent() {
               </span>
             </div>
           </div>
-          <p className="text-slate-600 mt-2">Select a day to explore events and purchase tickets instantly</p>
+          <p className="text-slate-700 mt-2 text-base">Select a day to explore events and purchase tickets instantly</p>
         </div>
 
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center">
@@ -387,18 +387,18 @@ function CalendarContent() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search events, venues, or artists..."
-              className="w-full rounded-xl border-2 border-slate-200 bg-white py-3 pl-11 pr-4 text-sm shadow-sm transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100"
+              className="w-full rounded-xl border-2 border-slate-200 bg-white py-3.5 pl-11 pr-4 text-base shadow-sm transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 min-h-[48px]"
               type="search"
             />
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             <button
               onClick={() => setCategoryFilter('all')}
-              className={`inline-flex items-center rounded-full border-2 px-4 py-2 text-sm font-semibold transition-all ${
+              className={`inline-flex items-center rounded-full border-2 px-5 py-2.5 text-base font-semibold transition-all min-h-[48px] active:scale-95 ${
                 categoryFilter === 'all'
                   ? 'border-blue-500 bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md hover:shadow-lg'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50'
+                  : 'border-slate-300 bg-white text-slate-800 hover:border-blue-300 hover:bg-blue-50'
               }`}
             >
               All Events
@@ -409,13 +409,13 @@ function CalendarContent() {
                 <button
                   key={category}
                   onClick={() => setCategoryFilter(category)}
-                  className={`inline-flex items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-semibold transition-all ${
+                  className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 text-base font-semibold transition-all min-h-[48px] active:scale-95 ${
                     categoryFilter === category
                       ? 'border-blue-500 bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md hover:shadow-lg'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50'
+                      : 'border-slate-300 bg-white text-slate-800 hover:border-blue-300 hover:bg-blue-50'
                   }`}
                 >
-                  {categoryInfo && <span>{categoryInfo.icon}</span>}
+                  {categoryInfo && <span className="text-lg">{categoryInfo.icon}</span>}
                   <span>{category}</span>
                 </button>
               )
@@ -465,7 +465,7 @@ function CalendarContent() {
                           year: 'numeric'
                         })}
                       </h2>
-                      <p className="text-sm opacity-90">
+                      <p className="text-base sm:text-sm opacity-90">
                         {selectedDateEvents.length} {selectedDateEvents.length === 1 ? 'event' : 'events'} on this date
                       </p>
                     </div>
@@ -485,11 +485,14 @@ function CalendarContent() {
                                 className="group bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer border-2 border-slate-200 hover:border-blue-400 hover:scale-[1.02] overflow-hidden"
                               >
                                 {/* Event Image */}
-                                <div className="relative h-32 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
+                                <div className="relative h-40 sm:h-32 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
                                   {event.ticket_image_url && (
                                     <img 
                                       src={event.ticket_image_url} 
                                       alt={event.title}
+                                      width="400"
+                                      height="160"
+                                      loading="lazy"
                                       className="w-full h-full object-cover"
                                     />
                                   )}
@@ -497,7 +500,7 @@ function CalendarContent() {
                                   
                                   {/* Category Badge */}
                                   {categoryInfo && (
-                                    <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-white/90 backdrop-blur px-2 py-1 rounded-full text-xs font-semibold">
+                                    <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-white/90 backdrop-blur px-2.5 py-1.5 rounded-full text-sm sm:text-xs font-semibold min-h-[32px]">
                                       <span>{categoryInfo.icon}</span>
                                       <span>{event.category}</span>
                                     </div>
@@ -513,10 +516,10 @@ function CalendarContent() {
                                 
                                 {/* Event Info */}
                                 <div className="p-3">
-                                  <h3 className="text-base font-bold text-gray-900 line-clamp-2 mb-2">
+                                  <h3 className="text-lg sm:text-base font-bold text-gray-900 line-clamp-2 mb-2">
                                     {event.title}
                                   </h3>
-                                  <div className="space-y-1.5 text-sm text-gray-600">
+                                  <div className="space-y-1.5 text-base sm:text-sm text-gray-700">
                                     <div className="flex items-center gap-2">
                                       <svg className="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -556,18 +559,21 @@ function CalendarContent() {
                   <>
                       <div className="bg-white rounded-xl lg:rounded-2xl shadow-xl overflow-hidden border border-slate-200 hover:shadow-2xl transition-shadow duration-300">
                         {/* Event Header */}
-                        <div className="relative h-40 sm:h-48 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
+                        <div className="relative h-48 sm:h-48 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
                           {selectedEvent.ticket_image_url && (
                             <img 
                               src={selectedEvent.ticket_image_url} 
                               alt={selectedEvent.title}
+                              width="420"
+                              height="192"
+                              loading="lazy"
                               className="w-full h-full object-cover"
                             />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                          <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white">
-                            <h3 className="text-lg sm:text-xl font-bold mb-1 sm:mb-2">{selectedEvent.title}</h3>
-                            <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm">
+                          <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-4 text-white">
+                            <h3 className="text-xl sm:text-xl font-bold mb-2 sm:mb-2">{selectedEvent.title}</h3>
+                            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-sm sm:text-sm">
                               <span className="flex items-center gap-1">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -613,13 +619,13 @@ function CalendarContent() {
                           {/* Tickets Section */}
                           <div>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
-                              <h4 className="text-base font-semibold text-gray-900">Available Tickets</h4>
+                              <h4 className="text-lg sm:text-base font-semibold text-gray-900">Available Tickets</h4>
                               <Link 
                                 to={`/events/${selectedEvent._id || selectedEvent.id}`}
-                                className="text-blue-600 hover:text-blue-700 font-semibold text-xs sm:text-sm flex items-center gap-1"
+                                className="text-blue-600 hover:text-blue-700 font-semibold text-base sm:text-sm flex items-center gap-1 min-h-[44px] items-center active:scale-95"
                               >
                                 View Full Details
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                 </svg>
                               </Link>
@@ -640,32 +646,32 @@ function CalendarContent() {
                                   return (
                                     <div 
                                       key={ticketId || idx}
-                                      className="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 sm:p-4 bg-gradient-to-r from-slate-50 via-white to-slate-50 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:shadow-lg hover:scale-[1.01] transition-all duration-300"
+                                      className="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 sm:p-4 bg-gradient-to-r from-slate-50 via-white to-slate-50 rounded-xl border-2 border-slate-300 hover:border-blue-500 hover:shadow-lg hover:scale-[1.01] transition-all duration-300"
                                     >
                                       <div className="flex-1 w-full sm:w-auto">
-                                        <p className="text-sm sm:text-base font-bold text-gray-900">
+                                        <p className="text-base sm:text-base font-bold text-gray-900">
                                           {ticket.name || `Ticket Type ${idx + 1}`}
                                         </p>
-                                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
-                                          <div className="flex items-center gap-1.5 sm:gap-2">
-                                            <span className="text-base sm:text-lg font-bold text-blue-600">
+                                        <div className="flex flex-wrap items-center gap-3 sm:gap-3 mt-2 sm:mt-2">
+                                          <div className="flex items-center gap-2 sm:gap-2">
+                                            <span className="text-lg sm:text-lg font-bold text-blue-600">
                                               {priceEth} ETH
                                             </span>
-                                            <span className="text-xs sm:text-sm text-gray-600">
+                                            <span className="text-sm sm:text-sm text-gray-700">
                                               ≈ ${priceUsd}
                                             </span>
                                           </div>
                                           <div className="hidden sm:block h-4 w-px bg-gray-300"></div>
                                           {available > 0 ? (
-                                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-green-100 text-green-700 rounded-md font-semibold">
-                                              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm sm:text-xs bg-green-100 text-green-700 rounded-md font-semibold min-h-[32px]">
+                                              <svg className="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                               </svg>
                                               {available} available
                                             </span>
                                           ) : (
-                                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-red-100 text-red-700 rounded-md font-semibold">
-                                              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm sm:text-xs bg-red-100 text-red-700 rounded-md font-semibold min-h-[32px]">
+                                              <svg className="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                                               </svg>
                                               Sold out
@@ -676,7 +682,7 @@ function CalendarContent() {
                                       <button
                                         onClick={() => openPurchaseModal(ticket)}
                                         disabled={available <= 0 || isPurchasing}
-                                        className="w-full sm:w-auto px-5 sm:px-6 py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white rounded-xl font-bold text-sm hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all sm:min-w-[130px] shadow-lg hover:shadow-xl active:scale-95 sm:hover:scale-105"
+                                        className="w-full sm:w-auto px-6 sm:px-6 py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white rounded-xl font-bold text-base hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all sm:min-w-[130px] shadow-lg hover:shadow-xl active:scale-95 sm:hover:scale-105 min-h-[48px]"
                                       >
                                         {isPurchasing ? (
                                           <span className="inline-flex items-center gap-2">

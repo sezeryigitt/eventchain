@@ -79,8 +79,11 @@ export default defineConfig({
             return `assets/images/[name]-[hash][extname]`;
           } else if (/woff2?|ttf|otf|eot/i.test(ext)) {
             return `assets/fonts/[name]-[hash][extname]`;
+          } else if (/css/i.test(ext)) {
+            return `assets/[name]-[hash][extname]`;
           }
-          return `assets/[name]-[hash][extname]`;
+          // Force .js extension for non-css, non-image, non-font assets
+          return `assets/[name]-[hash].js`;
         },
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: (chunkInfo) => {

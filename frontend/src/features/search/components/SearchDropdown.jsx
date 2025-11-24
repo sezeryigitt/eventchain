@@ -255,7 +255,7 @@ export default function SearchDropdown({ searchQuery, isOpen, onClose, selectedC
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
                         <div className="absolute bottom-0 left-0 right-0 p-3">
                           <p className="text-xs font-bold text-white line-clamp-2 mb-1">{event.title}</p>
-                          <p className="text-[10px] text-white/80">{event.venue}</p>
+                          <p className="text-xs text-white/90 font-medium">{event.venue}</p>
                         </div>
                       </div>
                     </div>

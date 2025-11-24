@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Performance: Use will-change for animations that trigger frequently */
+@layer utilities {
+  .will-change-transform {
+    will-change: transform;
+  }
+  
+  .will-change-opacity {
+    will-change: opacity;
+  }
+  
+  /* Optimize animations to use only transform and opacity (GPU accelerated) */
+  .animate-optimized {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+}
+
 /* Custom base styles */
 @layer base {
   html {
@@ -17,6 +35,16 @@
   
   * {
     box-sizing: border-box;
+  }
+  
+  /* Prevent layout shifts by reserving space */
+  #root {
+    min-height: 100vh;
+    contain: layout style paint;
+  }
+  
+  #main-content {
+    contain: layout style;
   }
 }
 

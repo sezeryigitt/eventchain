@@ -41,7 +41,7 @@ const CalendarHeader = memo(({
       aria-label="Calendar navigation"
     >
       <div className="flex flex-col">
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Month</span>
+        <span className="text-sm sm:text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Month</span>
         <h2
           className="text-2xl sm:text-3xl font-bold text-slate-900"
           id="calendar-month-year"
@@ -52,13 +52,13 @@ const CalendarHeader = memo(({
         </h2>
       </div>
 
-      <div className="flex items-center gap-2" role="group" aria-label="Calendar navigation controls">
+      <div className="flex items-center gap-3" role="group" aria-label="Calendar navigation controls">
         <button
           onClick={onPreviousMonth}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="inline-flex min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-lg border-2 border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
           aria-label="Go to previous month"
         >
-          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -66,7 +66,7 @@ const CalendarHeader = memo(({
         <button
           onClick={onToday}
           disabled={isCurrentMonth}
-          className={`inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+          className={`inline-flex min-h-[48px] h-12 items-center justify-center rounded-lg px-5 text-base font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95 ${
             isCurrentMonth
               ? 'cursor-default border border-slate-200 bg-slate-100 text-slate-400'
               : 'border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
@@ -78,10 +78,10 @@ const CalendarHeader = memo(({
 
         <button
           onClick={onNextMonth}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="inline-flex min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-lg border-2 border-slate-300 bg-white text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
           aria-label="Go to next month"
         >
-          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>
