@@ -27,7 +27,7 @@ export default function LoadingState({
           )}
           {isBackendStarting && (
             <p className="mt-3 text-xs text-gray-400 max-w-md mx-auto">
-              💡 İlk yüklemede backend sunucusu başlatılıyor. Bu işlem ~30 saniye sürebilir.
+              💡 Backend server is starting up on first load. This may take ~30 seconds.
             </p>
           )}
         </div>

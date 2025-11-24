@@ -856,8 +856,8 @@ export default function Home() {
           <div className="flex-1 lg:w-3/4 min-w-0">
         {loading ? (
           <LoadingState 
-            message={isBackendStarting ? "Backend başlatılıyor, lütfen bekleyin..." : "Loading events..."}
-            subMessage={isBackendStarting && retryCount > 0 ? `Deneme ${retryCount}/3...` : ''}
+            message={isBackendStarting ? "Starting backend server, please wait..." : "Loading events..."}
+            subMessage={isBackendStarting && retryCount > 0 ? `Attempt ${retryCount}/3...` : ''}
             isBackendStarting={isBackendStarting}
             fullScreen={true}
           />
