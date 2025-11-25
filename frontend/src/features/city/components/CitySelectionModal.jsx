@@ -523,7 +523,15 @@ export default function CitySelectionModal() {
                         </div>
                         {/* View All State Events Link - Green */}
                         <button
-                          onClick={() => selectCity(`STATE:${state.name}, ${state.code}`)}
+                          onClick={() => {
+                            // If state has only 1 city, redirect to that city directly
+                            if (state.regions.length === 1) {
+                              const singleCity = `${state.regions[0].city}, ${state.code}`;
+                              selectCity(singleCity);
+                            } else {
+                              selectCity(`STATE:${state.name}, ${state.code}`);
+                            }
+                          }}
                           className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 hover:underline underline-offset-2 transition-all group/state"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
