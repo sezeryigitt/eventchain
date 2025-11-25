@@ -97,7 +97,12 @@ export const CITY_COORDINATES = {
  * @returns {Object} Object containing lat, lng, and zoom level
  */
 export function getCityCoordinates(cityName) {
-  return CITY_COORDINATES[cityName] || CITY_COORDINATES['New York, NY'];
+  const coords = CITY_COORDINATES[cityName];
+  if (!coords) {
+    console.warn(`⚠️ Coordinates not found for: "${cityName}". Using default New York, NY`);
+    console.log('Available STATE coordinates:', Object.keys(CITY_COORDINATES).filter(k => k.startsWith('STATE:')));
+  }
+  return coords || CITY_COORDINATES['New York, NY'];
 }
 
 /**
