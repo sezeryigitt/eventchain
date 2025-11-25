@@ -45,7 +45,8 @@
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- Optional: iOS touch icon (falls back to favicon if missing) -->
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json" />
@@ -90,13 +91,24 @@
     
     <!-- Service Worker Registration -->
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then(reg => console.log('SW registered:', reg))
-            .catch(err => console.log('SW registration failed:', err));
-        });
-      }
+      (function() {
+        const host = location.hostname;
+        const isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local');
+        if ('serviceWorker' in navigator) {
+          if (!isLocal) {
+            window.addEventListener('load', () => {
+              navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('SW registered:', reg))
+                .catch(err => console.log('SW registration failed:', err));
+            });
+          } else {
+            // Ensure no stale SW during development
+            navigator.serviceWorker.getRegistrations && navigator.serviceWorker.getRegistrations()
+              .then(regs => regs.forEach(r => r.unregister()))
+              .catch(() => {});
+          }
+        }
+      })();
     </script>
     
     <!-- No-JS fallback -->

@@ -112,8 +112,7 @@ export default defineConfig({
   },
   // Optimize dependencies
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom'],
-    exclude: ['leaflet'], // Don't pre-bundle heavy deps, lazy load them instead
+    include: ['react', 'react-dom', 'react-router-dom', 'leaflet'],
   },
   // Performance hints
   esbuild: {

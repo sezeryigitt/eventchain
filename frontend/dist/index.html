@@ -45,7 +45,8 @@
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- Optional: iOS touch icon (falls back to favicon if missing) -->
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json" />
@@ -65,17 +66,17 @@
       }
     }
     </script>
-    <script type="module" crossorigin src="/assets/js/index-Ckb7Cq4y.js"></script>
+    <script type="module" crossorigin src="/assets/js/index-BVh8wyO4.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/js/vendor-DBULW3P_.js">
     <link rel="modulepreload" crossorigin href="/assets/js/map-vendor-C84tbFpM.js">
     <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-DjJVsk1M.js">
     <link rel="modulepreload" crossorigin href="/assets/js/ethers-vendor-BmZ6jMRi.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/tickets-CrXVKrhd.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/calendar-zpKeHfnT.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/events-Bqmn1snf.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/tickets-BLpVRd_V.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/calendar-a6-TYkDV.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/events-cBb7zzmW.js">
     <link rel="stylesheet" crossorigin href="/assets/map-vendor-Dgihpmma.css">
     <link rel="stylesheet" crossorigin href="/assets/events-Blm8mX-4.css">
-    <link rel="stylesheet" crossorigin href="/assets/index-CsrcFJiL.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-CZxiqJ0-.css">
   </head>
   <body>
     <!-- Skip to main content for accessibility -->
@@ -100,13 +101,24 @@
     
     <!-- Service Worker Registration -->
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then(reg => console.log('SW registered:', reg))
-            .catch(err => console.log('SW registration failed:', err));
-        });
-      }
+      (function() {
+        const host = location.hostname;
+        const isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local');
+        if ('serviceWorker' in navigator) {
+          if (!isLocal) {
+            window.addEventListener('load', () => {
+              navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('SW registered:', reg))
+                .catch(err => console.log('SW registration failed:', err));
+            });
+          } else {
+            // Ensure no stale SW during development
+            navigator.serviceWorker.getRegistrations && navigator.serviceWorker.getRegistrations()
+              .then(regs => regs.forEach(r => r.unregister()))
+              .catch(() => {});
+          }
+        }
+      })();
     </script>
     
     <!-- No-JS fallback -->

@@ -34,7 +34,7 @@ const CalendarDay = memo(({
 
   // Determine visual state classes
   const getStateClasses = () => {
-    let classes = 'group relative flex h-full min-h-[88px] sm:min-h-[96px] lg:min-h-[100px] flex-col gap-1 sm:gap-2 rounded-lg sm:rounded-xl border bg-white p-2.5 sm:p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-95';
+    let classes = 'group relative flex h-[88px] sm:h-[96px] lg:h-[100px] overflow-hidden flex-col gap-1 sm:gap-2 rounded-lg sm:rounded-xl border bg-white p-2.5 sm:p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-95';
 
     if (!isCurrentMonth) {
       classes += ' border-slate-300 bg-slate-100 text-slate-500 opacity-60';
@@ -103,12 +103,14 @@ const CalendarDay = memo(({
     if (!hasEvents || !isCurrentMonth) return null;
 
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 sm:px-2 py-0.5 text-xs sm:text-xs font-semibold text-blue-700">
-        <svg className="h-3 w-3 sm:h-3 sm:w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="3" />
-        </svg>
-        {eventCount}
-      </span>
+      <div className="mt-auto flex items-center gap-1">
+        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">
+          <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="3" />
+          </svg>
+          {eventCount}
+        </span>
+      </div>
     );
   };
 
@@ -131,25 +133,10 @@ const CalendarDay = memo(({
         <div className={`text-base sm:text-lg lg:text-xl font-semibold ${isTodayDate ? 'text-blue-700' : isSelected ? 'text-blue-900' : 'text-gray-900'}`}>
           {dayNumber}
         </div>
-        {renderEventIndicators()}
       </div>
 
-      {hasEvents && isCurrentMonth && (
-        <ul className="hidden sm:block mt-1 sm:mt-2 space-y-0.5 sm:space-y-1 text-xs sm:text-xs text-slate-600">
-          {events.slice(0, 2).map((event, idx) => (
-            <li
-              key={event?._id || event?.id || idx}
-              className="line-clamp-1 truncate font-medium"
-              title={event?.title || 'Untitled Event'}
-            >
-              {event?.title || 'Untitled Event'}
-            </li>
-          ))}
-          {eventCount > 2 && (
-            <li className="text-xs sm:text-xs font-semibold text-blue-600">+{eventCount - 2} more</li>
-          )}
-        </ul>
-      )}
+      {/* Indicator at bottom to keep cell heights consistent across breakpoints */}
+      {renderEventIndicators()}
     </button>
   );
 });

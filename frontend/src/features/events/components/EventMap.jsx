@@ -92,18 +92,20 @@ function EventMap({
   }, [onEventSelect, validEvents]);
 
 
-  useEffect(() => {
-    if (!mapInstance || !selectedEventId) return;
-    const targetEvent = validEvents.find(evt => (evt?._id || evt?.id) === selectedEventId);
-    if (!targetEvent || !isValidLocation(targetEvent.location)) return;
-
-    const targetPoint = [targetEvent.location.lat, targetEvent.location.lng];
-    const zoomLevel = Math.max(mapInstance.getZoom(), isMobile ? 12 : 13);
-    mapInstance.flyTo(targetPoint, zoomLevel, {
-      duration: 0.8,
-      easeLinearity: 0.25
-    });
-  }, [mapInstance, selectedEventId, validEvents, isMobile]);
+  // Keep map view unchanged when an event is selected (no auto pan/zoom)
+  // If future requirement changes, we can re-enable focusing by restoring the effect below.
+  // useEffect(() => {
+  //   if (!mapInstance || !selectedEventId) return;
+  //   const targetEvent = validEvents.find(evt => (evt?._id || evt?.id) === selectedEventId);
+  //   if (!targetEvent || !isValidLocation(targetEvent.location)) return;
+  //
+  //   const targetPoint = [targetEvent.location.lat, targetEvent.location.lng];
+  //   const zoomLevel = Math.max(mapInstance.getZoom(), isMobile ? 12 : 13);
+  //   mapInstance.flyTo(targetPoint, zoomLevel, {
+  //     duration: 0.8,
+  //     easeLinearity: 0.25
+  //   });
+  // }, [mapInstance, selectedEventId, validEvents, isMobile]);
 
   const handleRecenter = useCallback(() => {
     if (mapInstance && cityCoords) {

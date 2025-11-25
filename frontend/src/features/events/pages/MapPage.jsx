@@ -27,7 +27,7 @@ export default function MapPage() {
   // Filter states
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
-  const [priceRange, setPriceRange] = useState([0, 1])
+  const [priceRange, setPriceRange] = useState([0, 0.5]);
   const [showFilters, setShowFilters] = useState(false)
 
   const handleEventSelect = (rawEventId) => {
@@ -150,7 +150,7 @@ export default function MapPage() {
     }
 
     const [minPrice, maxPrice] = priceRange
-    if (minPrice > 0 || maxPrice < 1) {
+    if (minPrice > 0 || maxPrice < 0.5) {
       filtered = filtered.filter(evt => {
         const price = parseFloat(evt.price_eth || evt.min_price || 0)
         return price >= minPrice && price <= maxPrice
@@ -413,7 +413,7 @@ export default function MapPage() {
                       <input
                         type="range"
                         min="0"
-                        max="1"
+                        max="0.5"
                         step="0.01"
                         value={priceRange[0]}
                         onChange={(e) => setPriceRange([parseFloat(e.target.value), priceRange[1]])}
@@ -429,13 +429,13 @@ export default function MapPage() {
         </header>
 
         <section className="flex flex-col lg:flex-row gap-4 sm:gap-6">
-          <div className={`flex-1 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-xl ${selectedEvent ? 'lg:pr-0' : ''}`}>
+          <div className="w-full lg:w-[calc(100%-260px-1.5rem)] xl:w-[calc(100%-280px-1.5rem)] overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-xl flex-shrink-0">
             {error && (
               <div className="border-b border-red-100 bg-red-50 px-4 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm text-red-700">
                 {error}
               </div>
             )}
-            <div className={`relative w-full ${selectedEvent ? 'h-[500px] sm:h-[520px] lg:h-[640px]' : 'h-[500px] sm:h-[520px] md:h-[580px] lg:h-[560px]'}`}>
+            <div className={`relative w-full h-[45vh] sm:h-[55vh] lg:h-[60vh]`}>
               <Suspense fallback={<MapLoadingSkeleton />}>
                 <EventMap
                   key={`map-${selectedCity}`}
