@@ -135,9 +135,13 @@ const CalendarDay = memo(({
       </div>
 
       {hasEvents && isCurrentMonth && (
-        <ul className="mt-1 sm:mt-2 space-y-0.5 sm:space-y-1 text-xs sm:text-xs text-slate-600">
+        <ul className="hidden sm:block mt-1 sm:mt-2 space-y-0.5 sm:space-y-1 text-xs sm:text-xs text-slate-600">
           {events.slice(0, 2).map((event, idx) => (
-            <li key={event?._id || event?.id || idx} className="line-clamp-1 truncate font-medium" title={event?.title || 'Untitled Event'}>
+            <li
+              key={event?._id || event?.id || idx}
+              className="line-clamp-1 truncate font-medium"
+              title={event?.title || 'Untitled Event'}
+            >
               {event?.title || 'Untitled Event'}
             </li>
           ))}
