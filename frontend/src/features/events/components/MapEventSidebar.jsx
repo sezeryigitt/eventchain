@@ -45,7 +45,7 @@ export default function MapEventSidebar({
     return (
       <aside
         aria-hidden
-        className="hidden lg:block lg:w-[260px] xl:w-[280px] flex-shrink-0 rounded-3xl border border-dashed border-slate-200 bg-white/60 p-6 text-center text-slate-500"
+        className="hidden md:block md:w-[260px] lg:w-[260px] xl:w-[280px] flex-shrink-0 rounded-3xl border border-dashed border-slate-200 bg-white/60 p-6 text-center text-slate-500"
       >
         <svg
           className="mx-auto h-12 w-12 text-slate-300"
@@ -82,17 +82,17 @@ export default function MapEventSidebar({
     <>
       <div
         className={`fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-300 ease-out ${
-          isOpen ? "opacity-100 lg:hidden" : "pointer-events-none opacity-0"
+          isOpen ? "opacity-100 md:hidden" : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
       <aside
-        className={`fixed inset-y-0 right-0 z-50 w-full max-w-md transform bg-white shadow-2xl transition-transform duration-300 ease-in-out sm:max-w-lg lg:relative lg:z-auto lg:flex lg:flex-col lg:w-[260px] xl:w-[280px] lg:flex-shrink-0 lg:max-w-none lg:rounded-3xl lg:border lg:border-slate-200 lg:bg-white/90 lg:shadow-xl ${
+        className={`fixed inset-y-0 right-0 z-50 w-full max-w-md transform bg-white shadow-2xl transition-transform duration-300 ease-in-out sm:max-w-lg md:relative md:z-auto md:flex md:flex-col md:w-[260px] lg:w-[260px] xl:w-[280px] md:flex-shrink-0 md:max-w-none md:rounded-3xl md:border md:border-slate-200 md:bg-white/90 md:shadow-xl ${
           isOpen
             ? "translate-x-0"
-            : "translate-x-full lg:translate-x-0 lg:hidden"
+            : "translate-x-full md:translate-x-0 md:hidden"
         }`}
         role="dialog"
         aria-modal="true"
@@ -100,7 +100,7 @@ export default function MapEventSidebar({
         aria-describedby="map-event-sidebar-description"
       >
         <div className="flex h-full flex-col">
-          <div className="relative h-24 w-full overflow-hidden lg:rounded-t-3xl bg-slate-900">
+          <div className="relative h-24 w-full overflow-hidden md:rounded-t-3xl bg-slate-900">
             <img
               src={
                 event.ticket_image_url ||
@@ -242,7 +242,7 @@ export default function MapEventSidebar({
             </div>
           </div>
 
-          <footer className="border-t border-slate-200 bg-white/90 p-4 shadow-inner lg:hidden">
+          <footer className="border-t border-slate-200 bg-white/90 p-4 shadow-inner md:hidden">
             <button
               type="button"
               onClick={onClose}

@@ -33,10 +33,11 @@ export default function MapPage() {
   const handleEventSelect = (rawEventId) => {
     const eventId = rawEventId || null
     
-    // On mobile (< 1024px = lg breakpoint), use popups instead of sidebar
-    const isMobileView = window.innerWidth < 1024;
+    // On mobile/small screens (< 768px = md breakpoint), use popups instead of sidebar
+    // Tablets and desktops (>= 768px) will use the sidebar
+    const isMobileView = window.innerWidth < 768;
     if (!isMobileView) {
-      // Only set selected event and load tickets on desktop
+      // Set selected event and load tickets on tablet/desktop
       setSelectedEventId(eventId)
       if (eventId) {
         loadTicketsForEvent(eventId)
@@ -428,8 +429,8 @@ export default function MapPage() {
           </div>
         </header>
 
-        <section className="flex flex-col lg:flex-row gap-4 sm:gap-6">
-          <div className="w-full lg:w-[calc(100%-260px-1.5rem)] xl:w-[calc(100%-280px-1.5rem)] overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-xl flex-shrink-0">
+        <section className="flex flex-col md:flex-row gap-4 sm:gap-6">
+          <div className="w-full md:w-[calc(100%-260px-1.5rem)] xl:w-[calc(100%-280px-1.5rem)] overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-xl flex-shrink-0">
             {error && (
               <div className="border-b border-red-100 bg-red-50 px-4 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm text-red-700">
                 {error}
