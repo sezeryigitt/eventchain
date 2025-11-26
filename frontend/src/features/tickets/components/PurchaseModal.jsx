@@ -24,7 +24,7 @@ export default function PurchaseModal({ open, onClose, event, ticket, onConfirm,
   }
 
   return (
-    <div className="fixed inset-0 z-50" onKeyDown={handleKeyDown}>
+    <div className="fixed inset-0 z-[9999]" onKeyDown={handleKeyDown}>
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <div
