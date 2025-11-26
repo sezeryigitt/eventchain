@@ -52,7 +52,7 @@ client.interceptors.response.use(
       // Dispatch retry event for UI updates
       window.dispatchEvent(new CustomEvent('backend-retry', {
         detail: { retryCount, maxRetries: MAX_RETRIES }
-      });
+      }))
       
       // Wait before retry
       await new Promise(resolve => setTimeout(resolve, RETRY_DELAY))
