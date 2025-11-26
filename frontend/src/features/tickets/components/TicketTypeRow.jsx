@@ -165,7 +165,7 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
   const isVIP = type.name?.toLowerCase().includes('vip');
   
   return (
-    <div className="rounded-xl border p-4 hover:shadow-md transition-all duration-200 relative bg-white border-slate-200">
+    <div className="rounded-xl border p-3 sm:p-4 hover:shadow-md transition-all duration-200 relative bg-white border-slate-200">
       {/* VIP Badge */}
       {isVIP && (
         <div className="absolute -top-2.5 -right-2.5 bg-purple-100 text-purple-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 border border-purple-300">
@@ -176,42 +176,44 @@ function TicketTypeRow({ type, event, apiBase, ordinals }) {
         </div>
       )}
       
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <div className="text-lg font-semibold text-slate-900">
+      {/* Mobile: Stack layout, Desktop: Side by side */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        {/* Ticket Info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start sm:items-center justify-between gap-2 mb-2">
+            <div className="text-base sm:text-lg font-semibold text-slate-900 truncate">
               {type.name || "Ticket"}
             </div>
-            <div className="flex flex-col items-end gap-0.5">
-              <span className="text-sm font-medium px-3 py-1 rounded-full text-slate-700 bg-slate-100 border border-slate-200">
+            <div className="flex flex-col items-end gap-0.5 flex-shrink-0">
+              <span className="text-xs sm:text-sm font-medium px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-slate-700 bg-slate-100 border border-slate-200 whitespace-nowrap">
                 <span className="font-bold">{type.price}</span> <span className="text-xs">ETH</span>
               </span>
-              <span className="text-xs text-blue-600 font-medium px-2">
+              <span className="text-xs text-blue-600 font-medium">
                 {ethToUsd(type.price)}
               </span>
             </div>
           </div>
-          <div className={`text-sm mt-1 ${
-            isVIP ? 'text-slate-600' : 'text-slate-600'
-          }`}>
+          <div className="text-xs sm:text-sm text-slate-600">
             You own <span className="font-semibold">{count}</span>{" "}
             {count > 1 ? "tickets" : "ticket"} for this type.
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2 mt-2 sm:mt-0">
           {/* Primary Action: Show QR Code */}
           <button
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 hover:from-amber-500 hover:to-yellow-600"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 hover:from-amber-500 hover:to-yellow-600 text-sm sm:text-base"
             onClick={() => count === 1 ? openFullScreenQR(purchasesSorted[0]) : setQrModalOpen(true)}
           >
             <QrIcon />
-            <span>Show QR Code</span>
+            <span className="whitespace-nowrap">Show QR</span>
           </button>
           
           {/* Secondary Actions: Three Dots Menu */}
-          <div className="relative" ref={menuRef}>
+          <div className="relative flex-shrink-0" ref={menuRef}>
             <button
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 transition-colors shadow-sm hover:shadow z-10"
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-10 sm:h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 transition-colors shadow-sm hover:shadow z-10"
               onClick={() => setMenuOpen(!menuOpen)}
             >
               <ThreeDotsIcon className="w-5 h-5 text-slate-700" />

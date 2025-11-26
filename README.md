@@ -1,23 +1,74 @@
 <div align="center">
-  <a href="https://eventchain.app">
-    <img src="https://img.shields.io/badge/🚀 LIVE DEMO-Click_here-00bfff?style=for-the-badge" alt="Live Demo"/>
-  </a>
-</div>
-
-<div align="center">
 
 # 🎫 EventChain
 
-### Decentralized Event Ticket Platform on Ethereum
+### 🚀 **Decentralized Event Ticketing on Ethereum Blockchain**
 
+<!-- Elevator Pitch -->
+<p align="center">
+  <strong>EventChain</strong> is a production-ready Web3 dApp that eliminates ticket fraud and scalping through blockchain-verified tickets on Ethereum. Built with React, Node.js, and MetaMask integration, every ticket purchase is transparently recorded on-chain, ensuring authenticity and secure peer-to-peer transfers.
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
-[![Ethereum](https://img.shields.io/badge/Ethereum-Sepolia-purple)](https://sepolia.etherscan.io/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./docs/CONTRIBUTING.md)
+<br/>
 
-**[Report Bug](https://github.com/sezeryigitt/eventchain/issues) • [Request Feature](https://github.com/sezeryigitt/eventchain/issues)**
+<!-- Live Demo - Prominent -->
+<p align="center">
+  <a href="https://eventchain.app" target="_blank">
+    <img src="https://img.shields.io/badge/🌐_LIVE_DEMO-Visit_Production_App-00C853?style=for-the-badge&logoColor=white" alt="LIVE" height="50"/>
+  </a>
+</p>
+
+<p align="center">
+  <em>✨ Deployed on Vercel | Powered by Sepolia Testnet | 190+ Events Live</em>
+</p>
+
+<br/>
+
+<!-- Blockchain GIFs/Badges -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/ethereum/ethereum-original.svg" alt="Ethereum" width="40" height="40"/>
+  &nbsp;&nbsp;
+  <img src="https://cdn.worldvectorlogo.com/logos/metamask.svg" alt="MetaMask" width="40" height="40"/>
+  &nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/react/react-original.svg" alt="React" width="40" height="40"/>
+  &nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nodejs/nodejs-original.svg" alt="Node.js" width="40" height="40"/>
+  &nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mongodb/mongodb-original.svg" alt="MongoDB" width="40" height="40"/>
+  &nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/docker/docker-original.svg" alt="Docker" width="40" height="40"/>
+</p>
+
+<br/>
+
+<!-- Status Badges -->
+<p align="center">
+  <a href="https://opensource.org/licenses/MIT">
+    <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/>
+  </a>
+  <a href="https://nodejs.org/">
+    <img src="https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen" alt="Node.js Version"/>
+  </a>
+  <a href="https://www.docker.com/">
+    <img src="https://img.shields.io/badge/Docker-Ready-2496ED" alt="Docker"/>
+  </a>
+  <a href="https://sepolia.etherscan.io/">
+    <img src="https://img.shields.io/badge/Ethereum-Sepolia-627EEA" alt="Ethereum"/>
+  </a>
+  <a href="./docs/CONTRIBUTING.md">
+    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"/>
+  </a>
+</p>
+
+<p align="center">
+  <strong>
+    <a href="https://github.com/sezeryigitt/eventchain/issues">Report Bug</a>
+    •
+    <a href="https://github.com/sezeryigitt/eventchain/issues">Request Feature</a>
+    •
+    <a href="https://eventchain.app">Live Demo</a>
+  </strong>
+</p>
 
 </div>
 
@@ -115,55 +166,84 @@ EventChain provides:
 
 ## 🛠️ Tech Stack
 
-### Frontend
-![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-5.4.2-646CFF?logo=vite&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind-3.4.10-38B2AC?logo=tailwind-css&logoColor=white)
-![React Router](https://img.shields.io/badge/React_Router-6.26.2-CA4245?logo=react-router&logoColor=white)
-![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?logo=leaflet&logoColor=white)
+<div align="center">
 
-- **React 18** with hooks and context API
-- **Vite** for blazing-fast development
-- **TailwindCSS** for modern, responsive UI
-- **React Router v6** for client-side routing
-- **Leaflet** for interactive maps
-- **Ethers.js v6** for Web3 integration
-- **React Hot Toast** for notifications
+### 🎨 Frontend
 
-### Backend
-![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)
-![Express](https://img.shields.io/badge/Express-4.19.2-000000?logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-8.0-47A248?logo=mongodb&logoColor=white)
-![Mongoose](https://img.shields.io/badge/Mongoose-8.0-880000?logo=mongoose&logoColor=white)
+<p>
+  <img src="https://img.shields.io/badge/React-18.3.1-61DAFB?style=flat-square&logo=react&logoColor=white" alt="React"/>
+  <img src="https://img.shields.io/badge/Vite-5.4.2-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite"/>
+  <img src="https://img.shields.io/badge/TailwindCSS-3.4.10-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white" alt="TailwindCSS"/>
+  <img src="https://img.shields.io/badge/React_Router-6.26.2-CA4245?style=flat-square&logo=react-router&logoColor=white" alt="React Router"/>
+  <img src="https://img.shields.io/badge/Leaflet-1.9.4-199900?style=flat-square&logo=leaflet&logoColor=white" alt="Leaflet"/>
+</p>
 
-- **Node.js v20+** runtime
-- **Express.js** RESTful API framework
-- **MongoDB** NoSQL database
-- **Mongoose** ODM with schema validation
-- **Ethers.js** for blockchain interaction
-- **QRCode** for ticket generation
-- **Express Rate Limit** for API protection
+</div>
 
-### Blockchain
-![Ethereum](https://img.shields.io/badge/Ethereum-Sepolia-3C3C3D?logo=ethereum&logoColor=white)
-![Ethers.js](https://img.shields.io/badge/Ethers.js-v6-2535A0?logo=ethereum&logoColor=white)
-![MetaMask](https://img.shields.io/badge/MetaMask-Integrated-F6851B?logo=metamask&logoColor=white)
+- 🎯 **React 18** - Modern UI with hooks and context API
+- ⚡ **Vite** - Lightning-fast dev server and HMR
+- 🎨 **TailwindCSS** - Utility-first responsive design
+- 🧭 **React Router v6** - Client-side routing
+- 🗺️ **Leaflet** - Interactive map visualization
+- 🔗 **Ethers.js v6** - Web3/Blockchain integration
+- 🍞 **React Hot Toast** - Beautiful notifications
 
-- **Sepolia Testnet** - Ethereum's official testing network for dApp development
-- **Ethers.js v6** - Web3 library for blockchain interaction
-- **MetaMask** - Browser wallet for user authentication
-- **Direct ETH transfers** - Peer-to-peer payments without smart contracts
-- **Sepolia Etherscan** - Transaction explorer and verification
+<div align="center">
 
-### DevOps
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Git](https://img.shields.io/badge/Git-Version_Control-F05032?logo=git&logoColor=white)
+### ⚙️ Backend
 
-- **Docker & Docker Compose** for containerization
-- **Multi-stage builds** for optimization
-- **MongoDB persistent volumes**
-- **Hot-reload development** with nodemon & Vite
-- **Automated setup scripts**
+<p>
+  <img src="https://img.shields.io/badge/Node.js-20+-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js"/>
+  <img src="https://img.shields.io/badge/Express-4.19.2-000000?style=flat-square&logo=express&logoColor=white" alt="Express"/>
+  <img src="https://img.shields.io/badge/MongoDB-8.0-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB"/>
+  <img src="https://img.shields.io/badge/Mongoose-8.0-880000?style=flat-square&logo=mongoose&logoColor=white" alt="Mongoose"/>
+</p>
+
+</div>
+
+- 🟢 **Node.js v20+** - JavaScript runtime
+- 🚂 **Express.js** - RESTful API framework
+- 🍃 **MongoDB** - NoSQL database
+- 📦 **Mongoose** - ODM with schema validation
+- 🔗 **Ethers.js** - Blockchain interaction
+- 📱 **QRCode** - Ticket QR generation
+- 🛡️ **Express Rate Limit** - API protection
+
+<div align="center">
+
+### ⛓️ Blockchain
+
+<p>
+  <img src="https://img.shields.io/badge/Ethereum-Sepolia-627EEA?style=flat-square&logo=ethereum&logoColor=white" alt="Ethereum"/>
+  <img src="https://img.shields.io/badge/Ethers.js-v6-2535A0?style=flat-square&logo=ethereum&logoColor=white" alt="Ethers.js"/>
+  <img src="https://img.shields.io/badge/MetaMask-Integrated-F6851B?style=flat-square&logo=metamask&logoColor=white" alt="MetaMask"/>
+</p>
+
+</div>
+
+- ⚡ **Sepolia Testnet** - Official Ethereum test network
+- 🔗 **Ethers.js v6** - Web3 library for dApp integration
+- 🦊 **MetaMask** - Browser wallet authentication
+- 💸 **Direct ETH Transfers** - P2P payments (no smart contracts)
+- 🔍 **Sepolia Etherscan** - Transaction explorer
+
+<div align="center">
+
+### 🐳 DevOps
+
+<p>
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"/>
+  <img src="https://img.shields.io/badge/Git-Version_Control-F05032?style=flat-square&logo=git&logoColor=white" alt="Git"/>
+  <img src="https://img.shields.io/badge/Vercel-Deployed-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel"/>
+</p>
+
+</div>
+
+- 🐳 **Docker & Docker Compose** - Containerization
+- 📦 **Multi-stage builds** - Optimized images
+- 💾 **Persistent volumes** - MongoDB data
+- 🔥 **Hot-reload** - nodemon & Vite HMR
+- 🤖 **Automated setup** - One-command deployment
 
 ---
 
@@ -554,7 +634,6 @@ eventchain/
 │   │   ├── middleware/     # Rate limiting, error handling
 │   │   ├── routes/         # API route definitions
 │   │   └── shared/         # Utilities, validators
-│   ├── scripts/            # Seeding, migrations
 │   └── server.js           # Entry point
 │
 ├── frontend/                # React application
@@ -596,31 +675,64 @@ eventchain/
 
 ## 🗺️ Roadmap
 
+<div align="center">
+
+```mermaid
+graph LR
+    A[✅ Phase 1: MVP] --> B[🚧 Phase 2: Enhanced]
+    B --> C[🔮 Phase 3: Advanced]
+    
+    style A fill:#10b981,stroke:#059669,color:#fff
+    style B fill:#f59e0b,stroke:#d97706,color:#fff
+    style C fill:#3b82f6,stroke:#2563eb,color:#fff
+```
+
+</div>
+
 ### ✅ Phase 1: MVP (Completed)
-- [x] Event browsing and search
-- [x] MetaMask wallet integration
-- [x] Ticket purchase flow
-- [x] Payment with ETH on Sepolia
-- [x] My Tickets dashboard
-- [x] QR code generation
-- [x] Purchase history
-- [x] Docker containerization
+
+<table>
+  <tr>
+    <td>✔️ Event browsing and search</td>
+    <td>✔️ MetaMask wallet integration</td>
+  </tr>
+  <tr>
+    <td>✔️ Ticket purchase flow</td>
+    <td>✔️ Payment with ETH on Sepolia</td>
+  </tr>
+  <tr>
+    <td>✔️ My Tickets dashboard</td>
+    <td>✔️ QR code generation</td>
+  </tr>
+  <tr>
+    <td>✔️ Purchase history</td>
+    <td>✔️ Docker containerization</td>
+  </tr>
+  <tr>
+    <td>✔️ Production deployment</td>
+    <td>✔️ Interactive map view</td>
+  </tr>
+</table>
 
 ### 🚧 Phase 2: Enhanced Features (In Progress)
-- [ ] Email notifications
-- [ ] Event organizer dashboard
-- [ ] Ticket resale marketplace
-- [ ] Multi-language support
-- [ ] Mobile app (React Native)
+
+- 📧 Email notifications
+- 👨‍💼 Event organizer dashboard
+- 🔄 Ticket resale marketplace
+- 🌍 Multi-language support (i18n)
+- 📱 Mobile app (React Native)
+- 🎨 Dark mode theme
 
 ### 🔮 Phase 3: Advanced Features (Planned)
-- [ ] Smart contract ticket validation
-- [ ] DAO governance for platform fees
-- [ ] IPFS for ticket metadata
-- [ ] Layer 2 scaling (Polygon/Arbitrum)
-- [ ] AI-powered event recommendations
-- [ ] Social features (reviews, ratings)
-- [ ] Mainnet deployment
+
+- 📜 Smart contract ticket validation
+- 🏛️ DAO governance for platform fees
+- 🌐 IPFS for decentralized ticket metadata
+- ⚡ Layer 2 scaling (Polygon/Arbitrum)
+- 🤖 AI-powered event recommendations
+- 💬 Social features (reviews, ratings)
+- 🚀 Ethereum mainnet deployment
+- 🎟️ NFT ticket collectibles
 
 ---
 
@@ -653,8 +765,56 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
+## 👨‍💻 About the Developer
+
+<div align="center">
+
+### Sezer Yiğit
+
+**Full-Stack Blockchain Developer**
+
+<p align="center">
+  <a href="https://github.com/sezeryigitt">
+    <img src="https://img.shields.io/badge/GitHub-sezeryigitt-181717?style=for-the-badge&logo=github" alt="GitHub"/>
+  </a>
+  <a href="https://www.linkedin.com/in/sezer-yigit-/">
+    <img src="https://img.shields.io/badge/LinkedIn-Sezer_Yiğit-0A66C2?style=for-the-badge&logo=linkedin" alt="LinkedIn"/>
+  </a>
+  <a href="https://x.com/sezeryigit35">
+    <img src="https://img.shields.io/badge/Twitter-@sezeryigit35-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white" alt="Twitter"/>
+  </a>
+</p>
+
+</div>
+
+**EventChain** was designed and developed by **Sezer Yiğit**, a passionate full-stack developer specializing in blockchain technology and decentralized applications.
+
+### 🎯 Expertise
+
+- 🔗 **Blockchain & Web3** - Ethereum, Solidity, Ethers.js, MetaMask integration
+- ⚛️ **Frontend Development** - React, Vite, TailwindCSS, responsive design
+- 🔧 **Backend Development** - Node.js, Express, MongoDB, RESTful APIs
+- 🐳 **DevOps & Deployment** - Docker, Vercel, Render, CI/CD
+- 🎨 **UI/UX Design** - Modern, user-centric interface design
+
+### 🚀 Project Highlights
+
+EventChain represents a complete end-to-end blockchain solution, showcasing:
+- ✅ Production-ready Web3 dApp architecture
+- ✅ Secure wallet integration and transaction handling
+- ✅ Scalable microservices-ready backend
+- ✅ Professional deployment on modern cloud platforms
+- ✅ Comprehensive documentation and best practices
+
+### 💡 Vision
+
+Building transparent, secure, and user-friendly decentralized applications that solve real-world problems. EventChain demonstrates how blockchain technology can transform traditional industries by eliminating fraud and ensuring trust.
+
+---
+
 ## 📞 Contact
 
+**Get in Touch:**
 
 - 📧 Email: sezeryigit.tr@gmail.com
 - 🐙 GitHub: https://github.com/sezeryigitt

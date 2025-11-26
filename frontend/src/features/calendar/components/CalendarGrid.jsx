@@ -117,9 +117,9 @@ const CalendarGrid = memo(({
   }, [calendarDays, isCurrentMonth]);
 
   return (
-    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6">
+    <div className="bg-white rounded-lg sm:rounded-xl p-1 sm:p-2">
       {/* Day headers */}
-      <div className="grid grid-cols-7 gap-1 mb-1">
+      <div className="grid grid-cols-7 gap-px mb-1">
         {dayHeaders.map((day, index) => (
           <div
             key={day}
@@ -142,7 +142,7 @@ const CalendarGrid = memo(({
       >
         {/* Create 6 rows of 7 days each */}
         {[0, 1, 2, 3, 4, 5].map((weekIndex) => (
-          <div key={weekIndex} role="row" className="grid grid-cols-7 gap-1 mb-1 last:mb-0">
+          <div key={weekIndex} role="row" className="grid grid-cols-7 gap-px mb-px last:mb-0">
             {calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7).map((date, dayIndex) => {
               const dateEvents = getEventsForDate(date);
               const isSelected = selectedDate && isSameDay(date, selectedDate);
@@ -150,16 +150,15 @@ const CalendarGrid = memo(({
               const globalIndex = weekIndex * 7 + dayIndex;
 
               return (
-                <div key={date.toISOString()} role="gridcell">
-                  <CalendarDay
-                    date={date}
-                    events={dateEvents}
-                    isCurrentMonth={inCurrentMonth}
-                    isSelected={isSelected}
-                    onSelect={() => onDateSelect(date)}
-                    tabIndex={inCurrentMonth && globalIndex === 0 ? 0 : -1}
-                  />
-                </div>
+                <CalendarDay
+                  key={date.toISOString()}
+                  date={date}
+                  events={dateEvents}
+                  isCurrentMonth={inCurrentMonth}
+                  isSelected={isSelected}
+                  onSelect={() => onDateSelect(date)}
+                  tabIndex={inCurrentMonth && globalIndex === 0 ? 0 : -1}
+                />
               );
             })}
           </div>

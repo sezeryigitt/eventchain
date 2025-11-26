@@ -48,7 +48,7 @@ export default function PurchaseSuccessModal({
   const { totalTickets, totalAmount, eventTitle } = purchaseDetails || {};
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
+    <div className="fixed inset-0 z-[1300] flex items-center justify-center p-4 animate-fade-in">
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -75,7 +75,7 @@ export default function PurchaseSuccessModal({
 
       {/* Success Modal - Centered with proper max-height */}
       <div 
-        className={`relative bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto scrollbar-custom transform transition-all duration-500 my-auto ${
+        className={`relative bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto scrollbar-custom transform transition-all duration-500 ${
           showContent ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
         style={{
