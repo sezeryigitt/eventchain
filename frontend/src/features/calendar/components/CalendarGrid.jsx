@@ -119,7 +119,7 @@ const CalendarGrid = memo(({
   return (
     <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6">
       {/* Day headers */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-1 sm:mb-2">
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 sm:mb-3">
         {dayHeaders.map((day, index) => (
           <div
             key={day}
@@ -142,7 +142,7 @@ const CalendarGrid = memo(({
       >
         {/* Create 6 rows of 7 days each */}
         {[0, 1, 2, 3, 4, 5].map((weekIndex) => (
-          <div key={weekIndex} role="row" className="grid grid-cols-7 gap-1 sm:gap-2 mb-1 sm:mb-2 last:mb-0">
+          <div key={weekIndex} role="row" className="grid grid-cols-7 gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 last:mb-0">
             {calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7).map((date, dayIndex) => {
               const dateEvents = getEventsForDate(date);
               const isSelected = selectedDate && isSameDay(date, selectedDate);

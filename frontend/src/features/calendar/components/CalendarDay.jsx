@@ -34,7 +34,7 @@ const CalendarDay = memo(({
 
   // Determine visual state classes
   const getStateClasses = () => {
-    let classes = 'group relative flex h-[64px] sm:h-[88px] lg:h-[100px] overflow-hidden flex-col gap-1 sm:gap-2 rounded-md sm:rounded-xl border bg-white p-1.5 sm:p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-95';
+    let classes = 'group relative flex h-[70px] sm:h-[80px] lg:h-[90px] overflow-hidden flex-col gap-1 rounded-lg border bg-white p-2 sm:p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 hover:scale-[1.02]';
 
     if (!isCurrentMonth) {
       classes += ' border-slate-300 bg-slate-100 text-slate-500 opacity-60';
@@ -103,8 +103,8 @@ const CalendarDay = memo(({
     if (!hasEvents || !isCurrentMonth) return null;
 
     return (
-      <div className="mt-auto flex items-center gap-1">
-        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">
+      <div className="mt-auto flex items-center justify-center">
+        <span className="inline-flex items-center gap-1 rounded-full bg-blue-500 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
           <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
             <circle cx="10" cy="10" r="3" />
           </svg>
@@ -130,7 +130,7 @@ const CalendarDay = memo(({
       disabled={!isCurrentMonth}
     >
       <div className="flex items-start justify-between gap-1">
-        <div className={`text-base sm:text-lg lg:text-xl font-semibold ${isTodayDate ? 'text-blue-700' : isSelected ? 'text-blue-900' : 'text-gray-900'}`}>
+        <div className={`text-sm sm:text-base font-bold ${isTodayDate ? 'text-blue-600' : isSelected ? 'text-blue-700' : 'text-slate-700'}`}>
           {dayNumber}
         </div>
       </div>
