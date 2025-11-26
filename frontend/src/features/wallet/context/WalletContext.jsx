@@ -63,7 +63,6 @@ export function WalletProvider({ children }) {
   const connect = React.useCallback(async () => {
     // Prevent duplicate connection requests
     if (connectingRef.current) {
-      console.log('Connection already in progress...');
       return;
     }
 
@@ -84,12 +83,9 @@ export function WalletProvider({ children }) {
       
       // Save user to database
       try {
-        console.log('Saving user to database:', addr);
-        const response = await client.post('/api/users/connect', { wallet_address: addr });
-        console.log('User saved successfully:', response.data);
+        await client.post('/api/users/connect', { wallet_address: addr });
       } catch (err) {
-        console.error('Failed to save user:', err);
-        console.error('Error details:', err.response?.data || err.message);
+        // Silent fail - not critical for wallet connection
       }
       
       if (Number(network.chainId) !== TARGET_CHAIN_ID) {

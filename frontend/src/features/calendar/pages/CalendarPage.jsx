@@ -352,30 +352,11 @@ function CalendarContent() {
       <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
         
         {/* Page Header - Modern */}
-        <div className="mb-6">
-          <div className="flex items-baseline gap-4 flex-wrap">
-            <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Event Calendar
-            </h1>
-            <div className="flex items-center gap-4 text-base sm:text-sm">
-              <span className="text-slate-700">
-                <span className="font-semibold text-blue-600">TOTAL EVENTS ({events.length})</span>
-              </span>
-              <span className="text-gray-400">•</span>
-              <span className="text-slate-700">
-                <span className="font-bold text-emerald-700">
-                  THIS MONTH ({
-                    events.filter(e => {
-                      const eventDate = new Date(e.date);
-                      return eventDate.getMonth() === currentDate.getMonth() && 
-                             eventDate.getFullYear() === currentDate.getFullYear();
-                    }).length
-                  })
-                </span>
-              </span>
-            </div>
-          </div>
-          <p className="text-slate-700 mt-2 text-base">Select a day to explore events and purchase tickets instantly</p>
+        <div className="mb-4 sm:mb-6">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-2">
+            Event Calendar
+          </h1>
+          <p className="text-slate-600 text-sm sm:text-base">Select a day to explore events and purchase tickets instantly</p>
         </div>
 
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center">
@@ -423,219 +404,156 @@ function CalendarContent() {
           </div>
         </div>
         
-        {/* Main Layout - Calendar takes most space */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] xl:grid-cols-[1fr_420px] gap-4 lg:gap-6">
+        {/* Main Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-4 lg:gap-6">
           
-          {/* Left: Calendar Section - Sticky */}
-          <div>
-            <div className="lg:sticky lg:top-20 space-y-4">
-              {/* Calendar Card */}
-              <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 sm:p-6 lg:p-8 hover:shadow-xl transition-shadow duration-300">
-                <CalendarHeader
-                  currentDate={currentDate}
-                  onPreviousMonth={handlePreviousMonth}
-                  onNextMonth={handleNextMonth}
-                  onToday={handleToday}
-                />
-                <CalendarGrid
-                  currentDate={currentDate}
-                  events={filteredEvents}
-                  eventsByDate={eventsByDate}
-                  selectedDate={selectedDate}
-                  onDateSelect={handleDateSelect}
-                />
+          {/* Left: Calendar Section */}
+          <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-slate-200 p-4 sm:p-6">
+            {/* Calendar Header with Stats */}
+            <div className="mb-4 pb-4 border-b border-slate-200">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">MONTH</p>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                    {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  </h2>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1">THIS MONTH</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-emerald-600">
+                    ({filteredMonthEventsCount})
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handlePreviousMonth}
+                  className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                  aria-label="Previous month"
+                >
+                  <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <button
+                  onClick={handleToday}
+                  className="flex-1 px-4 py-2 text-sm font-semibold text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                >
+                  Today
+                </button>
+                <button
+                  onClick={handleNextMonth}
+                  className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                  aria-label="Next month"
+                >
+                  <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
               </div>
             </div>
+            
+            {/* Calendar Grid */}
+            <CalendarGrid
+              currentDate={currentDate}
+              events={filteredEvents}
+              eventsByDate={eventsByDate}
+              selectedDate={selectedDate}
+              onDateSelect={handleDateSelect}
+            />
           </div>
           
-          {/* Right: Event Details Section - Smaller */}
-          <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
-            {selectedDate ? (
+          {/* Right: Event Details Section */}
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            {selectedEvent ? (
               <>
-                {/* ADIM 1: GÜN ÖZETİ - Sadece event listesi göster */}
-                {!selectedEvent ? (
-                  <>
-                    {/* Date Header */}
-                    <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white rounded-xl shadow-lg p-4 border border-blue-500/20">
-                      <h2 className="text-lg font-bold mb-1">
-                        {selectedDate.toLocaleDateString('en-US', { 
-                          weekday: 'long',
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric'
-                        })}
-                      </h2>
-                      <p className="text-base sm:text-sm opacity-90">
-                        {selectedDateEvents.length} {selectedDateEvents.length === 1 ? 'event' : 'events'} on this date
-                      </p>
+              {/* Event Details Card */}
+              <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+                {/* Event Image */}
+                <div className="relative h-48 sm:h-64 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
+                  {selectedEvent.ticket_image_url && (
+                    <img 
+                      src={selectedEvent.ticket_image_url} 
+                      alt={selectedEvent.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white">
+                    <h3 className="text-xl sm:text-2xl font-bold mb-2">{selectedEvent.title}</h3>
+                    <div className="flex flex-wrap items-center gap-3 text-sm">
+                      <span className="flex items-center gap-1.5">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {formatEventDate(selectedEvent.date)}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        {selectedEvent.venue || 'Venue TBA'}
+                      </span>
                     </div>
+                  </div>
+                </div>
                 
-                    {selectedDateEvents.length > 0 ? (
-                      <div className="max-h-[500px] lg:max-h-[calc(100vh-200px)] overflow-y-auto space-y-3 pr-1">
-                        {/* Events List - Compact Cards */}
-                        <div className="space-y-3">
-                          {selectedDateEvents.map((event) => {
-                            const eventId = event._id || event.id
-                            const categoryInfo = getCategoryIcon(event.category)
-                            
-                            return (
-                              <div 
-                                key={eventId}
-                                onClick={() => handleEventSelect(event)}
-                                className="group bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer border-2 border-slate-200 hover:border-blue-400 hover:scale-[1.02] overflow-hidden"
-                              >
-                                {/* Event Image */}
-                                <div className="relative h-40 sm:h-32 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
-                                  {event.ticket_image_url && (
-                                    <img 
-                                      src={event.ticket_image_url} 
-                                      alt={event.title}
-                                      width="400"
-                                      height="160"
-                                      loading="lazy"
-                                      className="w-full h-full object-cover"
-                                    />
-                                  )}
-                                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                                  
-                                  {/* Category Badge */}
-                                  {categoryInfo && (
-                                    <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-white/90 backdrop-blur px-2.5 py-1.5 rounded-full text-sm sm:text-xs font-semibold min-h-[32px]">
-                                      <span>{categoryInfo.icon}</span>
-                                      <span>{event.category}</span>
-                                    </div>
-                                  )}
-                                  
-                                  {/* Arrow Icon */}
-                                  <div className="absolute top-2 right-2 bg-white/90 backdrop-blur rounded-full p-1.5">
-                                    <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                    </svg>
-                                  </div>
-                                </div>
-                                
-                                {/* Event Info */}
-                                <div className="p-3">
-                                  <h3 className="text-lg sm:text-base font-bold text-gray-900 line-clamp-2 mb-2">
-                                    {event.title}
-                                  </h3>
-                                  <div className="space-y-1.5 text-base sm:text-sm text-gray-700">
-                                    <div className="flex items-center gap-2">
-                                      <svg className="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                      </svg>
-                                      <span>{formatEventDate(event.date)}</span>
-                                    </div>
-                                    {event.venue && (
-                                      <div className="flex items-center gap-2">
-                                        <svg className="w-4 h-4 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        </svg>
-                                        <span className="line-clamp-1">{event.venue}</span>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            )
-                          })}
-                        </div>
+                {/* Event Content */}
+                <div className="p-4 sm:p-6">
+                  {/* About */}
+                  {selectedEvent.description && (
+                    <div className="mb-6">
+                      <h4 className="text-lg font-bold text-slate-900 mb-2">About This Event</h4>
+                      <p className="text-slate-600 text-sm leading-relaxed">{selectedEvent.description}</p>
+                    </div>
+                  )}
+                  
+                  {/* Add to Calendar */}
+                  <div className="mb-6 pb-6 border-b border-slate-200">
+                    <p className="text-sm font-semibold text-slate-900 mb-3">Add to calendar:</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => addToCalendar({ title: selectedEvent.title, description: selectedEvent.description, date: selectedEvent.date, venue: selectedEvent.venue }, 'google')}
+                        className="flex-1 px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
+                      >
+                        Google
+                      </button>
+                      <button
+                        onClick={() => addToCalendar({ title: selectedEvent.title, description: selectedEvent.description, date: selectedEvent.date, venue: selectedEvent.venue }, 'outlook')}
+                        className="flex-1 px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
+                      >
+                        Outlook
+                      </button>
+                      <button
+                        onClick={() => addToCalendar({ title: selectedEvent.title, description: selectedEvent.description, date: selectedEvent.date, venue: selectedEvent.venue }, 'apple')}
+                        className="flex-1 px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
+                      >
+                        Apple
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {/* Available Tickets */}
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="text-lg font-bold text-slate-900">Available Tickets</h4>
+                      <Link 
+                        to={`/events/${selectedEvent._id || selectedEvent.id}`}
+                        className="text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                      >
+                        View Full Details
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </Link>
+                    </div>
+                    
+                    {ticketsLoading ? (
+                      <div className="flex items-center justify-center py-12">
+                        <LoadingSpinner size="sm" text="Loading tickets..." />
                       </div>
-                    ) : (
-                      <div className="bg-white rounded-2xl shadow-lg border-2 border-dashed border-slate-300 p-12 text-center">
-                        <div className="bg-gradient-to-br from-slate-100 to-slate-200 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-                          <svg className="w-10 h-10 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                          </svg>
-                        </div>
-                        <h3 className="text-2xl font-bold text-slate-900 mb-2">No Events on This Date</h3>
-                        <p className="text-slate-600">Try selecting another date</p>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  /* ADIM 2: ETKİNLİK DETAYI - Tam event detail göster */
-                  <>
-                      <div className="bg-white rounded-xl lg:rounded-2xl shadow-xl overflow-hidden border border-slate-200 hover:shadow-2xl transition-shadow duration-300">
-                        {/* Event Header */}
-                        <div className="relative h-48 sm:h-48 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600">
-                          {selectedEvent.ticket_image_url && (
-                            <img 
-                              src={selectedEvent.ticket_image_url} 
-                              alt={selectedEvent.title}
-                              width="420"
-                              height="192"
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                            />
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                          <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-4 text-white">
-                            <h3 className="text-xl sm:text-xl font-bold mb-2 sm:mb-2">{selectedEvent.title}</h3>
-                            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-sm sm:text-sm">
-                              <span className="flex items-center gap-1">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                {formatEventDate(selectedEvent.date)}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                {selectedEvent.venue || 'Venue TBA'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        {/* Event Content */}
-                        <div className="p-3 sm:p-4">
-                          {/* Description */}
-                          {selectedEvent.description && (
-                            <div className="mb-4">
-                              <h4 className="text-base font-semibold text-gray-900 mb-2">About This Event</h4>
-                              <p className="text-sm text-gray-600 line-clamp-3">{selectedEvent.description}</p>
-                            </div>
-                          )}
-                          <div className="mb-4 flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-gray-800">Add to calendar:</span>
-                            <button
-                              onClick={() => addToCalendar({ title: selectedEvent.title, description: selectedEvent.description, date: selectedEvent.date, venue: selectedEvent.venue }, 'google')}
-                              className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                            >
-                              Google
-                            </button>
-                            <button
-                              onClick={() => addToCalendar({ title: selectedEvent.title, description: selectedEvent.description, date: selectedEvent.date, venue: selectedEvent.venue }, 'outlook')}
-                              className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                            >
-                              Outlook
-                            </button>
-                          </div>
-                          
-                          {/* Tickets Section */}
-                          <div>
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
-                              <h4 className="text-lg sm:text-base font-semibold text-gray-900">Available Tickets</h4>
-                              <Link 
-                                to={`/events/${selectedEvent._id || selectedEvent.id}`}
-                                className="text-blue-600 hover:text-blue-700 font-semibold text-base sm:text-sm flex items-center gap-1 min-h-[44px] items-center active:scale-95"
-                              >
-                                View Full Details
-                                <svg className="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                </svg>
-                              </Link>
-                            </div>
-                            
-                            {ticketsLoading ? (
-                              <div className="flex items-center justify-center py-8">
-                                <LoadingSpinner size="sm" text="Loading tickets..." />
-                              </div>
-                            ) : tickets.length > 0 ? (
+                    ) : tickets.length > 0 ? (
                               <div className="space-y-3">
                                 {tickets.map((ticket, idx) => {
                                   const ticketId = ticket.id || ticket._id

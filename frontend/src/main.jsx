@@ -71,7 +71,7 @@ function AppContent({ showWalletModal, setShowWalletModal }) {
 }
 
 function App() {
-  // Wallet modal artık otomatik açılmıyor
+  // Wallet modal no longer opens automatically
   const [showWalletModal, setShowWalletModal] = React.useState(false);
 
   return (

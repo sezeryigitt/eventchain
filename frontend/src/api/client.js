@@ -34,12 +34,6 @@ client.interceptors.response.use(
     retryCount = 0
     window.dispatchEvent(new CustomEvent('backend-ready'))
     
-    // Log response time for debugging
-    if (response.config.metadata) {
-      const duration = new Date() - response.config.metadata.startTime
-      console.log(`✅ API Request succeeded in ${duration}ms`)
-    }
-    
     return response
   },
   async (error) => {
@@ -58,12 +52,7 @@ client.interceptors.response.use(
       // Dispatch retry event for UI updates
       window.dispatchEvent(new CustomEvent('backend-retry', {
         detail: { retryCount, maxRetries: MAX_RETRIES }
-      }))
-      
-      console.log(
-        `⏳ Backend uyanıyor, deneme ${retryCount}/${MAX_RETRIES}... ` +
-        `(${RETRY_DELAY/1000} saniye sonra tekrar denenecek)`
-      )
+      });
       
       // Wait before retry
       await new Promise(resolve => setTimeout(resolve, RETRY_DELAY))
@@ -74,7 +63,6 @@ client.interceptors.response.use(
     
     // Max retries reached or non-retryable error
     if (retryCount >= MAX_RETRIES) {
-      console.error('❌ Backend başlatılamadı. Maksimum deneme sayısına ulaşıldı.')
       window.dispatchEvent(new CustomEvent('backend-failed'))
     }
     

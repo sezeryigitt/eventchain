@@ -248,6 +248,26 @@ export default function MapPage() {
         if (!active) return
         const safeEvents = Array.isArray(data) ? data : []
         setEvents(safeEvents)
+        
+        // Eğer bir eyalet seçilmişse ve sadece tek bir şehir varsa, o şehre geç
+        if (selectedCity.startsWith('STATE:') && safeEvents.length > 0) {
+          const uniqueCities = new Set(safeEvents.map(event => event.city).filter(Boolean))
+          if (uniqueCities.size === 1) {
+            const singleCity = Array.from(uniqueCities)[0]
+            // Şehir adını bul ve eyalet kısaltılmasını ekle
+            const stateAbbr = selectedCity.split(',')[1]?.trim()
+            const fullCityName = stateAbbr ? `${singleCity}, ${stateAbbr}` : singleCity
+            
+            // Otomatik olarak şehre geç
+            setTimeout(() => {
+              if (active) {
+                localStorage.setItem('selectedCity', fullCityName)
+                localStorage.setItem('citySelectionTime', Date.now().toString())
+                window.location.reload()
+              }
+            }, 100)
+          }
+        }
       })
       .catch((err) => {
         console.error('Failed to load events:', err)
@@ -436,7 +456,7 @@ export default function MapPage() {
                 {error}
               </div>
             )}
-            <div className={`relative w-full h-[45vh] sm:h-[55vh] lg:h-[60vh]`}>
+            <div className={`relative w-full h-[50vh] sm:h-[55vh] lg:h-[60vh]`}>
               <Suspense fallback={<MapLoadingSkeleton />}>
                 <EventMap
                   key={`map-${selectedCity}`}

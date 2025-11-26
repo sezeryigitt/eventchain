@@ -352,23 +352,20 @@ export default function Home() {
   // Backend retry event listener
   useEffect(() => {
     const handleBackendRetry = (event) => {
-      const { retryCount: currentRetry, maxRetries } = event.detail
+      const { retryCount: currentRetry } = event.detail
       setIsBackendStarting(true)
       setRetryCount(currentRetry)
-      console.log(`🔄 UI güncellendi: Deneme ${currentRetry}/${maxRetries}`)
     }
 
     const handleBackendReady = () => {
       setIsBackendStarting(false)
       setRetryCount(0)
       setLoading(false)
-      console.log('✅ Backend hazır!')
     }
 
     const handleBackendFailed = () => {
       setIsBackendStarting(false)
       setRetryCount(0)
-      console.error('❌ Backend başlatılamadı')
     }
 
     window.addEventListener('backend-retry', handleBackendRetry)
@@ -386,12 +383,6 @@ export default function Home() {
     try {
       setLoading(true)
       
-      // Check if this is potentially a cold start (first request)
-      const isFirstRequest = events.length === 0
-      if (isFirstRequest) {
-        console.log('🔵 İlk yükleme başlatılıyor... (Cold start olasılığı var)')
-      }
-      
       const response = await client.get('/api/events', {
         params: { city }
       })
@@ -399,11 +390,7 @@ export default function Home() {
       setEvents(response.data || [])
       setIsBackendStarting(false)
       setRetryCount(0)
-      
-      console.log(`✅ ${response.data?.length || 0} event yüklendi`)
     } catch (error) {
-      console.error('Failed to load events:', error)
-      
       // Check if this is a cold start error
       const isColdStartError = 
         error.code === 'ECONNABORTED' || 
@@ -412,9 +399,8 @@ export default function Home() {
         (error.response && error.response.status >= 500)
       
       if (isColdStartError) {
-        console.warn('⚠️ Cold start algılandı, retry mekanizması devrede...')
         setIsBackendStarting(true)
-        // Retry mekanizması otomatik çalışacak (axios interceptor)
+        // Retry mechanism will work automatically (axios interceptor)
       }
       
       // If city is invalid, clear it and show city selection modal

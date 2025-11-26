@@ -117,9 +117,9 @@ const CalendarGrid = memo(({
   }, [calendarDays, isCurrentMonth]);
 
   return (
-    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6" style={{ minHeight: '770px', contain: 'layout' }}>
+    <div className="bg-white rounded-lg sm:rounded-xl p-2 sm:p-4 lg:p-6">
       {/* Day headers */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-3">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-1 sm:mb-2">
         {dayHeaders.map((day, index) => (
           <div
             key={day}

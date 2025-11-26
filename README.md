@@ -1,4 +1,10 @@
 <div align="center">
+  <a href="https://eventchain.app">
+    <img src="https://img.shields.io/badge/🚀 LIVE DEMO-Click_here-00bfff?style=for-the-badge" alt="Live Demo"/>
+  </a>
+</div>
+
+<div align="center">
 
 # 🎫 EventChain
 
@@ -9,8 +15,7 @@
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
 [![Ethereum](https://img.shields.io/badge/Ethereum-Sepolia-purple)](https://sepolia.etherscan.io/)
-[![Test Coverage](https://img.shields.io/badge/coverage-coming_soon-lightgrey)](https://github.com/sezeryigitt/eventchain)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./docs/CONTRIBUTING.md)
 
 **[Report Bug](https://github.com/sezeryigitt/eventchain/issues) • [Request Feature](https://github.com/sezeryigitt/eventchain/issues)**
 
@@ -31,6 +36,7 @@
 - [API Documentation](#-api-documentation)
 - [Blockchain Integration](#-blockchain-integration)
 - [Roadmap](#-roadmap)
+- [Additional Documentation](#-additional-documentation)
 - [Contributing](#-contributing)
 - [License](#-license)
 - [Contact](#-contact)
@@ -338,279 +344,12 @@ docker-compose logs -f
 
 ## 🚀 Production Deployment
 
-Deploy EventChain to production using **Vercel** (frontend), **Render** (backend), and **MongoDB Atlas** (database).
-
-### Prerequisites
-
-1. **GitHub Account** - Code repository
-2. **Vercel Account** - [vercel.com](https://vercel.com) (free tier)
-3. **Render Account** - [render.com](https://render.com) (free tier)
-4. **MongoDB Atlas Account** - [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas) (free tier)
-5. **MetaMask Wallet** - For platform wallet address
-
----
-
-### Step 1: Setup MongoDB Atlas
-
-#### 1.1 Create Cluster
-
-1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register)
-2. Create a **Free M0 Cluster**
-   - Provider: AWS, Azure, or Google Cloud
-   - Region: Choose closest to your users
-   - Cluster Name: `eventchain-cluster`
-
-#### 1.2 Create Database User
-
-1. Database Access → Add New Database User
-2. Authentication Method: **Password**
-3. Username: `eventchain-admin`
-4. Password: Generate secure password (save it!)
-5. Database User Privileges: **Read and write to any database**
-
-#### 1.3 Whitelist IP Address
-
-1. Network Access → Add IP Address
-2. **Allow Access from Anywhere**: `0.0.0.0/0` (for Render/Vercel access)
-3. Or add specific IPs for better security
-
-#### 1.4 Get Connection String
-
-1. Database → Connect → Connect your application
-2. Driver: **Node.js**
-3. Copy connection string:
-   ```
-   mongodb+srv://eventchain-admin:<password>@eventchain-cluster.xxxxx.mongodb.net/eventchain?retryWrites=true&w=majority
-   ```
-4. Replace `<password>` with your actual password
-
-#### 1.5 Seed Database
-
-```bash
-# Set your Atlas connection string
-export MONGODB_URI="mongodb+srv://eventchain-admin:YOUR_PASSWORD@cluster.mongodb.net/eventchain"
-
-# Upload seed data
-npm run seed:atlas
-```
-
-**Expected output:**
-```
-🌱 Starting MongoDB Atlas seeding...
-⏳ Uploading data to MongoDB Atlas...
-✅ Database seeding completed successfully!
-
-📊 Imported data:
-   - Events: 190
-   - Tickets: 570
-   - Users: 2
-   - Purchases: 0 (clean start)
-```
-
----
-
-### Step 2: Deploy Backend to Render
-
-#### 2.1 Connect Repository
-
-1. Go to [Render Dashboard](https://dashboard.render.com)
-2. New → **Web Service**
-3. Connect your GitHub repository: `sezeryigitt/eventchain`
-4. Name: `eventchain-backend`
-5. Root Directory: `backend`
-6. Environment: **Node**
-7. Build Command: `npm install`
-8. Start Command: `npm start`
-9. Plan: **Free**
-
-#### 2.2 Environment Variables
-
-Add these in Render dashboard Environment tab:
-
-| Key | Value | Example |
-|-----|-------|----------|
-| `NODE_ENV` | `production` | production |
-| `PORT` | `4001` | 4001 |
-| `MONGODB_URI` | Your Atlas connection string | mongodb+srv://... |
-| `BLOCKCHAIN_RPC_URL` | `https://rpc.sepolia.org` | https://rpc.sepolia.org |
-| `PLATFORM_WALLET_ADDRESS` | Your Ethereum wallet | 0x6a512989fDb... |
-| `ALLOWED_ORIGINS` | Your Vercel frontend URL | https://eventchain.vercel.app |
-
-> 📝 **Tip:** Use `.env.production.example` file in `backend/` folder as reference
-
-#### 2.3 Deploy
-
-1. Click **Create Web Service**
-2. Wait 5-10 minutes for build & deployment
-3. Your backend URL: `https://eventchain-backend.onrender.com`
-4. Test health endpoint: `https://eventchain-backend.onrender.com/api/health`
-
-**Expected response:**
-```json
-{
-  "status": "healthy",
-  "timestamp": "2025-01-16T10:00:00.000Z",
-  "database": "connected",
-  "uptime": 123
-}
-```
-
----
-
-### Step 3: Deploy Frontend to Vercel
-
-#### 3.1 Import Project
-
-1. Go to [Vercel Dashboard](https://vercel.com/dashboard)
-2. Add New... → **Project**
-3. Import Git Repository: `sezeryigitt/eventchain`
-4. Framework Preset: **Vite**
-5. **Root Directory**: `./` (Leave blank or use root - monorepo config is in root `vercel.json`)
-6. Build Command: `cd frontend && npm install && npm run build` (auto-detected from `vercel.json`)
-7. Output Directory: `frontend/dist` (auto-detected)
-
-> ⚠️ **Important**: Root dizinde `vercel.json` dosyası mevcut, Vercel otomatik olarak monorepo yapılandırmasını algılayacaktır.
-
-#### 3.2 Environment Variables
-
-Add these in Vercel project settings **(Production, Preview, Development için hepsini seçin)**:
-
-| Key | Value | Example |
-|-----|-------|----------|
-| `VITE_API_BASE_URL` | Your Render backend URL (NO trailing slash) | https://eventchain-backend.onrender.com |
-| `VITE_CONTRACT_ADDRESS` | Smart contract address (if any) | 0x5FbDB2315678... |
-| `VITE_PLATFORM_WALLET` | Your Ethereum wallet | 0x6a512989fDb... |
-
-> 📝 **Tip:** Use `.env.production.example` file in `frontend/` folder as reference
-
-#### 3.3 Deploy
-
-1. Click **Deploy**
-2. Wait 2-3 minutes for build
-3. Your live URL: `https://eventchain.vercel.app`
-4. **Important:** Copy this URL for backend CORS configuration
-
-#### 3.3.1 Troubleshooting Common Issues
-
-**❌ Problem: 404 on page refresh**
-- **Cause**: SPA routing not configured
-- **Solution**: Root `vercel.json` has correct `routes` configuration (already fixed)
-
-**❌ Problem: Data not loading / API calls fail**
-- **Cause**: Environment variables not set correctly
-- **Solution**: 
-  1. Check Vercel Dashboard > Settings > Environment Variables
-  2. Ensure `VITE_API_BASE_URL` is set for all environments
-  3. **Redeploy** with cache disabled: Deployments > ... > Redeploy (uncheck "Use existing Build Cache")
-  4. Open browser console (F12) and check: `console.log(import.meta.env.VITE_API_BASE_URL)`
-
-**📚 Full Troubleshooting Guide**: See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)
-
-#### 3.4 Update Backend CORS
-
-1. Go back to **Render dashboard** → eventchain-backend
-2. Environment → Edit `ALLOWED_ORIGINS`
-3. Add your Vercel URL: `https://eventchain.vercel.app`
-4. Save changes (triggers automatic redeploy)
-
----
-
-### Step 4: Final Configuration
-
-#### 4.1 Update Platform Wallet
-
-Make sure both frontend and backend use the **same wallet address**:
-
-- Render `PLATFORM_WALLET_ADDRESS` = Vercel `VITE_PLATFORM_WALLET`
-- This is where ticket payments will be sent
-
-#### 4.2 Test MetaMask Connection
-
-1. Open your Vercel URL
-2. Click "Connect Wallet"
-3. Approve MetaMask connection
-4. Switch to Sepolia Testnet
-5. Get test ETH from [Google Cloud Faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia)
-
-#### 4.3 Test Full Purchase Flow
-
-1. Browse events on your live site
-2. Select a ticket
-3. Click "Buy Now"
-4. Approve MetaMask transaction
-5. Check "My Tickets" for purchased ticket
-6. Verify transaction on [Sepolia Etherscan](https://sepolia.etherscan.io)
-
----
-
-### ✅ Production Checklist
-
-- [ ] MongoDB Atlas cluster created and seeded
-- [ ] Backend deployed on Render with all env vars
-- [ ] Frontend deployed on Vercel with all env vars
-- [ ] CORS configured with Vercel URL
-- [ ] Platform wallet address matches in both services
-- [ ] Health endpoint returns 200 OK
-- [ ] MetaMask connects successfully
-- [ ] Test purchase completes successfully
-- [ ] Transactions visible on Sepolia Etherscan
-- [ ] Custom domain configured (optional)
-
----
-
-### 🔧 Troubleshooting
-
-<details>
-<summary>Backend health check fails</summary>
-
-- Check Render logs for errors
-- Verify MongoDB Atlas IP whitelist includes `0.0.0.0/0`
-- Test connection string with `mongosh`
-- Ensure database user has correct permissions
-</details>
-
-<details>
-<summary>CORS errors on frontend</summary>
-
-- Verify `ALLOWED_ORIGINS` in Render includes exact Vercel URL
-- Check no trailing slash in URLs
-- Redeploy backend after changing env vars
-- Check browser console for exact origin mismatch
-</details>
-
-<details>
-<summary>MetaMask transaction fails</summary>
-
-- Ensure Sepolia testnet is selected
-- Check wallet has sufficient test ETH
-- Verify platform wallet address is correct
-- Check backend API is reachable from frontend
-</details>
-
-<details>
-<summary>Render free tier sleeps after inactivity</summary>
-
-- Free tier services sleep after 15 minutes of inactivity
-- First request after sleep takes 30-60 seconds
-- Upgrade to paid tier ($7/month) for always-on
-- Or use UptimeRobot to ping every 14 minutes
-</details>
-
----
-
-### 💰 Cost Breakdown
-
-| Service | Plan | Cost | Limits |
-|---------|------|------|--------|
-| **Vercel** | Hobby | Free | 100 GB bandwidth/month |
-| **Render** | Free | Free | 750 hours/month, sleeps after 15min idle |
-| **MongoDB Atlas** | M0 | Free | 512 MB storage, shared CPU |
-| **Total** | - | **$0/month** | Perfect for portfolio/demo |
-
-**Upgrade Path:**
-- Render Standard: $7/month (always-on, more resources)
-- Vercel Pro: $20/month (unlimited bandwidth)
-- MongoDB M10: $0.08/hour (~$57/month, dedicated cluster)
+The application is deployed using:
+- **Frontend**: Vercel
+- **Backend**: Render
+- **Database**: MongoDB Atlas
+
+For detailed deployment instructions, see [docs/DEPLOYMENT_CHECKLIST.md](./docs/DEPLOYMENT_CHECKLIST.md)
 
 ---
 
@@ -754,30 +493,6 @@ POST   /users/connect             # Register wallet connection
 POST   /transfer                  # Transfer ticket to another wallet
 ```
 
-<details>
-<summary>View detailed API examples</summary>
-
-### Example: Filter Events
-
-```bash
-curl -X GET "http://localhost:4001/api/events?city=New%20York&category=Music&minPrice=0.001&maxPrice=0.01"
-```
-
-### Example: Purchase Ticket
-
-```bash
-curl -X POST http://localhost:4001/api/purchases \
-  -H "Content-Type: application/json" \
-  -d '{
-    "ticket_id": "68f66869fffc09ec4bbb945b",
-    "buyer_address": "0x6a512989fDb8B27bE065313F42e4C0e20f6219a3",
-    "transaction_hash": "0x6cdb2657ee80aba9489776d5bf07a0fe4c4c77554092f9b4bc5b900128c0e7c3",
-    "quantity": 1
-  }'
-```
-
-</details>
-
 ---
 
 ## ⛓️ Blockchain Integration
@@ -800,7 +515,7 @@ This project uses **Sepolia Testnet** instead of Ethereum mainnet or local block
 - **RPC URL**: https://rpc.sepolia.org
 - **Block Explorer**: https://sepolia.etherscan.io
 - **Currency Symbol**: ETH (test)
-- **Faucet**: https://sepoliafaucet.com
+- **Faucet**: https://cloud.google.com/application/web3/faucet/ethereum/sepolia
 
 ### Transaction Flow
 
@@ -820,16 +535,6 @@ This project uses **Sepolia Testnet** instead of Ethereum mainnet or local block
 7. **Ticket ownership** recorded in MongoDB database
 8. **QR code generated** for event entry verification
 9. **Transaction visible** on [Sepolia Etherscan](https://sepolia.etherscan.io) forever
-
-### Why Not Smart Contracts?
-
-This MVP uses **direct wallet transfers** instead of deploying smart contracts:
-- ⚡ **Faster development** - No Solidity coding needed
-- 💰 **Lower gas fees** - Simple transfers cost less than contract interactions
-- 🔄 **Easier iteration** - Backend logic can be updated without redeployment
-- 📊 **MongoDB flexibility** - Complex ticket logic handled in database
-
-Future versions may include NFT-based tickets (ERC-721) for advanced features like royalties and on-chain verification.
 
 ---
 
@@ -876,7 +581,10 @@ eventchain/
 │   └── mongodb/            # MongoDB data directory
 │
 ├── docs/                   # Documentation
-│   └── screenshots/        # UI screenshots
+│   ├── DEPLOYMENT_CHECKLIST.md  # Production deployment guide
+│   ├── DOCKER_SETUP.md          # Docker setup & troubleshooting
+│   ├── CONTRIBUTING.md          # Contribution guidelines
+│   └── screenshots/             # UI screenshots
 │
 ├── docker-compose.yml      # Multi-container setup
 ├── setup.js                # Automated setup script
@@ -885,74 +593,6 @@ eventchain/
 
 ---
 
-## 🐳 Docker Services
-
-The application runs as 3 containerized services:
-
-| Service | Port | Purpose |
-|---------|------|---------|
-| **frontend** | 3000 | React app (Vite dev server) |
-| **backend** | 4001 | Express API server |
-| **mongodb** | 27018 | MongoDB database |
-
-### Useful Commands
-
-```bash
-# Start all services
-npm run up
-
-# View logs
-docker-compose logs -f [service_name]
-
-# Stop all services
-docker-compose down
-
-# Rebuild specific service
-docker-compose up --build -d [service_name]
-
-# Access MongoDB shell
-docker exec -it eventchain-mongodb mongosh eventchain
-
-# Database backup
-docker exec eventchain-mongodb mongodump --out=/dump
-
-# Restart single service
-docker-compose restart [service_name]
-```
-
----
-
-## 🧪 Testing
-
-### Backend Tests
-
-```bash
-cd backend
-npm test                    # Run all tests
-npm run test:watch          # Watch mode
-npm run test:coverage       # Coverage report
-```
-
-### Frontend Tests
-
-```bash
-cd frontend
-npm test                    # Run Vitest
-npm run test:ui             # Vitest UI
-npm run test:coverage       # Coverage report
-```
-
-### Security Audit
-
-```bash
-# Check for vulnerabilities
-npm audit
-
-# Auto-fix vulnerabilities
-npm audit fix
-```
-
----
 
 ## 🗺️ Roadmap
 
@@ -970,7 +610,6 @@ npm audit fix
 - [ ] Email notifications
 - [ ] Event organizer dashboard
 - [ ] Ticket resale marketplace
-- [ ] NFT-based tickets (ERC-721)
 - [ ] Multi-language support
 - [ ] Mobile app (React Native)
 
@@ -985,85 +624,32 @@ npm audit fix
 
 ---
 
+## 📚 Additional Documentation
+
+For more detailed information, check out these guides in the `docs/` folder:
+
+- **[🚀 Deployment Checklist](./docs/DEPLOYMENT_CHECKLIST.md)** - Complete step-by-step production deployment guide for Vercel, Render, and MongoDB Atlas
+- **[🐳 Docker Setup Guide](./docs/DOCKER_SETUP.md)** - Comprehensive Docker installation, configuration, and troubleshooting
+- **[🔧 Contributing Guide](./docs/CONTRIBUTING.md)** - How to contribute, code standards, and PR guidelines
+- **[📦 Deployment Documentation](./docs/DEPLOYMENT.md)** - Advanced deployment configurations and best practices
+
+---
+
 ## 🤝 Contributing
 
-We welcome contributions! Please follow these steps:
-
-1. **Fork the repository**
-2. **Create a feature branch**
-   ```bash
-   git checkout -b feature/AmazingFeature
-   ```
-3. **Commit your changes**
-   ```bash
-   git commit -m 'Add some AmazingFeature'
-   ```
-4. **Push to the branch**
-   ```bash
-   git push origin feature/AmazingFeature
-   ```
-5. **Open a Pull Request**
-
-### Development Guidelines
-
-- Follow existing code style and patterns
-- Write meaningful commit messages
-- Add tests for new features
-- Update documentation as needed
-- Ensure Docker builds successfully
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
+Contributions are welcome! See [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) for guidelines.
 
 ---
 
 ## 🔒 Security
 
-### Reporting Vulnerabilities
-
 If you discover a security vulnerability, please email sezeryigit.tr@gmail.com instead of using the issue tracker.
-
-### Security Measures
-
-- ✅ Input validation on all API endpoints
-- ✅ Rate limiting to prevent abuse
-- ✅ MongoDB injection protection
-- ✅ CORS configuration
-- ✅ Environment variable management
-- ✅ No private keys in codebase
 
 ---
 
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-```
-MIT License
-
-Copyright (c) 2025 Sezer YİĞİT
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-[Full MIT License text...]
-```
-
----
-
-## 🙏 Acknowledgments
-
-- **Ethers.js** - Ethereum library for blockchain interaction
-- **MetaMask** - Web3 wallet integration
-- **Etherscan** - Blockchain explorer and API
-- **Leaflet** - Interactive maps
-- **TailwindCSS** - Modern UI framework
-- **MongoDB** - Flexible NoSQL database
-- **Docker** - Containerization platform
-- **Vite** - Lightning-fast build tool
 
 ---
 

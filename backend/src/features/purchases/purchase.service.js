@@ -57,7 +57,6 @@ async function verifyBlockchainTransaction(params) {
   } = params;
 
   if (!rpcUrl || !contractAddress) {
-    console.warn("Sepolia env missing, skipping on-chain verification");
     return { verified: false, error: null };
   }
 
@@ -90,7 +89,6 @@ async function verifyBlockchainTransaction(params) {
 
     return { verified: true, error: null };
   } catch (error) {
-    console.warn("on-chain verification failed:", error.message || error);
     return { verified: false, error: error.message || "verification_failed" };
   }
 }
@@ -152,18 +150,10 @@ async function updateTicketQuantity(ticketId, quantity) {
  */
 async function logPurchaseAttempt(logData) {
   try {
-    console.log('📝 Creating purchase log:', {
-      status: logData.status,
-      buyer: logData.buyer_address?.slice(0, 10) + '...',
-      ticket: logData.ticket_name,
-      event: logData.event_title
-    });
     const log = new PurchaseLog(logData);
     await log.save();
-    console.log('✅ Purchase log saved:', log._id);
     return log;
   } catch (error) {
-    console.error('❌ Failed to create purchase log:', error.message || error);
     return null;
   }
 }

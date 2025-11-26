@@ -83,7 +83,6 @@ export const processBlockchainTransaction = async (ticket, quantity) => {
     
     return { success: true, tx, error: null, loadingToast }
   } catch (error) {
-    console.error('Payment transaction error:', error)
     toast.dismiss(loadingToast)
     
     // Better error messages
@@ -127,7 +126,6 @@ export const recordPurchaseInBackend = async (ticketId, address, transactionHash
     
     return { success: true, error: null, errorType: null }
   } catch (backendError) {
-    console.error('Backend recording error:', backendError)
     
     if (backendError.response?.data?.error === 'max_tickets_per_wallet') {
       const already = backendError.response.data.already_purchased || 0
@@ -236,51 +234,34 @@ export const executePurchaseFlow = async (
     let lastTxHash = ''
     let lastLoadingToast = null
 
-    console.log('🔄 Processing', selectedTickets.length, 'ticket type(s)...')
-
     for (const ticket of selectedTickets) {
       const quantity = getTicketQuantity(ticket.id)
       totalTickets += quantity
       totalAmount += parseFloat(ticket.price_eth || 0) * quantity
       
-      console.log('💳 Processing blockchain transaction for ticket:', ticket.id)
       const txResult = await processBlockchainTransaction(ticket, quantity)
       lastLoadingToast = txResult.loadingToast
       
       if (!txResult.success) {
-        console.error('❌ Blockchain transaction failed:', txResult.error)
         handlePurchaseError(txResult.error)
         return { success: false }
       }
 
       lastTxHash = txResult.tx.hash
-      console.log('✅ Transaction hash:', lastTxHash)
       
       // Dismiss loading toast immediately - don't wait for backend
       if (lastLoadingToast) {
         toast.dismiss(lastLoadingToast)
-        console.log('🔔 Loading toast dismissed')
       }
 
       // Record purchase in backend asynchronously (non-blocking)
       // Don't wait for backend - show success modal immediately
-      console.log('💾 Recording purchase in backend (async)...')
       recordPurchaseInBackend(
         ticket.id,
         address,
         txResult.tx.hash,
         quantity
-      ).then(recordResult => {
-        if (recordResult.success) {
-          console.log('✅ Backend recording successful')
-        } else {
-          console.error('⚠️ Backend recording failed (non-critical):', recordResult.error)
-          // Don't show error to user - transaction already succeeded on blockchain
-          // Backend can retry/reconcile later
-        }
-      }).catch(err => {
-        console.error('⚠️ Backend recording error (non-critical):', err)
-      })
+      ).then(() => {}).catch(() => {})
     }
 
     const purchaseData = {
@@ -290,9 +271,7 @@ export const executePurchaseFlow = async (
       transactionHash: lastTxHash
     }
 
-    console.log('🎉 Purchase complete! Data:', purchaseData)
     await handlePurchaseSuccess(setTicketQuantities, loadPurchasedTicketCounts, purchaseData, tickets)
-    console.log('✅ Returning success result')
     return { success: true, details: purchaseData }
   } catch (error) {
     handlePurchaseError(error?.message || 'Purchase failed')

@@ -34,7 +34,7 @@ const CalendarDay = memo(({
 
   // Determine visual state classes
   const getStateClasses = () => {
-    let classes = 'group relative flex h-[88px] sm:h-[96px] lg:h-[100px] overflow-hidden flex-col gap-1 sm:gap-2 rounded-lg sm:rounded-xl border bg-white p-2.5 sm:p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-95';
+    let classes = 'group relative flex h-[64px] sm:h-[88px] lg:h-[100px] overflow-hidden flex-col gap-1 sm:gap-2 rounded-md sm:rounded-xl border bg-white p-1.5 sm:p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-95';
 
     if (!isCurrentMonth) {
       classes += ' border-slate-300 bg-slate-100 text-slate-500 opacity-60';

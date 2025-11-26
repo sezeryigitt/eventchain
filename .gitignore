@@ -31,9 +31,19 @@ coverage/
 # dist/
 # **/dist/
 
-# Hardhat
+# Hardhat & Foundry
 contracts/artifacts/
 contracts/cache/
+contracts/out/
+contracts/broadcast/
+contracts/lib/
+
+# Temporary files
+backend/image-urls.json
+*.backup
+atlas-*.json
+compass-*.json
+*.archive
 
 # Docker
 **/.dockerignore
