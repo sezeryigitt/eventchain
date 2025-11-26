@@ -625,7 +625,6 @@ function CalendarContent() {
                 </div>
               </div>
             </>
-            )
             ) : (
               <div className="bg-white rounded-2xl shadow-lg border-2 border-dashed border-slate-300 p-16 text-center">
                 <div className="relative">
