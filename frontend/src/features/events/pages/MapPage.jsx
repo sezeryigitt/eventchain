@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState, Suspense, lazy, useContext } from 'react'
+import React, { useEffect, useMemo, useState, Suspense, lazy, useContext, useCallback } from 'react'
 import { useCity } from '../../city/context/CityContext'
 import { WalletContext } from '../../wallet/context/WalletContext'
 import client from '../../../api/client'
 import MapLoadingSkeleton from '../components/MapLoadingSkeleton'
 import MapEventSidebar from '../components/MapEventSidebar'
+import PurchaseModal from '../../tickets/components/PurchaseModal'
 import { toast } from 'react-hot-toast'
 import { getCityCoordinates } from '../../city/utils/cityCoordinates'
 import { getCategoryIcon } from '../../../shared/utils/categoryIcons'
@@ -29,6 +30,11 @@ export default function MapPage() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [priceRange, setPriceRange] = useState([0, 0.5]);
   const [showFilters, setShowFilters] = useState(false)
+  
+  // Purchase modal states
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false)
+  const [purchaseTicket, setPurchaseTicket] = useState(null)
+  const [isPurchasing, setIsPurchasing] = useState(false)
 
   const handleEventSelect = (rawEventId) => {
     const eventId = rawEventId || null
@@ -185,19 +191,31 @@ export default function MapPage() {
     return ['All', ...Array.from(cats)]
   }, [events])
 
-  const buyTicket = async (ticket) => {
+  const openPurchaseModal = useCallback((ticket) => {
+    setPurchaseTicket(ticket)
+    setShowPurchaseModal(true)
+  }, [])
+
+  const closePurchaseModal = useCallback(() => {
+    setShowPurchaseModal(false)
+    setPurchaseTicket(null)
+  }, [])
+  
+  const buyTicket = useCallback(async (ticket) => {
     if (!isConnected) {
       toast.error('Please connect your wallet first')
       connect()
-      return
+      return false
     }
-
+    
     if (!isSepolia) {
       toast.error('Please switch to the correct network')
       switchToTargetChain()
-      return
+      return false
     }
-
+    
+    setIsPurchasing(true)
+    
     try {
       if (!window.ethereum) throw new Error('Wallet not detected')
       const provider = new ethers.BrowserProvider(window.ethereum)
@@ -205,7 +223,7 @@ export default function MapPage() {
       
       const contractAddress = import.meta.env.VITE_CONTRACT_ADDRESS
       if (!contractAddress) throw new Error('Contract not configured')
-
+      
       const abi = ['function buy(uint256 id) payable']
       const contract = new ethers.Contract(contractAddress, abi, signer)
       const priceWei = ethers.parseEther(String(ticket.price_eth || 0))
@@ -213,7 +231,7 @@ export default function MapPage() {
       if (contractTicketId == null) {
         throw new Error('Ticket is not configured for on-chain purchase')
       }
-
+      
       toast.loading('Processing transaction...')
       const tx = await contract.buy(contractTicketId, { value: priceWei })
       await tx.wait()
@@ -224,16 +242,29 @@ export default function MapPage() {
         transaction_hash: tx.hash,
         quantity: 1,
       })
-
+      
       toast.dismiss()
       toast.success('Ticket purchased successfully! 🎉')
       loadTicketsForEvent(selectedEventId)
+      return true
     } catch (e) {
       toast.dismiss()
       console.error(e)
       toast.error(e?.message || 'Purchase failed')
+      return false
+    } finally {
+      setIsPurchasing(false)
     }
-  }
+  }, [isConnected, isSepolia, address, connect, switchToTargetChain, selectedEventId])
+  
+  const handleConfirmPurchase = useCallback(async () => {
+    if (!purchaseTicket) return
+    const ok = await buyTicket(purchaseTicket)
+    if (ok) {
+      setShowPurchaseModal(false)
+      setPurchaseTicket(null)
+    }
+  }, [purchaseTicket, buyTicket])
 
   useEffect(() => {
     if (!selectedCity) return
@@ -482,10 +513,18 @@ export default function MapPage() {
             selectedEventDateLabel={selectedEventDateLabel}
             tickets={tickets}
             ticketsLoading={ticketsLoading}
-            onBuyTicket={buyTicket}
+            onBuyTicket={openPurchaseModal}
           />
         </section>
       </main>
+      <PurchaseModal
+        open={showPurchaseModal}
+        onClose={closePurchaseModal}
+        event={selectedEvent}
+        ticket={purchaseTicket}
+        onConfirm={handleConfirmPurchase}
+        isPurchasing={isPurchasing}
+      />
     </div>
   )
 }
