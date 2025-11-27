@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build": "cd frontend && npm install && npm run build",
-    "setup": "node setup.js",
+    "sanetup": "node setup.js",
     "up": "npm run setup && docker-compose up --build -d && echo \n✅ All services started! && echo Frontend: http://localhost:3000 && echo Backend: http://localhost:4001 && echo \nView logs: npm run docker:logs",
     "up:watch": "npm run setup && docker-compose up --build",
     "docker:up": "docker-compose up -d",

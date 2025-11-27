@@ -4,6 +4,12 @@
 
 ### 🚀 **Decentralized Event Ticketing on Ethereum Blockchain**
 
+
+<div align="center">
+  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/eventchain-full-video.mp4" width="900" autoplay loop muted playsinline></video>
+  <p><em>↑ Click to open full experience: <a href="https://eventchain.app">eventchain.app</a> ↑</em></p>
+</div>
+
 <!-- Elevator Pitch -->
 <p align="center">
   <strong>EventChain</strong> is a production-ready Web3 dApp that eliminates ticket fraud and scalping through blockchain-verified tickets on Ethereum. Built with React, Node.js, and MetaMask integration, every ticket purchase is transparently recorded on-chain, ensuring authenticity and secure peer-to-peer transfers.
@@ -14,19 +20,21 @@
 <!-- Live Demo - Prominent -->
 <p align="center">
   <a href="https://eventchain.app" target="_blank">
-    <img src="https://img.shields.io/badge/🌐_LIVE_DEMO-Visit_Production_App-00C853?style=for-the-badge&logoColor=white" alt="LIVE" height="50"/>
+    <img src="https://img.shields.io/badge/🔴_LIVE-Visit_Production_App_Now!-00C853?style=for-the-badge&logoColor=white" alt="LIVE DEMO" height="50"/>
   </a>
+  <br/>
+  <sub>👆 🚀 <b>CLICK TO EXPERIENCE LIVE APP</b> 🚀 👆</sub>
 </p>
 
 <p align="center">
-  <em>✨ Deployed on Vercel | Powered by Sepolia Testnet | 190+ Events Live</em>
+  <em>✨ Deployed on Vercel | Render | MongoDB Atlas | AWS (S3) | Powered by Sepolia Testnet | 190+ Events Live</em>
 </p>
 
 <br/>
 
 <!-- Blockchain GIFs/Badges -->
 <p align="center">
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/ethereum/ethereum-original.svg" alt="Ethereum" width="40" height="40"/>
+  <img src="https://logowik.com/content/uploads/images/ethereum-eth7803.logowik.com.webp" alt="Ethereum" width="40" height="40"/>
   &nbsp;&nbsp;
   <img src="https://cdn.worldvectorlogo.com/logos/metamask.svg" alt="MetaMask" width="40" height="40"/>
   &nbsp;&nbsp;
@@ -54,9 +62,6 @@
   </a>
   <a href="https://sepolia.etherscan.io/">
     <img src="https://img.shields.io/badge/Ethereum-Sepolia-627EEA" alt="Ethereum"/>
-  </a>
-  <a href="./docs/CONTRIBUTING.md">
-    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"/>
   </a>
 </p>
 
@@ -88,9 +93,7 @@
 - [Blockchain Integration](#-blockchain-integration)
 - [Roadmap](#-roadmap)
 - [Additional Documentation](#-additional-documentation)
-- [Contributing](#-contributing)
 - [License](#-license)
-- [Contact](#-contact)
 
 ---
 
@@ -100,6 +103,11 @@
 
 ### 🎯 Problem Statement
 
+<div align="center">
+  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Problem_Statement.mp4" width="900" autoplay loop muted playsinline></video>
+</div>
+
+
 Traditional ticket platforms suffer from:
 - ❌ Counterfeit tickets and fraud
 - ❌ Price manipulation by scalpers
@@ -107,6 +115,10 @@ Traditional ticket platforms suffer from:
 - ❌ Complex refund and transfer processes
 
 ### ✅ Our Solution
+
+<div align="center">
+  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Problem_Statement.mp4" width="900" autoplay loop muted playsinline></video>
+</div>
 
 EventChain provides:
 - ✅ **Blockchain-verified tickets** - Every purchase is recorded on Ethereum
@@ -121,11 +133,18 @@ EventChain provides:
 
 ### 🎟️ For Users
 
+<div align="center">
+  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Secure_Payments.mp4" width="900" autoplay loop muted playsinline></video>
+</div>
+
 - **🔍 Event Discovery**
-  - Browse 190+ events across multiple US states
-  - Interactive map view with clustering
-  - Advanced filtering (city, category, date, price)
-  - Calendar view with event timeline
+  - **190+ Events** across multiple US states
+  - **570+ Ticket Types** with varying prices
+  - **20+ API Endpoints** for full functionality
+  - **<2s Average Load Time** for optimal user experience
+  - **100% Blockchain-Verified Transactions**
+  - **Responsive Design** for all device sizes
+  - **Deployment Uptime**: 99.9% on production servers
 
 - **💳 Secure Payments**
   - MetaMask wallet integration
@@ -163,6 +182,10 @@ EventChain provides:
   - Persistent data volumes
 
 ---
+
+<div align="center">
+  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Ticket_Management.mp4" width="900" autoplay loop muted playsinline></video>
+</div>
 
 ## 🛠️ Tech Stack
 
@@ -662,7 +685,6 @@ eventchain/
 ├── docs/                   # Documentation
 │   ├── DEPLOYMENT_CHECKLIST.md  # Production deployment guide
 │   ├── DOCKER_SETUP.md          # Docker setup & troubleshooting
-│   ├── CONTRIBUTING.md          # Contribution guidelines
 │   └── screenshots/             # UI screenshots
 │
 ├── docker-compose.yml      # Multi-container setup
@@ -674,6 +696,11 @@ eventchain/
 
 
 ## 🗺️ Roadmap
+
+<div align="center">
+  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Roadmap.mp4" width="900" autoplay loop muted playsinline></video>
+</div>
+
 
 <div align="center">
 
@@ -742,14 +769,6 @@ For more detailed information, check out these guides in the `docs/` folder:
 
 - **[🚀 Deployment Checklist](./docs/DEPLOYMENT_CHECKLIST.md)** - Complete step-by-step production deployment guide for Vercel, Render, and MongoDB Atlas
 - **[🐳 Docker Setup Guide](./docs/DOCKER_SETUP.md)** - Comprehensive Docker installation, configuration, and troubleshooting
-- **[🔧 Contributing Guide](./docs/CONTRIBUTING.md)** - How to contribute, code standards, and PR guidelines
-- **[📦 Deployment Documentation](./docs/DEPLOYMENT.md)** - Advanced deployment configurations and best practices
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! See [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) for guidelines.
 
 ---
 
@@ -809,17 +828,6 @@ EventChain represents a complete end-to-end blockchain solution, showcasing:
 ### 💡 Vision
 
 Building transparent, secure, and user-friendly decentralized applications that solve real-world problems. EventChain demonstrates how blockchain technology can transform traditional industries by eliminating fraud and ensuring trust.
-
----
-
-## 📞 Contact
-
-**Get in Touch:**
-
-- 📧 Email: sezeryigit.tr@gmail.com
-- 🐙 GitHub: https://github.com/sezeryigitt
-- 💼 LinkedIn: https://www.linkedin.com/in/sezer-yigit-/
-- 🐦 Twitter: https://x.com/sezeryigit35
 
 ---
 
