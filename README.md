@@ -6,8 +6,10 @@
 
 
 <div align="center">
-  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/eventchain-full-video.mp4" width="900" autoplay loop muted playsinline></video>
-  <p><em>↑ Click to open full experience: <a href="https://eventchain.app">eventchain.app</a> ↑</em></p>
+  <video width="920" autoplay loop muted playsinline>
+    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/eventchain-full-video.mp4" type="video/mp4">
+  </video>
+  <p><em>↑ Click to open full experience: <a href="https://www.eventchain.app">eventchain.app</a> ↑</em></p>
 </div>
 
 <!-- Elevator Pitch -->
@@ -104,7 +106,9 @@
 ### 🎯 Problem Statement
 
 <div align="center">
-  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Problem_Statement.mp4" width="900" autoplay loop muted playsinline></video>
+  <video width="920" autoplay loop muted playsinline>
+    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Problem_Statement.mp4" type="video/mp4">
+  </video>
 </div>
 
 
@@ -117,7 +121,9 @@ Traditional ticket platforms suffer from:
 ### ✅ Our Solution
 
 <div align="center">
-  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Problem_Statement.mp4" width="900" autoplay loop muted playsinline></video>
+  <video width="920" autoplay loop muted playsinline>
+    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Our_Solution.mp4" type="video/mp4">
+  </video>
 </div>
 
 EventChain provides:
@@ -134,7 +140,9 @@ EventChain provides:
 ### 🎟️ For Users
 
 <div align="center">
-  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Secure_Payments.mp4" width="900" autoplay loop muted playsinline></video>
+  <<video width="920" autoplay loop muted playsinline>
+    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Secure_Payments.mp4" type="video/mp4">
+  </video>
 </div>
 
 - **🔍 Event Discovery**
@@ -184,7 +192,9 @@ EventChain provides:
 ---
 
 <div align="center">
-  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Ticket_Management.mp4" width="900" autoplay loop muted playsinline></video>
+  <<video width="920" autoplay loop muted playsinline>
+    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Ticket_Management.mp4" type="video/mp4">
+  </video>
 </div>
 
 ## 🛠️ Tech Stack
@@ -698,7 +708,9 @@ eventchain/
 ## 🗺️ Roadmap
 
 <div align="center">
-  <video src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Roadmap.mp4" width="900" autoplay loop muted playsinline></video>
+  <<video width="920" autoplay loop muted playsinline>
+    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Roadmap.mp4" type="video/mp4">
+  </video>
 </div>
 
 
