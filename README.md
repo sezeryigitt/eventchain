@@ -106,10 +106,9 @@
 ### 🎯 Problem Statement
 
 <div align="center">
-  <video width="920" autoplay loop muted playsinline>
-    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Problem_Statement.mp4" type="video/mp4">
-  </video>
+  <img src="./docs/GIFT/Problem_Statement.gif" width="900" alt="Problem_Statement"/>
 </div>
+
 
 
 Traditional ticket platforms suffer from:
@@ -121,10 +120,9 @@ Traditional ticket platforms suffer from:
 ### ✅ Our Solution
 
 <div align="center">
-  <video width="920" autoplay loop muted playsinline>
-    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Our_Solution.mp4" type="video/mp4">
-  </video>
+  <img src="./docs/GIFT/Our_Solution.gif" width="900" alt="Our Solution"/>
 </div>
+
 
 EventChain provides:
 - ✅ **Blockchain-verified tickets** - Every purchase is recorded on Ethereum
@@ -140,10 +138,9 @@ EventChain provides:
 ### 🎟️ For Users
 
 <div align="center">
-  <<video width="920" autoplay loop muted playsinline>
-    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Secure_Payments.mp4" type="video/mp4">
-  </video>
+  <img src="./docs/GIFT/Ticket_Management.gif" width="900" alt="Ticket_Management"/>
 </div>
+
 
 - **🔍 Event Discovery**
   - **190+ Events** across multiple US states
@@ -192,10 +189,9 @@ EventChain provides:
 ---
 
 <div align="center">
-  <<video width="920" autoplay loop muted playsinline>
-    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Ticket_Management.mp4" type="video/mp4">
-  </video>
+  <img src="./docs/GIFT/Secure_Payments.gif" width="900" alt="Secure_Payments"/>
 </div>
+
 
 ## 🛠️ Tech Stack
 
@@ -708,10 +704,9 @@ eventchain/
 ## 🗺️ Roadmap
 
 <div align="center">
-  <<video width="920" autoplay loop muted playsinline>
-    <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/Roadmap.mp4" type="video/mp4">
-  </video>
+  <img src="./docs/GIFT/Roadmap.gif" width="900" alt="Roadmap"/>
 </div>
+
 
 
 <div align="center">
