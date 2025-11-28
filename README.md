@@ -666,7 +666,8 @@ eventchain/
 │   │   │   ├── tickets/    # Ticket operations
 │   │   │   ├── purchases/  # Purchase flow & logs
 │   │   │   ├── users/      # User/wallet management
-│   │   │   └── qr/         # QR code generation
+│   │   │   ├── qr/         # QR code generation
+│   │   │   └── health/     # Health check endpoint
 │   │   ├── middleware/     # Rate limiting, error handling
 │   │   ├── routes/         # API route definitions
 │   │   └── shared/         # Utilities, validators
@@ -676,32 +677,39 @@ eventchain/
 │   ├── public/             # Static assets
 │   └── src/
 │       ├── api/            # API client (Axios)
+│       ├── contracts/      # Smart contract ABIs
 │       ├── features/       # Feature modules
 │       │   ├── events/     # Event pages & components
 │       │   ├── tickets/    # Ticket management
 │       │   ├── wallet/     # MetaMask integration
 │       │   ├── calendar/   # Calendar views
-│       │   └── search/     # Search & filters
+│       │   ├── search/     # Search & filters
+│       │   ├── city/       # City-based filtering
+│       │   └── users/      # User profile & settings
+│       ├── pages/          # Page components
+│       ├── services/       # Business logic & services
 │       ├── shared/         # Shared components, utils
 │       ├── styles/         # Global CSS, Tailwind
+│       ├── test/           # Test files
 │       └── main.jsx        # Entry point
 │
 ├── mongo-seed/             # Database seed data
-│   ├── events.json         # 190 sample events
-│   ├── tickets.json        # 570 ticket types
-│   ├── purchases.json      # 24 sample purchases
-│   └── users.json          # 3 test users
-│
-├── data/                   # Persistent volumes (gitignored)
-│   └── mongodb/            # MongoDB data directory
+│   └── eventchain/         # MongoDB collection exports
+│       ├── events.json     # 190 sample events
+│       ├── tickets.json    # 570 ticket types
+│       ├── purchases.bson  # Purchase records
+│       ├── purchase_logs.bson  # Purchase logs
+│       └── users.json      # 3 test users
 │
 ├── docs/                   # Documentation
 │   ├── DEPLOYMENT_CHECKLIST.md  # Production deployment guide
 │   ├── DOCKER_SETUP.md          # Docker setup & troubleshooting
+│   ├── GIFT/                    # GIF animations for README
 │   └── screenshots/             # UI screenshots
 │
 ├── docker-compose.yml      # Multi-container setup
 ├── setup.js                # Automated setup script
+├── vercel.json             # Vercel deployment config
 └── README.md               # This file
 ```
 
