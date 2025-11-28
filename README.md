@@ -1,15 +1,16 @@
 <div align="center">
 
-# 🎫 EventChain
+# 🎫EventChain
 
-### 🚀 **Decentralized Event Ticketing on Ethereum Blockchain**
+### Decentralized Event Ticketing on Ethereum Blockchain
 
-
+<!-- HERO VIDEO – 4-5 dakikalık full demo (S3) -->
 <div align="center">
-  <video width="920" autoplay loop muted playsinline>
+  <video width="920" autoplay loop muted playsinline poster="https://via.placeholder.com/920x518/0d1117/eeeeee?text=EventChain">
     <source src="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/eventchain-full-video.mp4" type="video/mp4">
+    Your browser does not support the video tag.
   </video>
-  <p><em>↑ Click to open full experience: <a href="https://www.eventchain.app">eventchain.app</a> ↑</em></p>
+  <p><em>↑ Click to open full experience: <a href="https://www.eventchain.app">www.eventchain.app</a> ↑</em></p>
 </div>
 
 <!-- Elevator Pitch -->
@@ -22,21 +23,25 @@
 <!-- Live Demo - Prominent -->
 <p align="center">
   <a href="https://eventchain.app" target="_blank">
-    <img src="https://img.shields.io/badge/🔴_LIVE-Visit_Production_App_Now!-00C853?style=for-the-badge&logoColor=white" alt="LIVE DEMO" height="50"/>
+    <img src="https://img.shields.io/badge/LIVE APP - TRY IT NOW -FF2D20?style=for-the-badge&logo=vercel&logoColor=white" height="50"/>
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://eventchain-video.s3.eu-north-1.amazonaws.com/videos/eventchain-full-video.mp4" target="_blank">
+    <img src="https://img.shields.io/badge/WATCH FULL DEMO - 5 MIN VIDEO -FF0000?style=for-the-badge&logo=youtube&logoColor=white" height="50"/>
   </a>
   <br/>
-  <sub>👆 🚀 <b>CLICK TO EXPERIENCE LIVE APP</b> 🚀 👆</sub>
+  <sub>CLICK TO EXPERIENCE LIVE APP • SEPOLİA TESTNET TRANSACTIONS WITH METAMASK</sub>
 </p>
 
 <p align="center">
-  <em>✨ Deployed on Vercel | Render | MongoDB Atlas | AWS (S3) | Powered by Sepolia Testnet | 190+ Events Live</em>
+  <em>Deployed on Vercel | Render | MongoDB Atlas | AWS (S3) | Powered by Sepolia Testnet | 190+ Events Live</em>
 </p>
 
 <br/>
 
 <!-- Blockchain GIFs/Badges -->
 <p align="center">
-  <img src="https://logowik.com/content/uploads/images/ethereum-eth7803.logowik.com.webp" alt="Ethereum" width="40" height="40"/>
+  <img src="https://th.bing.com/th/id/R.cf3b0a66910a204c9ab091ab53be04e2?rik=MOx8MLgECUeGMw&pid=ImgRaw&r=0" alt="Ethereum" width="40" height="40"/>
   &nbsp;&nbsp;
   <img src="https://cdn.worldvectorlogo.com/logos/metamask.svg" alt="MetaMask" width="40" height="40"/>
   &nbsp;&nbsp;
@@ -47,6 +52,8 @@
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mongodb/mongodb-original.svg" alt="MongoDB" width="40" height="40"/>
   &nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/docker/docker-original.svg" alt="Docker" width="40" height="40"/>
+  &nbsp;&nbsp;
+  <img src="https://pixelbag.net/wp-content/uploads/2021/12/AWS-Logo-svg.jpg" alt="AWS" width="40" height="40"/>
 </p>
 
 <br/>
