@@ -102,6 +102,7 @@
 - [Blockchain Integration](#-blockchain-integration)
 - [Roadmap](#-roadmap)
 - [Additional Documentation](#-additional-documentation)
+- [Git Identity Audit Script](#-git-identity-audit-script)
 - [License](#-license)
 
 ---
@@ -791,6 +792,73 @@ For more detailed information, check out these guides in the `docs/` folder:
 
 - **[🚀 Deployment Checklist](./docs/DEPLOYMENT_CHECKLIST.md)** - Complete step-by-step production deployment guide for Vercel, Render, and MongoDB Atlas
 - **[🐳 Docker Setup Guide](./docs/DOCKER_SETUP.md)** - Comprehensive Docker installation, configuration, and troubleshooting
+
+---
+
+## 🛠️ Git Identity Audit Script
+
+> **Location:** [`scripts/Find-GitLocalOverrides.ps1`](./scripts/Find-GitLocalOverrides.ps1)
+
+A Windows PowerShell utility that scans a workspace for Git repositories whose
+local `user.name` / `user.email` settings **override** the global Git identity.
+This is useful for tracking down why commits in some repositories appear under a
+different author name or e-mail address.
+
+### Prerequisites
+
+| Requirement | Notes |
+|---|---|
+| PowerShell 5.1+ or PowerShell 7+ | Built into Windows 10/11; [download PS7](https://aka.ms/powershell) for other platforms |
+| Git for Windows | Must be available on `PATH` |
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `RootPath` | `string` | Current directory | Root folder to start the recursive search |
+| `CsvPath` | `string` | *(none)* | Optional path to export results as a CSV file |
+| `Unset` | `switch` | `$false` | Remove local overrides after confirmation |
+
+### Usage Examples
+
+```powershell
+# 1. Scan the current directory and display a table in the console
+.\scripts\Find-GitLocalOverrides.ps1
+
+# 2. Scan a specific folder
+.\scripts\Find-GitLocalOverrides.ps1 -RootPath "C:\projects"
+
+# 3. Scan and export results to a CSV file
+.\scripts\Find-GitLocalOverrides.ps1 -RootPath "C:\projects" -CsvPath "C:\overrides.csv"
+
+# 4. Scan and automatically remove all local overrides (prompts for confirmation)
+.\scripts\Find-GitLocalOverrides.ps1 -RootPath "C:\projects" -Unset
+
+# 5. Combine CSV export with automatic removal
+.\scripts\Find-GitLocalOverrides.ps1 -RootPath "C:\projects" -CsvPath "C:\overrides.csv" -Unset
+```
+
+### Example Output
+
+```
+Scanning 'C:\projects' for Git repositories …
+Found 3 repository/repositories. Checking identities …
+
+⚠️  Found 2 repository/repositories with local overrides:
+
+Repository                     LocalName    LocalEmail              GlobalName   GlobalEmail
+----------                     ---------    ----------              ----------   -----------
+C:\projects\old-project        John Doe     john@work.example.com   Sezer Yiğit  sezeryigit.tr@gmail.com
+C:\projects\another-repo       janedoe      jane@corp.example.com   Sezer Yiğit  sezeryigit.tr@gmail.com
+```
+
+> **Tip:** If all repositories should use the same identity, run:
+> ```powershell
+> git config --global user.name  "Your Name"
+> git config --global user.email "you@example.com"
+> .\scripts\Find-GitLocalOverrides.ps1 -Unset
+> ```
+> This sets the global identity first and then strips any per-repo overrides.
 
 ---
 
