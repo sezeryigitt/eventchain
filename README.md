@@ -102,6 +102,7 @@
 - [Blockchain Integration](#-blockchain-integration)
 - [Roadmap](#-roadmap)
 - [Additional Documentation](#-additional-documentation)
+- [FAQ – GitHub Contribution Visibility](#-faq--github-contribution-visibility)
 - [License](#-license)
 
 ---
@@ -791,6 +792,83 @@ For more detailed information, check out these guides in the `docs/` folder:
 
 - **[🚀 Deployment Checklist](./docs/DEPLOYMENT_CHECKLIST.md)** - Complete step-by-step production deployment guide for Vercel, Render, and MongoDB Atlas
 - **[🐳 Docker Setup Guide](./docs/DOCKER_SETUP.md)** - Comprehensive Docker installation, configuration, and troubleshooting
+
+---
+
+## ❓ FAQ – GitHub Contribution Visibility
+
+### I set my global git name/email, made the email primary, and enabled "Include private contributions on my profile". Will my past commits now appear in the contribution graph?
+
+**Short answer:** Possibly — but only for commits where the email already matched a verified GitHub address.
+
+Below is a detailed breakdown of each condition.
+
+---
+
+#### ✅ Condition 1 – Commit email must match a verified GitHub email
+
+GitHub attributes a commit to your account only when the email embedded in the commit (`git log --pretty=format:"%ae"`) matches an email that is:
+
+1. **Added** to your GitHub account (Settings → Emails), and
+2. **Verified** (GitHub sends a confirmation link when you add an address).
+
+Setting `git config --global user.email` changes only *future* commits on that machine. Commits already recorded in Git history keep the email that was used at the time they were created.
+
+---
+
+#### ✅ Condition 2 – Enabling "Include private contributions" makes eligible commits visible
+
+Turning on **Settings → Profile → Include private contributions on my profile** tells GitHub to count qualifying private-repository commits in your contribution graph. The commit count becomes visible on your profile; the repository name stays hidden.
+
+This setting is **retroactive for commits that already satisfy the email condition** — no action is needed on those commits.
+
+---
+
+#### ⏳ Condition 3 – Changes may take time to appear
+
+After enabling the setting (or after verifying an email address), the contribution graph can take anywhere from a few minutes to several hours to update. If commits still do not appear after 24 hours, verify that the email recorded in the commits matches a verified GitHub email (see *Condition 1* above).
+
+---
+
+#### ❌ Commits with a different or unverified email will not appear
+
+If a commit was recorded with an email that is **not** currently linked to your GitHub account as a verified address, it will not count.
+
+Once you **add and verify** that email in GitHub (Settings → Emails), GitHub will retroactively attribute the existing commits to your account. If you used an email you no longer have access to or never plan to add, you must **rewrite the commit history** to replace the old email with a verified one (e.g., using `git filter-repo` or `git rebase`). **Warning:** history rewriting changes commit SHAs and must be force-pushed; this is disruptive on shared or public repositories.
+
+---
+
+#### 🍴 Commits in forks and non-default branches
+
+| Scenario | Counted? |
+|---|---|
+| Commit on the **default branch** of any repository you own | ✅ Yes |
+| Commit merged into the **default branch** via a Pull Request | ✅ Yes |
+| Commit on a **non-default branch** that was never merged | ❌ No |
+| Commit on a **fork** that was never merged upstream | ❌ No |
+| Commit on a fork merged into the **upstream default branch** | ✅ Yes |
+
+---
+
+#### 📋 Quick checklist
+
+```bash
+# 1. Verify your current git identity
+git config --global user.name
+git config --global user.email
+
+# 2. Check the email recorded in recent commits
+git log --pretty=format:"%an <%ae>" -5
+
+# 3. Confirm the email on GitHub
+#    Settings → Emails → the address must be listed and show "Verified"
+
+# 4. Enable private contributions
+#    Settings → Profile → check "Include private contributions on my profile"
+```
+
+If steps 2 and 3 match, existing private commits will appear (allow up to 24 hours).  
+If they do **not** match, you need to either add/verify the old email address or rewrite the affected commits with the correct email.
 
 ---
 
