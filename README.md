@@ -785,6 +785,80 @@ graph LR
 
 ---
 
+## 🛠️ Git Identity Setup
+
+For commits to appear on your **GitHub contribution graph**, the `user.email` used in Git must be a **verified email** on your GitHub account. This section explains how to check and fix your identity.
+
+> **Note for contributors:** Use your **own** GitHub name and email — not the project owner's. The helper scripts below will prompt you for your credentials.
+
+### Global vs. Local Config
+
+| Scope | Applies to | Config file |
+|-------|-----------|-------------|
+| `--global` | All repositories on your machine | `~/.gitconfig` |
+| `--local` | Only this repository | `.git/config` |
+
+Setting the identity **globally** is the easiest option when you work under a single account:
+
+```bash
+git config --global user.name  "Your Name"
+git config --global user.email "your-verified@email.com"
+```
+
+To override for **this repository only** (useful when you juggle multiple accounts):
+
+```bash
+git config --local user.name  "Your Name"
+git config --local user.email "your-verified@email.com"
+```
+
+Verify the active values at any time:
+
+```bash
+git config user.name
+git config user.email
+```
+
+### Helper Scripts
+
+Convenience scripts in the `scripts/` folder set the **local** (per-repo) config interactively, leaving your global `~/.gitconfig` untouched:
+
+**Linux / macOS / Git Bash:**
+
+```bash
+bash scripts/setup-git-identity.sh
+```
+
+**Windows (PowerShell):**
+
+```powershell
+.\scripts\setup-git-identity.ps1
+```
+
+### Optional: Pre-commit Hook to Warn on Unset Identity
+
+The following hook exits with an error if `user.email` is empty, helping catch misconfigured environments before a commit is made. **This hook is not committed as an active hook** — install it manually if you want it:
+
+```bash
+cat > .git/hooks/pre-commit << 'EOF'
+#!/usr/bin/env bash
+CURRENT_EMAIL=$(git config user.email)
+CURRENT_NAME=$(git config user.name)
+
+if [ -z "$CURRENT_EMAIL" ] || [ -z "$CURRENT_NAME" ]; then
+  echo "⚠️  Git identity is not configured!"
+  echo "   Run: git config --local user.name  \"Your Name\""
+  echo "        git config --local user.email \"your@email.com\""
+  exit 1
+fi
+EOF
+chmod +x .git/hooks/pre-commit
+```
+
+> **Note:** `.git/hooks/` is not tracked by Git, so this hook lives only on your local machine and never affects other contributors.
+
+---
+
 ## 📚 Additional Documentation
 
 For more detailed information, check out these guides in the `docs/` folder:
